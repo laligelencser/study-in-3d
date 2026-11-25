@@ -4,14 +4,17 @@
 const fs = require('fs'), path = require('path');
 const r = f => fs.readFileSync(path.join(__dirname, 'src', f), 'utf8');
 const page = [
-  '<title>Open Heart Lab</title>',
+  '<title>Study in 3D</title>',
   '<meta name="claude:viewport-fit-sides" content="cover">',
   '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&display=swap">',
   '<style>', r('style.css'), '</style>',
   r('body.html'),
   '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>',
+  '<script>', r('shell.js'), '</script>',
   '<script>', r('geo.js'), '</script>',
-  '<script>', r('app.js'), '</script>', ''
+  '<script>', r('app.js'), '</script>',
+  '<script>', r('land.js'), '</script>',
+  '<script>', r('seasons.js'), '</script>', ''
 ].join('\n');
 fs.mkdirSync(path.join(__dirname, 'dist'), { recursive: true });
 fs.writeFileSync(path.join(__dirname, 'dist', 'artifact.html'), page);

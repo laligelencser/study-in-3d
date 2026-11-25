@@ -29,11 +29,21 @@ button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--hi); outline-offset: 2px; }
 
-.app {
-  height: 100%; box-sizing: border-box; display: grid; gap: 12px;
-  grid-template-columns: minmax(0, 1fr) 372px; grid-template-rows: minmax(0, 1fr) auto;
-  padding-block: 14px;
+.shell {
+  height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px;
+  padding-block: 10px 14px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
+.brand { font-family: var(--font-display); font-weight: 700; font-size: 17px; letter-spacing: -0.01em; }
+.subjects { display: flex; flex-wrap: wrap; gap: 6px; }
+.subjects button { display: grid; text-align: left; line-height: 1.2; padding: 4px 12px 5px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.subjects button span { font-size: 11.5px; color: var(--ink-2); }
+.subjects button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.subjects button[aria-pressed="true"] span { color: inherit; opacity: 0.75; }
+.app {
+  flex: 1; min-height: 0; display: grid; gap: 12px;
+  grid-template-columns: minmax(0, 1fr) 372px; grid-template-rows: minmax(0, 1fr) auto;
 }
 
 /* ---- stage */
@@ -42,15 +52,15 @@ button { cursor: pointer; }
   border: 1px solid var(--line); border-radius: 14px;
   background: radial-gradient(120% 90% at 50% 36%, var(--stage-hi), var(--stage-lo));
 }
-#gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
-#gl.grabbing { cursor: grabbing; }
-#gl.pointing { cursor: pointer; }
-#leaders { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-#leaders path { fill: none; stroke: var(--ink-2); stroke-width: 1; opacity: 0.75; }
-#leaders circle { fill: var(--ink); stroke: var(--stage-hi); stroke-width: 1.5; }
-#leaders .on path { stroke: var(--hi); stroke-width: 2; opacity: 1; }
-#leaders .on circle { fill: var(--hi); }
-#labels { position: absolute; inset: 0; pointer-events: none; }
+.gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+.gl.grabbing { cursor: grabbing; }
+.gl.pointing { cursor: pointer; }
+.leaders { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.leaders path { fill: none; stroke: var(--ink-2); stroke-width: 1; opacity: 0.75; }
+.leaders circle { fill: var(--ink); stroke: var(--stage-hi); stroke-width: 1.5; }
+.leaders .on path { stroke: var(--hi); stroke-width: 2; opacity: 1; }
+.leaders .on circle { fill: var(--hi); }
+.labels { position: absolute; inset: 0; pointer-events: none; }
 .lbl {
   position: absolute; top: 0; left: 0; pointer-events: auto; white-space: nowrap;
   padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px;
@@ -66,7 +76,7 @@ button { cursor: pointer; }
 .hint {
   position: absolute; top: 10px; left: 50%; transform: translateX(-50%); margin: 0; padding: 3px 12px;
   border-radius: 999px; background: color-mix(in srgb, var(--card) 80%, transparent); color: var(--ink-2);
-  font-size: 12.5px; white-space: nowrap; pointer-events: none; transition: opacity 0.5s;
+  font-size: 12.5px; width: max-content; max-width: calc(100% - 24px); box-sizing: border-box; text-align: center; pointer-events: none; transition: opacity 0.5s;
 }
 .hint.gone { opacity: 0; }
 .toast {
@@ -105,7 +115,7 @@ button { cursor: pointer; }
 .monitor { flex: 1 1 170px; }
 .beat { flex-basis: 100%; }
 .slider.wide { min-width: min(100%, 300px); }
-#ecg { width: 100%; max-width: 100%; height: 52px; display: block; border-radius: 8px; background: var(--card); border: 1px solid var(--line); }
+.mon { width: 100%; max-width: 100%; height: 52px; display: block; border-radius: 8px; background: var(--card); border: 1px solid var(--line); }
 .phase { font-size: 13px; color: var(--ink); min-height: 1.4em; }
 
 /* ---- panel */
@@ -158,7 +168,8 @@ h1 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 2
 
 @media (max-width: 900px) {
   html, body { height: auto; }
-  .app { height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+  .shell { height: auto; }
+  .app { flex: none; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
   .stage { grid-row: auto; height: 58vh; min-height: 330px; max-height: 560px; }
   .dock { grid-column: 1; grid-row: auto; order: 4; }
   /* phone order: title and tabs, the model, the activity text, then the controls */
@@ -171,3 +182,15 @@ h1 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 2
   .hint { font-size: 11.5px; }
 }
 @media (prefers-reduced-motion: reduce) { .pulse { animation: none; } .hint { transition: none; } }
+
+/* ---- seasons model */
+.tag { position: absolute; top: 0; left: 0; white-space: nowrap; pointer-events: none; font-size: 12px; color: var(--ink-2); }
+.tag.pill { padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--card) 90%, transparent); color: var(--ink); }
+.tag.pin { border-color: var(--hi); font-weight: 700; }
+.facts { margin: 0; display: grid; gap: 6px; }
+.facts div { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; border-bottom: 1px solid var(--line-2); padding-bottom: 5px; }
+.facts dt { color: var(--ink-2); font-size: 13.5px; }
+.facts dd { margin: 0; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.card .fact.plain { border-top: 0; padding-top: 0; }
+#eChart { height: 84px; }
+.tabs button { flex: 1 1 auto; white-space: nowrap; font-size: 14px; padding: 7px 6px; }

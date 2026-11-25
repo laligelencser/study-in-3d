@@ -1,11 +1,16 @@
-# Open Heart Lab
+# Study in 3D
 
-An interactive 3D heart for lower secondary biology (ages 12 to 15): turn it, cut it open, slow the heartbeat,
-follow the blood, then take a click-the-part quiz.
+Two interactive 3D study models in one page, to show the idea of learning a subject by handling a model of it.
 
-- `src/geo.js` builds the whole heart in code (signed-distance shapes meshed with surface nets). No model file.
-- `src/app.js` is the scene, heartbeat, blood cells, labels, tour and quiz (three.js r128 from cdnjs).
-- `node build.js` joins `src/` into `index.html` (standalone) and `dist/artifact.html` (for publishing).
-- `node tools/test-geo.js` checks the anatomy: closed mesh, two separate circuits, valves seal, paths stay in blood.
+- **Open Heart Lab** (biology, ages 12 to 15): turn the heart, cut it open, slow the heartbeat, follow the blood, click-the-part quiz.
+- **Tilted Earth Lab** (geography, ages 10 to 13): move the date, the tilt and a pin on the globe to find out why we have seasons; challenges are answered by changing the model.
+
+Files:
+
+- `src/shell.js` switches between subjects (`#heart`, `#seasons` in the address).
+- `src/geo.js` builds the heart in code (signed-distance shapes meshed with surface nets); `src/app.js` is the heart scene, tour and quiz.
+- `src/seasons.js` is the Earth and Sun model; `src/land.js` holds simplified Natural Earth coastlines (made by `tools/make-land.js`).
+- `node build.js` joins `src/` into `index.html` (standalone) and `dist/artifact.html` (for publishing). three.js r128 comes from cdnjs.
+- `node tools/test-geo.js` checks the heart anatomy: closed mesh, two separate circuits, valves seal, paths stay in blood.
 
 Serve the folder with any static server and open `index.html`.

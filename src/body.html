@@ -1,8 +1,16 @@
-<div class="app" id="app">
+<div class="shell">
+<header class="top">
+  <span class="brand">Study in 3D</span>
+  <nav class="subjects" id="subjects" aria-label="Subject">
+    <button type="button" id="subHeart" data-subject="heart" aria-pressed="true"><b>The heart</b><span>Biology &middot; ages 12 to 15</span></button>
+    <button type="button" id="subSeasons" data-subject="seasons" aria-pressed="false"><b>The seasons</b><span>Geography &middot; ages 10 to 13</span></button>
+  </nav>
+</header>
+<div class="app" id="heartApp">
   <section class="stage" id="stage" aria-label="3D model of the human heart">
-    <canvas id="gl"></canvas>
-    <svg id="leaders" aria-hidden="true"></svg>
-    <div id="labels"></div>
+    <canvas class="gl" id="gl"></canvas>
+    <svg class="leaders" id="leaders" aria-hidden="true"></svg>
+    <div class="labels" id="labels"></div>
     <div class="orient" aria-hidden="true"><span>&larr; the owner's right</span><span>the owner's left &rarr;</span></div>
     <p class="hint" id="hint">Drag to turn &middot; scroll or pinch to zoom &middot; click a part</p>
     <div class="toast" id="toast" role="status" hidden></div>
@@ -34,7 +42,7 @@
     </div>
     <div class="group monitor">
       <span class="glabel">One heartbeat</span>
-      <canvas id="ecg" width="600" height="104"></canvas>
+      <canvas class="mon" id="ecg" width="600" height="104"></canvas>
       <span class="phase" id="phaseName"></span>
     </div>
     <div class="group beat">
@@ -65,4 +73,66 @@
     <div class="mode" id="modeTour" hidden></div>
     <div class="mode" id="modeQuiz" hidden></div>
   </aside>
+</div>
+
+<div class="app" id="earthApp" hidden>
+  <section class="stage" id="eStage" aria-label="3D model of the Earth going round the Sun">
+    <canvas class="gl" id="eGl"></canvas>
+    <div class="labels" id="eLabels"></div>
+    <div class="orient" aria-hidden="true"><span>Not to scale: sizes, distances and spin speed</span><span></span></div>
+    <p class="hint" id="eHint">Drag to turn &middot; scroll or pinch to zoom &middot; click the Earth to move your pin</p>
+    <div class="toast" id="eToast" role="status" hidden></div>
+  </section>
+
+  <section class="dock" aria-label="Model controls">
+    <div class="group">
+      <span class="glabel">View</span>
+      <div class="ctl">
+        <div class="seg" id="eViewSeg" role="group" aria-label="View">
+          <button type="button" id="eVOrbit" data-view="orbit" aria-pressed="false">Whole orbit</button>
+          <button type="button" id="eVClose" data-view="close" aria-pressed="true">Close to Earth</button>
+        </div>
+        <button type="button" class="tog" id="eSpin" aria-pressed="true">Spin</button>
+        <button type="button" class="tog" id="eNames" aria-pressed="true">Names</button>
+      </div>
+    </div>
+    <div class="group">
+      <span class="glabel">Date</span>
+      <div class="ctl">
+        <label class="slider wide"><span><b id="eDateNum">21 March</b></span><input type="range" id="eDate" min="1" max="365" value="80"></label>
+        <button type="button" class="tog" id="eRun" aria-pressed="false">Run the year</button>
+      </div>
+    </div>
+    <div class="group">
+      <span class="glabel">What if the tilt changed?</span>
+      <div class="ctl">
+        <label class="slider"><span><b id="eTiltNum">23.4&deg;</b> tilt</span><input type="range" id="eTilt" min="0" max="45" step="0.1" value="23.4"></label>
+        <button type="button" class="tog" id="eTiltReset">Real tilt</button>
+      </div>
+    </div>
+    <div class="group monitor">
+      <span class="glabel">Daylight at your pin through the year</span>
+      <canvas class="mon" id="eChart" width="600" height="104"></canvas>
+      <span class="phase" id="eChartText"></span>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <header class="head">
+      <h1>Tilted Earth Lab</h1>
+      <p class="lede">Find out why we have seasons by moving the Earth yourself. Geography and science, ages 10 to 13.</p>
+      <nav class="tabs" id="eTabs" role="tablist" aria-label="Activity">
+        <button type="button" role="tab" id="eTabExplore" data-mode="explore" aria-selected="true">Explore</button>
+        <button type="button" role="tab" id="eTabTour" data-mode="tour" aria-selected="false">Why seasons?</button>
+        <button type="button" role="tab" id="eTabQuiz" data-mode="quiz" aria-selected="false">Challenges</button>
+      </nav>
+    </header>
+    <div class="mode" id="eExplore">
+      <article class="card" id="eCard" aria-live="polite"></article>
+      <div class="mode" id="ePlaces"></div>
+    </div>
+    <div class="mode" id="eTour" hidden></div>
+    <div class="mode" id="eQuiz" hidden></div>
+  </aside>
+</div>
 </div>

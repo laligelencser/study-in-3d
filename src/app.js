@@ -696,6 +696,7 @@ function setSel(a, b) { S.sel = a || 0; S.sel2 = b || 0; U.uSel.value = a || -1;
 // ---- frame loop
 let last = 0, toastTimer = 0, lastHover = 0;
 function tick(now) {
+  if (window.LAB && window.LAB.active !== 'heart') { last = now; requestAnimationFrame(tick); return; }
   const dt = clamp((now - last) / 1000 || 0.016, 0, 0.05); last = now;
   const time = now / 1000;
   if (!S.touched && S.mode === 'explore' && !reduced) cam.tth = -0.3 + 0.22 * Math.sin(time * 0.35);
@@ -817,7 +818,7 @@ function buildPanel() {
 }
 function renderInfo() {
   const card = $('#infoCard'), p = PARTS[S.sel];
-  for (const b of document.querySelectorAll('.chip')) b.classList.toggle('on', +b.dataset.part === S.sel);
+  for (const b of document.querySelectorAll('#partList .chip')) b.classList.toggle('on', +b.dataset.part === S.sel);
   if (!p || S.mode !== 'explore') {
     card.innerHTML = `<p class="kicker">Start here</p><h2>Pick any part of the heart</h2>
       <p>Click it on the model or choose a name below.</p>
