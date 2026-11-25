@@ -1,0 +1,20 @@
+// Joins src/ into one page.  node build.js
+//   index.html          runs on its own (open through any static server)
+//   dist/artifact.html  the same page without the doctype/meta lines, for publishing as an artifact
+const fs = require('fs'), path = require('path');
+const r = f => fs.readFileSync(path.join(__dirname, 'src', f), 'utf8');
+const page = [
+  '<title>Open Heart Lab</title>',
+  '<meta name="claude:viewport-fit-sides" content="cover">',
+  '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&display=swap">',
+  '<style>', r('style.css'), '</style>',
+  r('body.html'),
+  '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>',
+  '<script>', r('geo.js'), '</script>',
+  '<script>', r('app.js'), '</script>', ''
+].join('\n');
+fs.mkdirSync(path.join(__dirname, 'dist'), { recursive: true });
+fs.writeFileSync(path.join(__dirname, 'dist', 'artifact.html'), page);
+fs.writeFileSync(path.join(__dirname, 'index.html'),
+  '<!doctype html>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n' + page);
+console.log('built index.html and dist/artifact.html (' + Math.round(page.length / 1024) + ' KB)');

@@ -1,0 +1,1676 @@
+<title>Open Heart Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&display=swap">
+<style>
+/* Layout: a specimen window (the 3D stage) with a control dock under it and a study panel beside it; on phones they stack. */
+:root {
+  --bg: #e8edf1; --stage-hi: #fbfcfd; --stage-lo: #cdd8e1; --panel: #f5f7f9; --card: #ffffff;
+  --ink: #13212b; --ink-2: #4b5d6a; --line: #c3ced7; --line-2: #dce3e9;
+  --rich: #cf3f37; --poor: #2f62cc; --hi: #f0a400; --hi-ink: #2e1f00; --good: #17895a; --bad: #c6362f;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d151b; --stage-hi: #24333f; --stage-lo: #0a1116; --panel: #131d25; --card: #1a2630;
+    --ink: #e8eff4; --ink-2: #9cb0bf; --line: #2d3c49; --line-2: #212f3a;
+    --rich: #f0685c; --poor: #6b98f2; --hi: #ffc233; --hi-ink: #2a1c00; --good: #3ecf8e; --bad: #f0685c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d151b; --stage-hi: #24333f; --stage-lo: #0a1116; --panel: #131d25; --card: #1a2630;
+  --ink: #e8eff4; --ink-2: #9cb0bf; --line: #2d3c49; --line-2: #212f3a;
+  --rich: #f0685c; --poor: #6b98f2; --hi: #ffc233; --hi-ink: #2a1c00; --good: #3ecf8e; --bad: #f0685c;
+  color-scheme: dark;
+}
+
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.45; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--hi); outline-offset: 2px; }
+
+.app {
+  height: 100%; box-sizing: border-box; display: grid; gap: 12px;
+  grid-template-columns: minmax(0, 1fr) 372px; grid-template-rows: minmax(0, 1fr) auto;
+  padding-block: 14px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* ---- stage */
+.stage {
+  grid-column: 1; grid-row: 1; position: relative; min-height: 0; overflow: hidden;
+  border: 1px solid var(--line); border-radius: 14px;
+  background: radial-gradient(120% 90% at 50% 36%, var(--stage-hi), var(--stage-lo));
+}
+#gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#gl.grabbing { cursor: grabbing; }
+#gl.pointing { cursor: pointer; }
+#leaders { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#leaders path { fill: none; stroke: var(--ink-2); stroke-width: 1; opacity: 0.75; }
+#leaders circle { fill: var(--ink); stroke: var(--stage-hi); stroke-width: 1.5; }
+#leaders .on path { stroke: var(--hi); stroke-width: 2; opacity: 1; }
+#leaders .on circle { fill: var(--hi); }
+#labels { position: absolute; inset: 0; pointer-events: none; }
+.lbl {
+  position: absolute; top: 0; left: 0; pointer-events: auto; white-space: nowrap;
+  padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px;
+  background: color-mix(in srgb, var(--card) 88%, transparent); color: var(--ink);
+  font-size: 12.5px; line-height: 1.35;
+}
+.lbl:hover { border-color: var(--ink-2); }
+.lbl.on { background: var(--hi); border-color: var(--hi); color: var(--hi-ink); font-weight: 700; }
+.orient {
+  position: absolute; left: 14px; right: 14px; bottom: 10px; display: flex; justify-content: space-between;
+  font-size: 11.5px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-2); pointer-events: none;
+}
+.hint {
+  position: absolute; top: 10px; left: 50%; transform: translateX(-50%); margin: 0; padding: 3px 12px;
+  border-radius: 999px; background: color-mix(in srgb, var(--card) 80%, transparent); color: var(--ink-2);
+  font-size: 12.5px; white-space: nowrap; pointer-events: none; transition: opacity 0.5s;
+}
+.hint.gone { opacity: 0; }
+.toast {
+  position: absolute; left: 50%; bottom: 38px; transform: translateX(-50%); max-width: min(92%, 460px);
+  padding: 8px 14px; border-radius: 10px; background: var(--ink); color: var(--bg); font-size: 13.5px; text-align: center;
+}
+.loading {
+  position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px;
+  background: radial-gradient(120% 90% at 50% 36%, var(--stage-hi), var(--stage-lo)); color: var(--ink-2);
+}
+.loading p { margin: 0; }
+.loading .bar { width: 200px; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.loading .bar i { display: block; height: 100%; width: 0; background: var(--rich); transition: width 0.25s; }
+.pulse { width: 34px; height: 34px; border-radius: 50%; background: var(--rich); animation: pulse 0.86s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { transform: scale(0.8); opacity: 0.6; } 18% { transform: scale(1.1); opacity: 1; } 36% { transform: scale(0.9); } 50% { transform: scale(1.05); } }
+
+/* ---- dock */
+.dock {
+  grid-column: 1; grid-row: 2; display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: flex-start;
+  padding: 10px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel);
+}
+.group { display: grid; gap: 5px; align-content: start; min-width: 0; }
+.ctl { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+.glabel { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--card); }
+.seg button { border: 0; background: transparent; padding: 6px 11px; border-right: 1px solid var(--line); }
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.tog { border: 1px solid var(--line); border-radius: 8px; background: var(--card); padding: 6px 11px; }
+.tog[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.slider { display: grid; gap: 1px; font-size: 12.5px; color: var(--ink-2); min-width: 120px; }
+.slider.off { visibility: hidden; }
+.slider b { font-family: var(--font-display); font-size: 17px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.slider i { font-style: normal; }
+.slider input { width: 100%; accent-color: var(--rich); margin: 0; }
+.monitor { flex: 1 1 170px; }
+.beat { flex-basis: 100%; }
+.slider.wide { min-width: min(100%, 300px); }
+#ecg { width: 100%; max-width: 100%; height: 52px; display: block; border-radius: 8px; background: var(--card); border: 1px solid var(--line); }
+.phase { font-size: 13px; color: var(--ink); min-height: 1.4em; }
+
+/* ---- panel */
+.panel {
+  grid-column: 2; grid-row: 1 / 3; min-width: 0; overflow: auto; display: flex; flex-direction: column; gap: 12px;
+  padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel);
+}
+.head { display: grid; gap: 8px; }
+h1 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 27px; line-height: 1.05; letter-spacing: -0.01em; }
+.lede { margin: 0; color: var(--ink-2); max-width: 36ch; }
+.tabs { display: flex; gap: 4px; padding: 3px; border-radius: 10px; background: var(--line-2); margin-top: 4px; }
+.tabs button { flex: 1; border: 0; border-radius: 8px; background: transparent; padding: 7px 6px; color: var(--ink-2); }
+.tabs button[aria-selected="true"] { background: var(--card); color: var(--ink); font-weight: 700; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); }
+.mode { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 8px; }
+.card h2 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 22px; line-height: 1.1; text-wrap: balance; }
+.card p { margin: 0; }
+.kicker { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.blood { display: inline-flex; align-items: center; gap: 5px; letter-spacing: 0.02em; text-transform: none; font-size: 12.5px; }
+.blood::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--poor); }
+.blood.rich::before { background: var(--rich); }
+.does { font-weight: 700; }
+.fact { padding-top: 8px; border-top: 1px solid var(--line-2); color: var(--ink-2); font-size: 14px; }
+.fact b { color: var(--ink); }
+.try { margin: 0; padding-left: 18px; display: grid; gap: 4px; color: var(--ink-2); }
+.pgroup { display: grid; gap: 6px; }
+.pgroup h3 { margin: 0; font-size: 11.5px; font-weight: 400; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--line); border-radius: 999px; background: var(--card); padding: 4px 11px; font-size: 13.5px; display: inline-flex; align-items: center; gap: 6px; }
+.chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ink-2); }
+.chip.poor::before { background: var(--poor); }
+.chip.rich::before { background: var(--rich); }
+.chip:hover { border-color: var(--ink-2); }
+.chip.on { background: var(--hi); border-color: var(--hi); color: var(--hi-ink); font-weight: 700; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn { border: 1px solid var(--line); border-radius: 9px; background: var(--card); padding: 8px 14px; }
+.btn.primary { background: var(--ink); border-color: var(--ink); color: var(--bg); font-weight: 700; }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.dots { display: flex; gap: 5px; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; }
+.dots li { width: 18px; height: 5px; border-radius: 3px; background: var(--line); }
+.dots li.done { background: var(--ink-2); }
+.dots li.now { background: var(--hi); }
+.dots li.good { background: var(--good); }
+.dots li.bad { background: var(--bad); }
+.verdict { font-weight: 700; }
+.verdict.good { color: var(--good); }
+.verdict.bad { color: var(--bad); }
+.score { font-family: var(--font-display); font-size: 44px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.note { color: var(--ink-2); font-size: 13.5px; }
+
+@media (max-width: 900px) {
+  html, body { height: auto; }
+  .app { height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+  .stage { grid-row: auto; height: 58vh; min-height: 330px; max-height: 560px; }
+  .dock { grid-column: 1; grid-row: auto; order: 4; }
+  /* phone order: title and tabs, the model, the activity text, then the controls */
+  .panel { display: contents; }
+  .head { order: 1; }
+  .stage { order: 2; }
+  .mode { order: 3; }
+  .slider.off { display: none; }
+  .lbl { font-size: 11.5px; padding: 1px 6px; }
+  .hint { font-size: 11.5px; }
+}
+@media (prefers-reduced-motion: reduce) { .pulse { animation: none; } .hint { transition: none; } }
+
+</style>
+<div class="app" id="app">
+  <section class="stage" id="stage" aria-label="3D model of the human heart">
+    <canvas id="gl"></canvas>
+    <svg id="leaders" aria-hidden="true"></svg>
+    <div id="labels"></div>
+    <div class="orient" aria-hidden="true"><span>&larr; the owner's right</span><span>the owner's left &rarr;</span></div>
+    <p class="hint" id="hint">Drag to turn &middot; scroll or pinch to zoom &middot; click a part</p>
+    <div class="toast" id="toast" role="status" hidden></div>
+    <div class="loading" id="loading">
+      <div class="pulse"></div>
+      <p id="loadText">Building the heart</p>
+      <div class="bar"><i id="loadBar"></i></div>
+    </div>
+  </section>
+
+  <section class="dock" aria-label="Model controls">
+    <div class="group">
+      <span class="glabel">View</span>
+      <div class="ctl">
+        <div class="seg" id="viewSeg" role="group" aria-label="View">
+          <button type="button" id="vWhole" data-view="whole" aria-pressed="true">Whole</button>
+          <button type="button" id="vCut" data-view="cut" aria-pressed="false">Cut open</button>
+          <button type="button" id="vGlass" data-view="glass" aria-pressed="false">See-through</button>
+        </div>
+        <label class="slider off" id="cutWrap"><span>Cut depth</span><input type="range" id="cutDepth" min="0" max="100" value="52" disabled></label>
+      </div>
+    </div>
+    <div class="group">
+      <span class="glabel">Show</span>
+      <div class="ctl">
+        <button type="button" class="tog" id="tLabels" aria-pressed="true">Names</button>
+        <button type="button" class="tog" id="tOxy" aria-pressed="true">Textbook colours</button>
+      </div>
+    </div>
+    <div class="group monitor">
+      <span class="glabel">One heartbeat</span>
+      <canvas id="ecg" width="600" height="104"></canvas>
+      <span class="phase" id="phaseName"></span>
+    </div>
+    <div class="group beat">
+      <span class="glabel">Heartbeat</span>
+      <div class="ctl">
+        <button type="button" class="tog" id="tPlay" aria-pressed="false">Pause</button>
+        <label class="slider wide"><span><b id="bpmNum">70</b> beats a minute &middot; <i id="bpmWord">resting</i></span><input type="range" id="bpm" min="40" max="190" value="70"></label>
+        <button type="button" class="tog" id="tSlow" aria-pressed="false">Slow motion</button>
+        <button type="button" class="tog" id="tSound" aria-pressed="false">Sound</button>
+      </div>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <header class="head">
+      <h1>Open Heart Lab</h1>
+      <p class="lede">A heart you can turn, open up and slow down. Lower secondary biology, ages 12 to 15.</p>
+      <nav class="tabs" id="tabs" role="tablist" aria-label="Activity">
+        <button type="button" role="tab" id="tabExplore" data-mode="explore" aria-selected="true">Explore</button>
+        <button type="button" role="tab" id="tabTour" data-mode="tour" aria-selected="false">Follow the blood</button>
+        <button type="button" role="tab" id="tabQuiz" data-mode="quiz" aria-selected="false">Quiz</button>
+      </nav>
+    </header>
+    <div class="mode" id="modeExplore">
+      <article class="card" id="infoCard" aria-live="polite"></article>
+      <div class="mode" id="partList"></div>
+    </div>
+    <div class="mode" id="modeTour" hidden></div>
+    <div class="mode" id="modeQuiz" hidden></div>
+  </aside>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* Heart geometry: anatomy as signed-distance shapes, meshed with surface nets.
+   Coordinates: x = viewer's right (the heart owner's LEFT), y = up, z = toward the viewer (front of the chest).
+   No dependencies, so the same file runs in the page and in the Node test (tools/test-geo.js). */
+(function (root) {
+'use strict';
+
+const PART = { RA: 1, RV: 2, LA: 3, LV: 4, AO: 5, PA: 6, SVC: 7, IVC: 8, PV: 9, SEPT: 10, TV: 11, PUV: 12, MV: 13, AOV: 14 };
+
+// ---------- small vector helpers (plain arrays)
+const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const len = a => Math.sqrt(dot(a, a));
+const norm = a => mul(a, 1 / len(a));
+const along = (a, d, t) => add(a, mul(d, t));
+const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
+const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+
+function smin(a, b, k) {
+  const m = a < b ? a : b;
+  if (k <= 0) return m;
+  const h = k - Math.abs(a - b);
+  return h <= 0 ? m : m - (h * h) / (4 * k);
+}
+function smax(a, b, k) { return -smin(-a, -b, k); }
+
+// ---------- signed-distance primitives, returned as closures f(x, y, z)
+function sdEllipsoid(c, r) {
+  const cx = c[0], cy = c[1], cz = c[2], ix = 1 / r[0], iy = 1 / r[1], iz = 1 / r[2];
+  const mr = Math.min(r[0], r[1], r[2]);
+  const f = (x, y, z) => {
+    const px = (x - cx) * ix, py = (y - cy) * iy, pz = (z - cz) * iz;
+    const k0 = Math.sqrt(px * px + py * py + pz * pz);
+    if (k0 < 1e-5) return -mr;
+    const qx = px * ix, qy = py * iy, qz = pz * iz;
+    const k1 = Math.sqrt(qx * qx + qy * qy + qz * qz);
+    return (k0 * (k0 - 1)) / k1;
+  };
+  f.bb = [cx - r[0], cy - r[1], cz - r[2], cx + r[0], cy + r[1], cz + r[2]];
+  return f;
+}
+
+function sdRoundCone(a, b, r1, r2) {
+  const ax = a[0], ay = a[1], az = a[2];
+  const bax = b[0] - ax, bay = b[1] - ay, baz = b[2] - az;
+  const l2 = bax * bax + bay * bay + baz * baz, rr = r1 - r2, a2 = l2 - rr * rr, il2 = 1 / l2;
+  const sgn = rr < 0 ? -1 : rr > 0 ? 1 : 0;
+  let f;
+  if (a2 <= 1e-9) {
+    const big = r1 >= r2 ? [a, r1] : [b, r2];
+    f = (x, y, z) => Math.hypot(x - big[0][0], y - big[0][1], z - big[0][2]) - big[1];
+  } else {
+    f = (x, y, z) => {
+      const pax = x - ax, pay = y - ay, paz = z - az;
+      const yy = pax * bax + pay * bay + paz * baz, zz = yy - l2;
+      const qx = pax * l2 - bax * yy, qy = pay * l2 - bay * yy, qz = paz * l2 - baz * yy;
+      const x2 = qx * qx + qy * qy + qz * qz, y2 = yy * yy * l2, z2 = zz * zz * l2;
+      const k = sgn * rr * rr * x2;
+      if ((zz < 0 ? -1 : 1) * a2 * z2 > k) return Math.sqrt(x2 + z2) * il2 - r2;
+      if ((yy < 0 ? -1 : 1) * a2 * y2 < k) return Math.sqrt(x2 + y2) * il2 - r1;
+      return (Math.sqrt(x2 * a2 * il2) + yy * rr) * il2 - r1;
+    };
+  }
+  f.bb = [
+    Math.min(a[0] - r1, b[0] - r2), Math.min(a[1] - r1, b[1] - r2), Math.min(a[2] - r1, b[2] - r2),
+    Math.max(a[0] + r1, b[0] + r2), Math.max(a[1] + r1, b[1] + r2), Math.max(a[2] + r1, b[2] + r2)
+  ];
+  return f;
+}
+
+// Catmull-Rom centreline through control points, with a radius per point.
+function spline(P, R, per) {
+  const n = P.length, pts = [], rads = [];
+  const Rs = Array.isArray(R) ? R : P.map(() => R);
+  const get = i => (i < 0 ? sub(mul(P[0], 2), P[1]) : i >= n ? sub(mul(P[n - 1], 2), P[n - 2]) : P[i]);
+  for (let i = 0; i < n - 1; i++) {
+    const p0 = get(i - 1), p1 = get(i), p2 = get(i + 1), p3 = get(i + 2);
+    for (let s = 0; s < per; s++) {
+      const t = s / per, t2 = t * t, t3 = t2 * t, q = [0, 0, 0];
+      for (let c = 0; c < 3; c++) {
+        q[c] = 0.5 * (2 * p1[c] + (-p0[c] + p2[c]) * t + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * t2 + (-p0[c] + 3 * p1[c] - 3 * p2[c] + p3[c]) * t3);
+      }
+      pts.push(q); rads.push(Rs[i] + (Rs[i + 1] - Rs[i]) * t);
+    }
+  }
+  pts.push(P[n - 1].slice()); rads.push(Rs[n - 1]);
+  return { pts, rads };
+}
+
+// A tube along a spline. dr shrinks the radius (for the lumen). caps: {start, end} cut the end flat (an open vessel).
+function tubeFn(sp, dr, caps) {
+  const segs = [], n = sp.pts.length;
+  let maxR = 0;
+  for (let i = 0; i < n - 1; i++) segs.push(sdRoundCone(sp.pts[i], sp.pts[i + 1], sp.rads[i] + dr, sp.rads[i + 1] + dr));
+  for (let i = 0; i < n; i++) maxR = Math.max(maxR, sp.rads[i] + dr);
+  const ns = segs.length;
+  const s0 = sp.pts[0], sT = norm(sub(sp.pts[0], sp.pts[1]));
+  const e0 = sp.pts[n - 1], eT = norm(sub(sp.pts[n - 1], sp.pts[n - 2]));
+  const cs = !!(caps && caps.start), ce = !!(caps && caps.end);
+  // the flat cut only acts near its own end, so it cannot slice another stretch of the same vessel
+  const rs = Math.pow(2.5 * (sp.rads[0] + dr), 2), re = Math.pow(2.5 * (sp.rads[n - 1] + dr), 2);
+  const f = (x, y, z) => {
+    let d = 1e9;
+    for (let i = 0; i < ns; i++) { const s = segs[i](x, y, z); if (s < d) d = s; }
+    if (cs) {
+      const ux = x - s0[0], uy = y - s0[1], uz = z - s0[2];
+      if (ux * ux + uy * uy + uz * uz < rs) { const e = ux * sT[0] + uy * sT[1] + uz * sT[2]; if (e > d) d = e; }
+    }
+    if (ce) {
+      const ux = x - e0[0], uy = y - e0[1], uz = z - e0[2];
+      if (ux * ux + uy * uy + uz * uz < re) { const e = ux * eT[0] + uy * eT[1] + uz * eT[2]; if (e > d) d = e; }
+    }
+    return d;
+  };
+  const bb = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9];
+  for (const p of sp.pts) for (let c = 0; c < 3; c++) { bb[c] = Math.min(bb[c], p[c] - maxR); bb[c + 3] = Math.max(bb[c + 3], p[c] + maxR); }
+  f.bb = bb;
+  return f;
+}
+
+function unionBB(list) {
+  const bb = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9];
+  for (const f of list) for (let c = 0; c < 3; c++) { bb[c] = Math.min(bb[c], f.bb[c]); bb[c + 3] = Math.max(bb[c + 3], f.bb[c + 3]); }
+  return bb;
+}
+// min of several shapes, skipped quickly when the point is far outside their box
+function group(list, pad) {
+  const bb = unionBB(list), n = list.length;
+  const x0 = bb[0] - pad, y0 = bb[1] - pad, z0 = bb[2] - pad, x1 = bb[3] + pad, y1 = bb[4] + pad, z1 = bb[5] + pad;
+  const f = (x, y, z) => {
+    if (x < x0 || x > x1 || y < y0 || y > y1 || z < z0 || z > z1) return 99;
+    let d = 1e9;
+    for (let i = 0; i < n; i++) { const s = list[i](x, y, z); if (s < d) d = s; }
+    return d;
+  };
+  f.bb = bb;
+  return f;
+}
+function withBB(f, bb) { f.bb = bb; return f; }
+
+// ---------- the anatomy
+function anatomy() {
+  // ventricles: two egg shapes, the left one bigger and thicker
+  const LV0 = [1.1, -0.6, -0.4], LV1 = [2.5, -3.9, 0.3];
+  const RV0 = [-1.3, -0.3, 0.9], RV1 = [0.9, -3.1, 1.1];
+  const CON0 = [-0.6, 0.5, 1.8], PVC = [0.8, 2.4, 2.3];      // outflow cone of the right ventricle, up to the pulmonary valve
+  const RAc = [-2.5, 2.4, 0.2], RAr = [1.9, 2.0, 1.8];
+  const LAc = [2.2, 2.6, -0.8], LAr = [2.1, 1.6, 1.7];
+  const T_LV = 0.95, T_RV = 0.45, T_AT = 0.3;
+
+  // directions from each ventricle up to its inflow valve (T, M) and to the aortic valve (A)
+  const dirT = norm(sub([-2.9, 2.3, 0.1], RV0)), dirM = norm([1.7, 2.5, -0.7]), dirA = norm(sub([-0.4, 2.0, 0.4], LV0));
+  const Tc = along(RV0, dirT, 1.7), Mc = along(LV0, dirM, 1.9), Av = along(LV0, dirA, 2.5);
+
+  const coneLV = sdRoundCone(LV0, LV1, 2.55, 1.15);
+  const coneRV = sdRoundCone(RV0, RV1, 2.2, 1.0);
+  const coneCon = sdRoundCone(CON0, PVC, 1.5, 1.0);
+  const ellRA = sdEllipsoid(RAc, RAr), ellLA = sdEllipsoid(LAc, LAr);
+  const aurR = sdEllipsoid([-1.45, 3.4, 1.35], [1.05, 0.7, 0.65]);
+  const aurL = sdEllipsoid([3.55, 3.3, 0.45], [0.95, 0.65, 0.7]);
+
+  const V = {};
+  function vessel(name, P, R, wall, caps) {
+    const sp = spline(P, R, 5);
+    V[name] = { outer: tubeFn(sp, 0, caps), lumen: tubeFn(sp, -wall, null), sp, P };
+  }
+  const AO_P = [along(LV0, dirA, 1.9), Av, [-0.45, 3.2, 0.5], [-0.6, 5.0, 0.35], [0.1, 6.6, -0.5], [1.4, 6.95, -1.6], [2.5, 6.0, -2.7], [2.85, 4.3, -3.3], [2.9, 2.7, -3.5]];
+  vessel('ao', AO_P, [1, 1, 1, 0.98, 0.95, 0.92, 0.88, 0.85, 0.85], 0.22, { end: true });
+  vessel('b1', [[0.1, 6.6, -0.5], [-0.1, 7.9, -0.45], [-0.35, 9.2, -0.4]], 0.5, 0.17, { end: true });
+  vessel('b2', [[0.75, 6.9, -1.05], [0.85, 8.2, -1.15], [0.9, 9.4, -1.2]], 0.42, 0.17, { end: true });
+  vessel('b3', [[1.4, 6.95, -1.6], [1.75, 8.1, -1.85], [2.0, 9.2, -2.0]], 0.42, 0.17, { end: true });
+  const PT_P = [along(PVC, norm(sub(CON0, PVC)), 0.5), PVC, [1.25, 3.6, 1.7], [1.5, 4.75, 0.5]];
+  vessel('pt', PT_P, [1.0, 0.97, 0.93, 0.9], 0.2, null);
+  vessel('rpa', [[1.5, 4.75, 0.5], [0.5, 4.75, -0.9], [-0.8, 4.65, -1.55], [-2.6, 4.5, -1.6], [-4.4, 4.4, -1.4]], [0.7, 0.62, 0.62, 0.62, 0.62], 0.18, { end: true });
+  vessel('lpa', [[1.5, 4.75, 0.5], [2.7, 5.05, -0.2], [3.9, 5.1, -0.8], [5.1, 5.05, -1.1]], [0.7, 0.62, 0.62, 0.62], 0.18, { end: true });
+  vessel('svc', [[-2.9, 7.8, -0.1], [-2.87, 5.5, -0.03], [-2.75, 3.7, 0.1], [-2.6, 3.0, 0.15]], 0.75, 0.2, { start: true });
+  vessel('ivc', [[-3.0, -2.8, -1.4], [-3.0, -1.0, -1.2], [-2.8, 0.9, -0.5], [-2.7, 1.5, -0.2]], 0.8, 0.2, { start: true });
+  vessel('pv1', [[5.2, 3.5, -1.5], [3.9, 3.2, -1.1], [3.3, 3.05, -1.0]], 0.47, 0.17, { start: true });
+  vessel('pv2', [[5.2, 2.0, -1.9], [3.9, 2.2, -1.3], [3.3, 2.3, -1.1]], 0.47, 0.17, { start: true });
+  vessel('pv3', [[-4.6, 3.3, -2.5], [-1.5, 3.25, -2.4], [0.7, 3.1, -1.6], [1.3, 3.0, -1.3]], 0.47, 0.17, { start: true });
+  vessel('pv4', [[-4.6, 2.0, -2.7], [-1.5, 2.0, -2.6], [0.7, 2.1, -1.8], [1.3, 2.2, -1.4]], 0.47, 0.17, { start: true });
+
+  // fibrous rings that carry the two inflow valves, so the wall stays thick around their openings
+  const ringM = sdRoundCone(along(LV0, dirM, 1.2), along(LV0, dirM, 2.8), 1.1, 1.1);
+  const ringT = sdRoundCone(along(RV0, dirT, 1.3), along(RV0, dirT, 2.7), 1.25, 1.25);
+  // outer hull, as smooth-unioned shapes: [shape, blend]
+  const outer = [
+    [coneLV, 0], [coneRV, 0.45], [coneCon, 0.4], [ellRA, 0.45], [ellLA, 0.45], [aurR, 0.3], [aurL, 0.3], [ringM, 0.35], [ringT, 0.35],
+    [V.ao.outer, 0.3], [V.b1.outer, 0.12], [V.b2.outer, 0.12], [V.b3.outer, 0.12],
+    [V.pt.outer, 0.3], [V.rpa.outer, 0.15], [V.lpa.outer, 0.15],
+    [V.svc.outer, 0.25], [V.ivc.outer, 0.25],
+    [V.pv1.outer, 0.2], [V.pv2.outer, 0.2], [V.pv3.outer, 0.2], [V.pv4.outer, 0.2]
+  ];
+
+  // outer groups, used to decide which named part a point belongs to
+  const G = {};
+  G[PART.RA] = group([ellRA, aurR], 1.5);
+  G[PART.RV] = group([coneRV, coneCon], 1.5);
+  G[PART.LA] = group([ellLA, aurL], 1.5);
+  G[PART.LV] = group([coneLV], 1.5);
+  G[PART.AO] = group([V.ao.outer, V.b1.outer, V.b2.outer, V.b3.outer], 1.5);
+  G[PART.PA] = group([V.pt.outer, V.rpa.outer, V.lpa.outer], 1.5);
+  G[PART.SVC] = group([V.svc.outer], 1.5);
+  G[PART.IVC] = group([V.ivc.outer], 1.5);
+  G[PART.PV] = group([V.pv1.outer, V.pv2.outer, V.pv3.outer, V.pv4.outer], 1.5);
+
+  // cavities (blood spaces)
+  const cLV = withBB((x, y, z) => coneLV(x, y, z) + T_LV, coneLV.bb);
+  const lvot = sdRoundCone(along(LV0, dirA, 1.0), Av, 0.65, 0.65);            // outflow tract: left ventricle -> aortic valve
+  const neckM = sdRoundCone(along(LV0, dirM, 1.2), along(LV0, dirM, 2.8), 0.7, 0.7);
+  const neckT = sdRoundCone(along(RV0, dirT, 1.3), along(RV0, dirT, 2.7), 0.85, 0.85);
+  const aoL = group([V.ao.lumen, V.b1.lumen, V.b2.lumen, V.b3.lumen], 1.5);
+  const cRVmain = withBB((x, y, z) => smax(coneRV(x, y, z) + T_RV, -coneLV(x, y, z), 0.25), coneRV.bb);
+  const conRaw = sdRoundCone(CON0, PVC, 1.05, 0.74);
+  const cCon = withBB((x, y, z) => Math.max(conRaw(x, y, z), -coneLV(x, y, z)), conRaw.bb);
+  const paL = group([V.pt.lumen, V.rpa.lumen, V.lpa.lumen], 1.5);
+  const cRA = withBB((x, y, z) => ellRA(x, y, z) + T_AT, ellRA.bb);
+  const cLA = withBB((x, y, z) => ellLA(x, y, z) + T_AT, ellLA.bb);
+  const pvL = group([V.pv1.lumen, V.pv2.lumen, V.pv3.lumen, V.pv4.lumen], 1.5);
+
+  const VLf = (x, y, z) => Math.min(cLV(x, y, z), lvot(x, y, z), aoL(x, y, z));
+  const VRf = (x, y, z) => Math.min(cRVmain(x, y, z), cCon(x, y, z), paL(x, y, z));
+  const neckMx = withBB((x, y, z) => Math.max(neckM(x, y, z), 0.15 - Math.min(lvot(x, y, z), aoL(x, y, z))), neckM.bb);
+
+  // valves: centre, flow direction, opening radius, number of flaps
+  const aoT = norm(sub(AO_P[2], AO_P[0])), ptT = norm(sub(PT_P[2], PT_P[0]));
+  const valves = [
+    { part: PART.TV, c: Tc, ax: mul(dirT, -1), R: 0.85, n: 3, open: 1.15 },
+    { part: PART.MV, c: Mc, ax: mul(dirM, -1), R: 0.7, n: 2, open: 1.15 },
+    { part: PART.AOV, c: along(Av, aoT, 0.3), ax: aoT, R: 0.78, n: 3, open: 1.35 },
+    { part: PART.PUV, c: along(PVC, ptT, 0.25), ax: ptT, R: 0.74, n: 3, open: 1.35 }
+  ];
+
+  // blood paths (centrelines through the cavities)
+  const RVp = [along(RV0, dirT, 2.3), Tc, [-1.6, 0.2, 0.9], [-1.1, -1.3, 1.4], [-0.5, -1.9, 1.7], [-0.3, -0.6, 2.0], [0.1, 1.2, 2.05], PVC, [1.25, 3.6, 1.7], [1.5, 4.75, 0.5]];
+  const svcIn = [[-2.9, 7.7, -0.1], [-2.87, 5.5, -0.03], [-2.75, 3.7, 0.1], [-2.5, 2.7, 0.2]];
+  const ivcIn = [[-3.0, -2.7, -1.4], [-3.0, -1.0, -1.2], [-2.8, 0.9, -0.5], [-2.6, 1.9, 0.0]];
+  const rpaOut = [[0.5, 4.75, -0.9], [-0.8, 4.65, -1.55], [-2.6, 4.5, -1.6], [-4.3, 4.4, -1.4]];
+  const lpaOut = [[2.7, 5.05, -0.2], [3.9, 5.1, -0.8], [5.0, 5.05, -1.1]];
+  const LVp = [along(LV0, dirM, 2.4), Mc, [1.6, -0.2, -0.6], [1.9, -1.9, -0.2], [1.2, -1.5, -0.15], [0.8, -0.1, -0.2], along(LV0, dirA, 1.7), Av, [-0.45, 3.2, 0.5], [-0.6, 5.0, 0.35], [0.1, 6.6, -0.5]];
+  const pv1In = [[5.1, 3.5, -1.5], [3.9, 3.2, -1.1], [2.7, 2.8, -0.9]];
+  const pv2In = [[5.1, 2.0, -1.9], [3.9, 2.2, -1.3], [2.7, 2.4, -0.95]];
+  const pv3In = [[-4.5, 3.3, -2.5], [-1.5, 3.25, -2.4], [0.7, 3.1, -1.6], [1.9, 2.8, -1.0]];
+  const pv4In = [[-4.5, 2.0, -2.7], [-1.5, 2.0, -2.6], [0.7, 2.1, -1.8], [1.9, 2.4, -1.0]];
+  const descOut = [[1.4, 6.95, -1.6], [2.5, 6.0, -2.7], [2.85, 4.3, -3.3], [2.9, 2.85, -3.5]];
+  const b1Out = [[-0.1, 7.9, -0.45], [-0.35, 9.1, -0.4]];
+  const b2Out = [[0.75, 6.9, -1.05], [0.85, 8.2, -1.15], [0.9, 9.3, -1.2]];
+  const b3Out = [[1.4, 6.95, -1.6], [1.75, 8.1, -1.85], [2.0, 9.1, -2.0]];
+  const paths = [
+    { name: 'svc-rpa', side: 'R', pts: [...svcIn, ...RVp, ...rpaOut] },
+    { name: 'svc-lpa', side: 'R', pts: [...svcIn, ...RVp, ...lpaOut] },
+    { name: 'ivc-rpa', side: 'R', pts: [...ivcIn, ...RVp, ...rpaOut] },
+    { name: 'ivc-lpa', side: 'R', pts: [...ivcIn, ...RVp, ...lpaOut] },
+    { name: 'pv1-desc', side: 'L', pts: [...pv1In, ...LVp, ...descOut] },
+    { name: 'pv2-desc', side: 'L', pts: [...pv2In, ...LVp, ...descOut] },
+    { name: 'pv3-desc', side: 'L', pts: [...pv3In, ...LVp, ...descOut] },
+    { name: 'pv4-b1', side: 'L', pts: [...pv4In, ...LVp, ...b1Out] },
+    { name: 'pv1-b2', side: 'L', pts: [...pv1In, ...LVp, ...b2Out] },
+    { name: 'pv3-b3', side: 'L', pts: [...pv3In, ...LVp, ...b3Out] }
+  ];
+
+  const apex = [2.9, -5.0, 0.5], VC = [0.75, 0.6, -0.3];
+  return {
+    LV0, LV1, RV0, RV1, CON0, RAc, LAc, Tc, Mc, Av, PVC, T_LV, T_RV,
+    coneLV, coneRV, coneCon, ellRA, ellLA, outer, G, V,
+    cLV, lvot, neckM, neckMx, neckT, aoL, cRVmain, cCon, paL, cRA, cLA, pvL, VLf, VRf,
+    valves, paths,
+    deform: { VC, VAx: norm(sub(apex, VC)), RAC: RAc, LAC: LAc },
+    // where labels point: outer = [centre, direction to look from]; inner = a point inside the cavity
+    anchors: {
+      [PART.RA]: { outer: [[[-2.6, 2.4, 0.2], [-0.5, 0.1, 0.85]], [[-2.6, 2.4, 0.2], [-0.6, 0, -0.8]]], inner: [-2.5, 2.3, 0.2], r: 1.4 },
+      [PART.RV]: { outer: [[[-0.8, -1.2, 1.2], [-0.2, -0.1, 1]], [[-0.8, -1.2, 1.2], [-0.9, -0.4, 0.2]]], inner: [-1.1, -0.9, 1.3], r: 1.3 },
+      [PART.LA]: { outer: [[[2.9, 2.5, -0.8], [0.9, 0.0, 0.45]], [[2.4, 2.6, -0.9], [0.2, 0, -1]]], inner: [2.3, 2.6, -0.8], r: 1.3 },
+      [PART.LV]: { outer: [[[1.9, -2.2, -0.2], [0.35, -0.1, 1]], [[1.9, -2.2, -0.2], [0.2, -0.1, -1]]], inner: [1.6, -1.0, -0.4], r: 1.4 },
+      [PART.AO]: { outer: [[[-0.55, 4.5, 0.4], [-0.2, 0, 1]], [[0.75, 6.9, -1.05], [0.1, 0.5, 0.85]], [[2.8, 4.6, -3.2], [0.2, 0, -1]]], inner: [-0.55, 4.5, 0.4], r: 0.78 },
+      [PART.PA]: { outer: [[[1.2, 3.5, 1.75], [0.35, 0, 1]], [[3.9, 5.1, -0.8], [0.2, 0.4, 0.9]], [[-3.4, 4.45, -1.5], [0, 0.2, -1]]] },
+      [PART.SVC]: { outer: [[[-2.88, 6.4, -0.05], [-0.3, 0, 1]], [[-2.88, 6.4, -0.05], [-0.3, 0, -1]]], inner: [-2.88, 6.2, -0.05], r: 0.55 },
+      [PART.IVC]: { outer: [[[-3.0, -1.9, -1.3], [-0.5, 0, 0.85]], [[-3.0, -1.9, -1.3], [-0.3, 0, -1]]] },
+      [PART.PV]: { outer: [[[4.6, 3.37, -1.3], [0.2, 0.3, 1]], [[4.6, 2.1, -1.75], [0.1, 0, -1]], [[-3.4, 3.3, -2.45], [0, 0.1, -1]]] },
+      [PART.SEPT]: { inner: [0.45, -1.7, 0.5], r: 1.2, zmin: -0.6, zmax: 0.9 },
+      [PART.TV]: { inner: Tc, r: 0.85 },
+      [PART.MV]: { inner: Mc, r: 0.7 },
+      [PART.AOV]: { inner: along(Av, aoT, 0.3), r: 0.78 },
+      [PART.PUV]: { inner: along(PVC, ptT, 0.25), r: 0.74 }
+    }
+  };
+}
+
+// ---------- grid fields
+function makeGrid(min, max, h) {
+  const nx = Math.ceil((max[0] - min[0]) / h) + 1, ny = Math.ceil((max[1] - min[1]) / h) + 1, nz = Math.ceil((max[2] - min[2]) / h) + 1;
+  return { x0: min[0], y0: min[1], z0: min[2], h, nx, ny, nz, n: nx * ny * nz };
+}
+function field(g, v) { const f = new Float32Array(g.n); f.fill(v); return f; }
+function raster(g, F, fn, k, margin) {
+  const bb = fn.bb, h = g.h;
+  const i0 = Math.max(0, Math.floor((bb[0] - margin - g.x0) / h)), i1 = Math.min(g.nx - 1, Math.ceil((bb[3] + margin - g.x0) / h));
+  const j0 = Math.max(0, Math.floor((bb[1] - margin - g.y0) / h)), j1 = Math.min(g.ny - 1, Math.ceil((bb[4] + margin - g.y0) / h));
+  const k0 = Math.max(0, Math.floor((bb[2] - margin - g.z0) / h)), k1 = Math.min(g.nz - 1, Math.ceil((bb[5] + margin - g.z0) / h));
+  for (let kk = k0; kk <= k1; kk++) {
+    const z = g.z0 + kk * h;
+    for (let j = j0; j <= j1; j++) {
+      const y = g.y0 + j * h, base = g.nx * (j + g.ny * kk);
+      for (let i = i0; i <= i1; i++) {
+        const d = fn(g.x0 + i * h, y, z), o = base + i;
+        F[o] = smin(F[o], d, k);
+      }
+    }
+  }
+}
+function sample(g, F, x, y, z) {
+  const fx = clamp((x - g.x0) / g.h, 0, g.nx - 1.001), fy = clamp((y - g.y0) / g.h, 0, g.ny - 1.001), fz = clamp((z - g.z0) / g.h, 0, g.nz - 1.001);
+  const i = fx | 0, j = fy | 0, k = fz | 0, tx = fx - i, ty = fy - j, tz = fz - k;
+  const nx = g.nx, nxy = g.nx * g.ny, o = i + nx * j + nxy * k;
+  const a = F[o] + (F[o + 1] - F[o]) * tx, b = F[o + nx] + (F[o + nx + 1] - F[o + nx]) * tx;
+  const c = F[o + nxy] + (F[o + nxy + 1] - F[o + nxy]) * tx, d = F[o + nxy + nx] + (F[o + nxy + nx + 1] - F[o + nxy + nx]) * tx;
+  const e = a + (b - a) * ty, f = c + (d - c) * ty;
+  return e + (f - e) * tz;
+}
+
+// ---------- surface nets: one vertex per surface cell, one quad per sign-changing grid edge
+function surfaceNets(g, F) {
+  const nx = g.nx, ny = g.ny, nz = g.nz, nxy = nx * ny, h = g.h;
+  const cx = nx - 1, cy = ny - 1, cz = nz - 1;
+  const cell = new Int32Array(cx * cy * cz).fill(-1);
+  const pos = [];
+  const CO = [0, 1, nx, nx + 1, nxy, nxy + 1, nxy + nx, nxy + nx + 1];
+  const EA = [0, 2, 4, 6, 0, 1, 4, 5, 0, 1, 2, 3], EB = [1, 3, 5, 7, 2, 3, 6, 7, 4, 5, 6, 7];
+  const v = new Float64Array(8);
+  let nv = 0;
+  for (let k = 0; k < cz; k++) for (let j = 0; j < cy; j++) {
+    let o = nx * (j + ny * k);
+    for (let i = 0; i < cx; i++, o++) {
+      let mask = 0;
+      for (let c = 0; c < 8; c++) { v[c] = F[o + CO[c]]; if (v[c] < 0) mask |= 1 << c; }
+      if (mask === 0 || mask === 255) continue;
+      let sx = 0, sy = 0, sz = 0, cnt = 0;
+      for (let e = 0; e < 12; e++) {
+        const a = EA[e], b = EB[e], va = v[a], vb = v[b];
+        if ((va < 0) === (vb < 0)) continue;
+        const t = va / (va - vb);
+        const ax = a & 1, ay = (a >> 1) & 1, az = (a >> 2) & 1, bx = b & 1, by = (b >> 1) & 1, bz = (b >> 2) & 1;
+        sx += ax + (bx - ax) * t; sy += ay + (by - ay) * t; sz += az + (bz - az) * t; cnt++;
+      }
+      pos.push(g.x0 + (i + sx / cnt) * h, g.y0 + (j + sy / cnt) * h, g.z0 + (k + sz / cnt) * h);
+      cell[i + cx * (j + cy * k)] = nv++;
+    }
+  }
+  const idx = [];
+  const cidx = (i, j, k) => cell[i + cx * (j + cy * k)];
+  function quad(a, b, c, d, flip) {
+    if (a < 0 || b < 0 || c < 0 || d < 0) return;
+    if (flip) { const t = b; b = d; d = t; }
+    const d1 = dist2(a, c), d2 = dist2(b, d);
+    if (d1 <= d2) idx.push(a, b, c, a, c, d); else idx.push(a, b, d, b, c, d);
+  }
+  function dist2(a, b) { const x = pos[a * 3] - pos[b * 3], y = pos[a * 3 + 1] - pos[b * 3 + 1], z = pos[a * 3 + 2] - pos[b * 3 + 2]; return x * x + y * y + z * z; }
+  for (let k = 1; k < cz; k++) for (let j = 1; j < cy; j++) for (let i = 1; i < cx; i++) {
+    const o = i + nx * j + nxy * k, s = F[o] < 0;
+    if ((F[o + 1] < 0) !== s) quad(cidx(i, j - 1, k - 1), cidx(i, j, k - 1), cidx(i, j, k), cidx(i, j - 1, k), !s);
+    if ((F[o + nx] < 0) !== s) quad(cidx(i - 1, j, k - 1), cidx(i - 1, j, k), cidx(i, j, k), cidx(i, j, k - 1), !s);
+    if ((F[o + nxy] < 0) !== s) quad(cidx(i - 1, j - 1, k), cidx(i, j - 1, k), cidx(i, j, k), cidx(i - 1, j, k), !s);
+  }
+  return { pos: new Float32Array(pos), idx: new Uint32Array(idx) };
+}
+
+// ---------- the model
+function create(opts) {
+  opts = opts || {};
+  const A = anatomy();
+  const g = makeGrid([-5.3, -5.7, -4.9], [5.9, 10.0, 3.9], opts.h || 0.105);
+  const M = { A, PART, grid: g, O: null, CR: null, CL: null, wall: null, castR: null, castL: null };
+
+  const FAR = 9;
+  M.cavAt = (x, y, z) => Math.min(sample(g, M.CR, x, y, z), sample(g, M.CL, x, y, z));
+  M.sideAt = (x, y, z) => (sample(g, M.CR, x, y, z) < sample(g, M.CL, x, y, z) ? 1 : 2);
+  M.outerAt = (x, y, z) => sample(g, M.O, x, y, z);
+  M.wallAt = (x, y, z) => Math.max(M.outerAt(x, y, z), -M.cavAt(x, y, z));
+
+  // how strongly a point follows each pumping motion: [ventricles, right atrium, left atrium]
+  M.weightsAt = (x, y, z) => {
+    const dv = smin(A.coneLV(x, y, z), Math.min(A.coneRV(x, y, z), A.coneCon(x, y, z)), 0.4);
+    return [1 - sstep(0, 1.6, dv), 1 - sstep(0, 1.0, A.ellRA(x, y, z)), 1 - sstep(0, 1.0, A.ellLA(x, y, z))];
+  };
+
+  // which named part is at this point. lining: 0 = in the wall or on the outside, 1 = right blood space, 2 = left blood space
+  const OUT = [PART.RA, PART.RV, PART.LA, PART.LV, PART.AO, PART.PA, PART.SVC, PART.IVC, PART.PV];
+  M.partAt = (x, y, z, lining) => {
+    let part = 0, best = 1e9;
+    if (lining === 1) {
+      const vr = A.VRf(x, y, z), ex = 0.3 - vr;
+      const c = [
+        [PART.RV, Math.min(A.cRVmain(x, y, z), A.cCon(x, y, z), A.neckT(x, y, z))],
+        [PART.PA, A.paL(x, y, z)],
+        [PART.RA, Math.max(A.cRA(x, y, z), ex)],
+        [PART.SVC, Math.max(A.V.svc.lumen(x, y, z), ex)],
+        [PART.IVC, Math.max(A.V.ivc.lumen(x, y, z), ex)]
+      ];
+      for (const [p, d] of c) if (d < best) { best = d; part = p; }
+    } else if (lining === 2) {
+      const vl = A.VLf(x, y, z), ex = 0.3 - vl;
+      const c = [
+        [PART.LV, Math.min(A.cLV(x, y, z), A.lvot(x, y, z), A.neckMx(x, y, z))],
+        [PART.AO, A.aoL(x, y, z)],
+        [PART.LA, Math.max(A.cLA(x, y, z), ex)],
+        [PART.PV, Math.max(A.pvL(x, y, z), ex)]
+      ];
+      for (const [p, d] of c) if (d < best) { best = d; part = p; }
+    } else {
+      for (const p of OUT) { const d = A.G[p](x, y, z); if (d < best) { best = d; part = p; } }
+    }
+    if (part === PART.LV || part === PART.RV) {
+      // the septum is the slab of wall between the two ventricle cavities
+      const lv = A.coneLV(x, y, z), sL = lv + A.T_LV;
+      const tR = Math.min(Math.max(A.coneRV(x, y, z) + A.T_RV, -lv), A.cCon(x, y, z));
+      if (sL > -0.08 && tR > -0.08 && sL + tR < 1.25) part = PART.SEPT;
+    }
+    return part;
+  };
+
+  function attrs(mesh, isWall) {
+    const n = mesh.pos.length / 3;
+    const part = new Float32Array(n), w = new Float32Array(n * 3), depth = new Float32Array(n), side = new Uint8Array(n);
+    for (let i = 0; i < n; i++) {
+      const x = mesh.pos[i * 3], y = mesh.pos[i * 3 + 1], z = mesh.pos[i * 3 + 2];
+      const ww = M.weightsAt(x, y, z);
+      w[i * 3] = ww[0]; w[i * 3 + 1] = ww[1]; w[i * 3 + 2] = ww[2];
+      if (isWall) {
+        const o = M.outerAt(x, y, z), cr = sample(g, M.CR, x, y, z), cl = sample(g, M.CL, x, y, z);
+        const lin = o + Math.min(cr, cl) < 0 ? (cr < cl ? 1 : 2) : 0;
+        side[i] = lin; depth[i] = clamp(-o / 0.9, 0, 1); part[i] = M.partAt(x, y, z, lin);
+      } else { depth[i] = 1; }
+    }
+    mesh.part = part; mesh.w = w; mesh.depth = depth; mesh.side = side;
+    return mesh;
+  }
+
+  M.stages = [
+    ['Shaping the four chambers', () => {
+      M.O = field(g, FAR);
+      for (const [f, k] of A.outer) raster(g, M.O, f, k, k + 0.35);
+    }],
+    ['Hollowing out the blood spaces', () => {
+      const n = g.n;
+      const VL = field(g, FAR), AL = field(g, FAR), VR = field(g, FAR), AR = field(g, FAR);
+      for (const f of [A.cLV, A.lvot, A.V.ao.lumen, A.V.b1.lumen, A.V.b2.lumen, A.V.b3.lumen]) raster(g, VL, f, 0.04, 0.75);
+      for (const f of [A.cLA, A.V.pv1.lumen, A.V.pv2.lumen, A.V.pv3.lumen, A.V.pv4.lumen]) raster(g, AL, f, 0.04, 0.5);
+      for (const f of [A.cRVmain, A.cCon, A.V.pt.lumen, A.V.rpa.lumen, A.V.lpa.lumen]) raster(g, VR, f, 0.04, 0.75);
+      for (const f of [A.cRA, A.V.svc.lumen, A.V.ivc.lumen]) raster(g, AR, f, 0.04, 0.5);
+      // atria keep a 0.3 floor above the ventricles; the valve openings are punched through afterwards
+      for (let i = 0; i < n; i++) {
+        VL[i] = Math.min(VL[i], Math.max(AL[i], 0.3 - VL[i]));
+        VR[i] = Math.min(VR[i], Math.max(AR[i], 0.3 - VR[i]));
+      }
+      raster(g, VL, A.neckMx, 0.06, 0.4);
+      raster(g, VR, A.neckT, 0.06, 0.4);
+      // left and right blood never meet: keep at least 0.35 of wall between them
+      for (let i = 0; i < n; i++) VR[i] = Math.max(VR[i], 0.35 - VL[i]);
+      M.CL = VL; M.CR = VR;
+    }],
+    ['Growing the muscle wall', () => {
+      const n = g.n, W = new Float32Array(n);
+      for (let i = 0; i < n; i++) W[i] = Math.max(M.O[i], -Math.min(M.CR[i], M.CL[i]));
+      M.wall = attrs(surfaceNets(g, W), true);
+    }],
+    ['Filling it with blood', () => {
+      const n = g.n, W = new Float32Array(n);
+      for (let i = 0; i < n; i++) W[i] = Math.max(M.CR[i], M.O[i]) + 0.07;
+      M.castR = attrs(surfaceNets(g, W), false);
+      for (let i = 0; i < n; i++) W[i] = Math.max(M.CL[i], M.O[i]) + 0.07;
+      M.castL = attrs(surfaceNets(g, W), false);
+    }]
+  ];
+  return M;
+}
+
+root.HG = { PART, create, util: { add, sub, mul, dot, len, norm, along, clamp, sstep } };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* Open Heart Lab: scene, heartbeat, blood flow, labels, tour and quiz. Needs THREE (r128) and HG (geo.js). */
+(function () {
+'use strict';
+const HG = window.HG, P = HG.PART;
+const $ = (s, r) => (r || document).querySelector(s);
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// ------------------------------------------------------------------ content
+const PARTS = {
+  [P.RA]: { name: 'Right atrium', kind: 'Chamber', blood: 'poor', does: 'Collects blood coming back from the body.',
+    text: 'Blood returns here after delivering its oxygen. The right atrium holds it for a moment, then squeezes it down into the right ventricle.',
+    fact: 'A tiny patch of cells in this wall is your natural pacemaker. It sends the signal that starts every heartbeat.' },
+  [P.RV]: { name: 'Right ventricle', kind: 'Chamber', blood: 'poor', does: 'Pumps blood to the lungs.',
+    text: 'The right ventricle pushes oxygen-poor blood up into the pulmonary artery. The lungs are close by, so this wall can be thinner than the left one. Cut the heart open and compare them.',
+    fact: 'Both ventricles pump the same amount of blood with each beat. Only the pressure is different.' },
+  [P.LA]: { name: 'Left atrium', kind: 'Chamber', blood: 'rich', does: 'Collects fresh blood from the lungs.',
+    text: 'Oxygen-rich blood arrives through the four pulmonary veins. The left atrium passes it down into the left ventricle.',
+    fact: 'Left and right are named from the owner’s point of view. That is why the left atrium is on your right when you face the heart.' },
+  [P.LV]: { name: 'Left ventricle', kind: 'Chamber', blood: 'rich', does: 'Pumps blood to the whole body.',
+    text: 'The strongest chamber. It has to push blood all the way to your brain and your toes, so its wall is about three times thicker than the right ventricle’s.',
+    fact: 'The tip of this ventricle taps against your chest. That is the beat you can feel on the left side.' },
+  [P.SVC]: { name: 'Superior vena cava', kind: 'Vein', blood: 'poor', does: 'Brings blood back from the upper body.',
+    text: 'One of the two largest veins. It carries oxygen-poor blood down from your head and arms into the right atrium.',
+    fact: 'Superior simply means upper. Its partner below is the inferior, or lower, vena cava.' },
+  [P.IVC]: { name: 'Inferior vena cava', kind: 'Vein', blood: 'poor', does: 'Brings blood back from the lower body.',
+    text: 'It carries oxygen-poor blood up from your legs and belly into the right atrium.',
+    fact: 'This is the widest vein you have, about as wide as your thumb.' },
+  [P.PA]: { name: 'Pulmonary artery', kind: 'Artery', blood: 'poor', does: 'Carries blood to the lungs.',
+    text: 'It leaves the right ventricle and splits in two, one branch for each lung. Arteries carry blood away from the heart, so this is an artery even though its blood is low in oxygen.',
+    fact: 'Pulmonary comes from the Latin word for lung.' },
+  [P.PV]: { name: 'Pulmonary veins', kind: 'Veins', blood: 'rich', does: 'Bring fresh blood back from the lungs.',
+    text: 'Four veins, two from each lung, carry oxygen-rich blood into the left atrium. Veins carry blood toward the heart.',
+    fact: 'These are the only veins in your body that carry oxygen-rich blood.' },
+  [P.AO]: { name: 'Aorta', kind: 'Artery', blood: 'rich', does: 'Carries blood out to the body.',
+    text: 'The largest artery. All the blood for your body leaves through it. Three branches on top of the arch go to your head and arms, and the rest curves down behind the heart.',
+    fact: 'The aorta is about as wide as a garden hose.' },
+  [P.TV]: { name: 'Tricuspid valve', kind: 'Valve', blood: 'poor', does: 'One-way door into the right ventricle.',
+    text: 'Three flaps between the right atrium and the right ventricle. They open to let blood down and shut when the ventricle squeezes.',
+    fact: 'In a real heart, thin cords hold the flaps so they cannot flip backwards. People call them heart strings.' },
+  [P.PUV]: { name: 'Pulmonary valve', kind: 'Valve', blood: 'poor', does: 'One-way door out to the lungs.',
+    text: 'Three pocket-shaped flaps at the exit of the right ventricle. They let blood out to the lungs and stop it sliding back.',
+    fact: 'When this valve and the aortic valve snap shut, you hear the second heart sound: dub.' },
+  [P.MV]: { name: 'Mitral valve', kind: 'Valve', blood: 'rich', does: 'One-way door into the left ventricle.',
+    text: 'The door between the left atrium and the left ventricle. It has two flaps, so it is also called the bicuspid valve.',
+    fact: 'It is named after a mitre, a bishop’s hat, because of its shape.' },
+  [P.AOV]: { name: 'Aortic valve', kind: 'Valve', blood: 'rich', does: 'One-way door out to the body.',
+    text: 'Three flaps at the exit of the left ventricle. They open when the ventricle squeezes and close to stop blood falling back from the aorta.',
+    fact: 'It opens and closes about 100,000 times a day.' },
+  [P.SEPT]: { name: 'Septum', kind: 'Wall', blood: null, does: 'Keeps the two sides apart.',
+    text: 'The muscular wall between the left and right ventricles. It stops oxygen-rich and oxygen-poor blood from mixing.',
+    fact: 'Because of this wall, your heart works as two pumps side by side.' }
+};
+const GROUPS = [
+  ['Chambers', [P.RA, P.RV, P.LA, P.LV]],
+  ['Blood vessels', [P.SVC, P.IVC, P.PA, P.PV, P.AO]],
+  ['Valves and wall', [P.TV, P.PUV, P.MV, P.AOV, P.SEPT]]
+];
+const ALL = GROUPS.flatMap(g => g[1]);
+const isValve = p => p >= P.TV;
+
+const TOUR = [
+  { title: 'Back from the body', sel: [P.SVC, P.IVC], cam: [-0.35, 0.12, 1.0], hero: ['R', 'start', 'ra'],
+    text: 'This drop of blood has been around the body and given away most of its oxygen. It returns through the two largest veins, one from above and one from below.' },
+  { title: 'Right atrium', sel: [P.RA], cam: [-0.5, 0.1, 0.82], hero: ['R', 'vein', 'av'],
+    text: 'Both veins empty into the right atrium. Blood gathers here while the door below is shut.' },
+  { title: 'Tricuspid valve', sel: [P.TV], cam: [-0.3, 0.05, 0.7], hero: ['R', 'ra', 'low'],
+    text: 'The atrium squeezes and the tricuspid valve opens. Watch its three flaps. They only swing one way.' },
+  { title: 'Right ventricle', sel: [P.RV], cam: [0.0, -0.05, 0.75], hero: ['R', 'av', 'sl'],
+    text: 'Now the right ventricle squeezes. The tricuspid valve snaps shut behind the blood, so the only way out is up.' },
+  { title: 'Off to the lungs', sel: [P.PUV, P.PA], cam: [0.35, 0.15, 0.88], hero: ['R', 'sl', 'end'],
+    text: 'Out through the pulmonary valve and into the pulmonary artery, which splits toward the two lungs.' },
+  { title: 'In the lungs', sel: [], cam: [0.25, 0.1, 1.15], hero: ['lung'],
+    text: 'This part happens off the model. In the lungs the blood lets go of carbon dioxide and picks up oxygen, and it turns bright red.' },
+  { title: 'Back to the heart', sel: [P.PV, P.LA], cam: [0.95, 0.15, 0.9], hero: ['L', 'start', 'av'],
+    text: 'Four pulmonary veins bring the fresh blood into the left atrium.' },
+  { title: 'Mitral valve', sel: [P.MV], cam: [0.6, 0.05, 0.72], hero: ['L', 'ra', 'low'],
+    text: 'Down through the mitral valve, the only heart valve with two flaps instead of three.' },
+  { title: 'Left ventricle', sel: [P.LV], cam: [0.4, -0.05, 0.75], hero: ['L', 'av', 'sl'],
+    text: 'The thick left ventricle gives the hardest squeeze of all. Compare its wall with the right ventricle’s.' },
+  { title: 'Out to the body', sel: [P.AOV, P.AO], cam: [0.1, 0.2, 1.0], hero: ['L', 'sl', 'end'],
+    text: 'Through the aortic valve, into the aorta and off to every part of you. At rest the whole trip takes about a minute. Then it starts again.' }
+];
+
+const QUIZ = [
+  { q: 'Which chamber pumps blood to the whole body?', a: P.LV, view: 'whole' },
+  { q: 'Which chamber receives blood coming back from the body?', a: P.RA, view: 'whole' },
+  { q: 'Which chamber pumps blood to the lungs?', a: P.RV, view: 'whole' },
+  { q: 'Which chamber receives oxygen-rich blood from the lungs?', a: P.LA, view: 'whole' },
+  { q: 'Click the aorta.', a: P.AO, view: 'whole' },
+  { q: 'Which vessel carries oxygen-poor blood to the lungs?', a: P.PA, view: 'whole' },
+  { q: 'Which vessels bring oxygen-rich blood back from the lungs?', a: P.PV, view: 'whole' },
+  { q: 'Which vein brings blood back from your head and arms?', a: P.SVC, view: 'whole' },
+  { q: 'Which vein brings blood back from your legs?', a: P.IVC, view: 'whole' },
+  { q: 'Which wall keeps oxygen-rich and oxygen-poor blood apart?', a: P.SEPT, view: 'cut' },
+  { q: 'Which valve sits between the left atrium and the left ventricle?', a: P.MV, view: 'glass' },
+  { q: 'Which valve stops blood falling back from the aorta?', a: P.AOV, view: 'glass' },
+  { q: 'Which valve sits between the right atrium and the right ventricle?', a: P.TV, view: 'glass' },
+  { q: 'Which valve opens to let blood leave for the lungs?', a: P.PUV, view: 'glass' }
+];
+const QUIZ_LEN = 8;
+
+// ------------------------------------------------------------------ state
+const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const S = {
+  mode: 'explore', view: 'whole', cutZ: 0.3, cutNow: 6, labels: true, oxy: true,
+  playing: !reduced, bpm: 70, slow: false, sound: false, phase: 0.62,
+  sel: 0, sel2: 0, hover: 0, tour: 0, quiz: null, touched: false
+};
+const B = { sV: 0, sA: 0, oAV: 1, oSL: 0 };   // squeeze of ventricles / atria, valve openness
+
+function beatAt(ph) {
+  const sV = ss(0.12, 0.30, ph) * (1 - ss(0.40, 0.58, ph));
+  const a = x => ss(-0.02, 0.05, x) * (1 - ss(0.07, 0.15, x));
+  B.sV = sV; B.sA = Math.max(a(ph), a(ph - 1)) - 0.4 * sV;
+  B.oAV = clamp(1 - ss(0.11, 0.14, ph) + ss(0.50, 0.55, ph), 0, 1);
+  B.oSL = ss(0.16, 0.20, ph) * (1 - ss(0.42, 0.46, ph));
+}
+const PHASES = [
+  [0, 0.12, 'The atria squeeze and top up the ventricles.'],
+  [0.12, 0.47, 'The ventricles squeeze. Blood leaves for the lungs and the body.'],
+  [0.47, 1, 'The heart relaxes and fills up again.']
+];
+
+// ------------------------------------------------------------------ boot
+// let the loading text paint between steps; the timer keeps a background tab from stalling on a paused animation frame
+const frame = () => new Promise(r => { let done = false; const go = () => { if (!done) { done = true; setTimeout(r, 0); } }; requestAnimationFrame(go); setTimeout(go, 150); });
+let M;
+(async function boot() {
+  buildPanel();
+  if (!window.THREE) { $('#loadText').textContent = 'The 3D library did not load. Check your connection and reload.'; return; }
+  M = HG.create();
+  const n = M.stages.length;
+  for (let i = 0; i < n; i++) {
+    $('#loadText').textContent = M.stages[i][0];
+    $('#loadBar').style.width = Math.round((i + 0.3) / n * 100) + '%';
+    await frame();
+    M.stages[i][1]();
+  }
+  $('#loadBar').style.width = '100%';
+  await frame();
+  try { init3D(); } catch (e) { console.error(e); $('#loadText').textContent = 'This browser could not start 3D graphics.'; return; }
+  $('#loading').hidden = true;
+})();
+
+// ------------------------------------------------------------------ 3D
+let renderer, scene, camera, clip, U, UG, wallMesh, capMesh, castR, castL, pickMesh, wallPart;
+let valves = [], cells, hero, paths = [], anchors = {};
+const TARGET = { x: 0.2, y: 2.1, z: -0.4 };
+const cam = { th: -0.3, ph: 0.08, zoom: 1, tth: -0.3, tph: 0.08, tzoom: 1, base: 34 };
+const lin = hex => new THREE.Color(hex).convertSRGBToLinear();
+
+const COL = {
+  [P.RA]: ['#b8625c', '#5f8ae6'], [P.RV]: ['#a34a41', '#3d6cd9'], [P.LA]: ['#bf6c62', '#ea6e5f'], [P.LV]: ['#9b3f37', '#d4433a'],
+  [P.AO]: ['#d7a595', '#ee5b4b'], [P.PA]: ['#b3a6c6', '#7099ee'], [P.SVC]: ['#7a74a6', '#4a78de'], [P.IVC]: ['#7a74a6', '#4a78de'],
+  [P.PV]: ['#c9928c', '#f3826f'], [P.SEPT]: ['#9b3f37', '#b9686a']
+};
+const LINING = { 1: ['#74262a', '#27489c'], 2: ['#8c2a26', '#9c2723'] };
+const BLOOD = { R: ['#7d1f25', '#2f62cc'], L: ['#d63a2f', '#d6453d'] };
+const CELL = { R: ['#b8454c', '#9dbcff'], L: ['#ff6a58', '#ffa493'] };
+
+const V_PARS = `
+attribute vec3 aW; attribute float aDepth; attribute float aPart; attribute vec3 aColA; attribute vec3 aColB;
+uniform vec3 uBeat; uniform float uOxy; uniform vec3 uVC; uniform vec3 uVAx; uniform vec3 uRAC; uniform vec3 uLAC;
+uniform float uSel; uniform float uSel2; uniform float uHover;
+varying float vHi; varying float vHov; varying vec3 vCol; varying vec3 vWP;
+vec3 heartDeform(vec3 p, vec3 w, float depth) {
+  float s = uBeat.x * w.x;
+  vec3 d = p - uVC;
+  float al = dot(d, uVAx);
+  vec3 rad = d - uVAx * al;
+  float ang = s * 0.10 * clamp(al / 5.0, 0.0, 1.2);
+  rad = rad * cos(ang) + cross(uVAx, rad) * sin(ang);
+  p = uVC + uVAx * al * (1.0 - 0.07 * s) + rad * (1.0 - s * (0.10 + 0.13 * depth));
+  p = uRAC + (p - uRAC) * (1.0 - uBeat.y * w.y * (0.07 + 0.06 * depth));
+  p = uLAC + (p - uLAC) * (1.0 - uBeat.z * w.z * (0.07 + 0.06 * depth));
+  return p;
+}`;
+const V_MAIN = `
+transformed = heartDeform(transformed, aW, aDepth);
+vWP = position;
+vHi = max(step(abs(aPart - uSel), 0.5), step(abs(aPart - uSel2), 0.5)); vHov = step(abs(aPart - uHover), 0.5);
+vCol = mix(aColA, aColB, uOxy);`;
+const F_PARS = `
+uniform float uSel; uniform float uSel2; uniform float uHover; uniform vec3 uHiCol; uniform float uTime; uniform float uGlass; uniform vec3 uCap;
+uniform float uCut; uniform vec3 uLVa; uniform vec3 uLVb; uniform vec3 uRVa; uniform vec3 uRVb; uniform vec3 uCNa; uniform vec3 uCNb;
+varying float vHi; varying float vHov; varying vec3 vCol; varying vec3 vWP;
+float sdRC(vec3 p, vec3 a, vec3 b, float r1, float r2) {
+  vec3 ba = b - a; float l2 = dot(ba, ba); float rr = r1 - r2; float a2 = l2 - rr * rr; float il2 = 1.0 / l2;
+  vec3 pa = p - a; float y = dot(pa, ba); float z = y - l2;
+  vec3 q = pa * l2 - ba * y; float x2 = dot(q, q); float y2 = y * y * l2; float z2 = z * z * l2;
+  float k = sign(rr) * rr * rr * x2;
+  if (sign(z) * a2 * z2 > k) return sqrt(x2 + z2) * il2 - r2;
+  if (sign(y) * a2 * y2 < k) return sqrt(x2 + y2) * il2 - r1;
+  return (sqrt(x2 * a2 * il2) + y * rr) * il2 - r1;
+}`;
+// on the cut surface, the septum is found from the shapes themselves (same rule as partAt in geo.js)
+const F_SEPT = `
+vec3 rd = normalize(vWP - cameraPosition);
+vec3 pc = cameraPosition + rd * ((uCut - cameraPosition.z) / rd.z);
+float lv = sdRC(pc, uLVa, uLVb, 2.55, 1.15);
+float sL = lv + 0.95;
+float tR = min(max(sdRC(pc, uRVa, uRVb, 2.2, 1.0) + 0.45, -lv), max(sdRC(pc, uCNa, uCNb, 1.05, 0.74), -lv));
+float sept = step(-0.08, sL) * step(-0.08, tR) * step(sL + tR, 1.25);
+pSel = mix(pSel, max(step(abs(uSel - 10.0), 0.5), step(abs(uSel2 - 10.0), 0.5)), sept);
+pHov = mix(pHov, step(abs(uHover - 10.0), 0.5), sept);`;
+const fCol = cap => `
+float pSel = vHi; float pHov = vHov;${cap ? F_SEPT : ''}
+float hk = max(pSel * (0.5 + 0.12 * sin(uTime * 5.0)), pHov * 0.28);
+vec3 hcol = mix(${cap ? 'uCap' : 'vCol'}, uHiCol, hk);
+diffuseColor.rgb = hcol;`;
+const F_EMI = `
+float fres = pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 2.5);
+totalEmissiveRadiance += hcol * (0.10 * fres) + uHiCol * (pSel * 0.16);
+diffuseColor.a = mix(diffuseColor.a, min(1.0, diffuseColor.a + 0.5 * fres + 0.95 * hk), uGlass);`;
+
+function patch(mat, kind) {
+  mat.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, U, { uGlass: UG });
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + V_PARS).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + V_MAIN);
+    if (kind !== 'cast') {
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + F_PARS).replace('#include <color_fragment>', fCol(kind === 'cap'));
+      if (kind === 'wall') sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + F_EMI);
+    }
+  };
+  mat.customProgramCacheKey = () => 'heart-' + kind;
+  return mat;
+}
+
+// the same squeeze as the shader, for things animated on the CPU (blood cells, valves)
+const DF = M0 => M0.A.deform;
+function deformPoint(v, w, depth) {
+  const D = DF(M), c = D.VC, ax = D.VAx, s = B.sV * w[0];
+  let dx = v.x - c[0], dy = v.y - c[1], dz = v.z - c[2];
+  const al = dx * ax[0] + dy * ax[1] + dz * ax[2];
+  let rx = dx - ax[0] * al, ry = dy - ax[1] * al, rz = dz - ax[2] * al;
+  const ang = s * 0.10 * clamp(al / 5, 0, 1.2), ca = Math.cos(ang), sa = Math.sin(ang);
+  const cx = ax[1] * rz - ax[2] * ry, cy = ax[2] * rx - ax[0] * rz, cz = ax[0] * ry - ax[1] * rx;
+  rx = rx * ca + cx * sa; ry = ry * ca + cy * sa; rz = rz * ca + cz * sa;
+  const kl = al * (1 - 0.07 * s), kr = 1 - s * (0.10 + 0.13 * depth);
+  let x = c[0] + ax[0] * kl + rx * kr, y = c[1] + ax[1] * kl + ry * kr, z = c[2] + ax[2] * kl + rz * kr;
+  const ka = 1 - B.sA * w[1] * (0.07 + 0.06 * depth);
+  x = D.RAC[0] + (x - D.RAC[0]) * ka; y = D.RAC[1] + (y - D.RAC[1]) * ka; z = D.RAC[2] + (z - D.RAC[2]) * ka;
+  const kb = 1 - B.sA * w[2] * (0.07 + 0.06 * depth);
+  x = D.LAC[0] + (x - D.LAC[0]) * kb; y = D.LAC[1] + (y - D.LAC[1]) * kb; z = D.LAC[2] + (z - D.LAC[2]) * kb;
+  return v.set(x, y, z);
+}
+
+function geoFrom(m, colors) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(m.pos, 3));
+  g.setIndex(new THREE.BufferAttribute(m.idx, 1));
+  g.setAttribute('aW', new THREE.BufferAttribute(m.w, 3));
+  g.setAttribute('aDepth', new THREE.BufferAttribute(m.depth, 1));
+  if (colors) {
+    const n = m.part.length, a = new Float32Array(n * 3), b = new Float32Array(n * 3), cache = {};
+    const get = hex => cache[hex] || (cache[hex] = lin(hex));
+    for (let i = 0; i < n; i++) {
+      const pair = m.side[i] ? LINING[m.side[i]] : (COL[m.part[i]] || COL[P.LV]);
+      const ca = get(pair[0]), cb = get(pair[1]);
+      a[i * 3] = ca.r; a[i * 3 + 1] = ca.g; a[i * 3 + 2] = ca.b;
+      b[i * 3] = cb.r; b[i * 3 + 1] = cb.g; b[i * 3 + 2] = cb.b;
+    }
+    g.setAttribute('aPart', new THREE.BufferAttribute(m.part, 1));
+    g.setAttribute('aColA', new THREE.BufferAttribute(a, 3));
+    g.setAttribute('aColB', new THREE.BufferAttribute(b, 3));
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
+function init3D() {
+  const canvas = $('#gl'), D = M.A.deform;
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.localClippingEnabled = true;
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(30, 1, 1, 200);
+  scene.add(camera);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x47525e, 0.62));
+  const key = new THREE.DirectionalLight(0xffffff, 0.85); key.position.set(-6, 9, 12); camera.add(key);
+  const fill = new THREE.DirectionalLight(0xbfd4ff, 0.3); fill.position.set(9, -3, 6); camera.add(fill);
+
+  clip = new THREE.Plane(new THREE.Vector3(0, 0, -1), 6);
+  U = {
+    uBeat: { value: new THREE.Vector3() }, uOxy: { value: 1 }, uTime: { value: 0 },
+    uSel: { value: -1 }, uSel2: { value: -1 }, uHover: { value: -1 }, uHiCol: { value: lin('#ffc233') }, uCap: { value: lin('#e6a596') },
+    uCut: { value: 6 }, uLVa: { value: new THREE.Vector3(...M.A.LV0) }, uLVb: { value: new THREE.Vector3(...M.A.LV1) }, uRVa: { value: new THREE.Vector3(...M.A.RV0) }, uRVb: { value: new THREE.Vector3(...M.A.RV1) },
+    uCNa: { value: new THREE.Vector3(...M.A.CON0) }, uCNb: { value: new THREE.Vector3(...M.A.PVC) },
+    uVC: { value: new THREE.Vector3(...D.VC) }, uVAx: { value: new THREE.Vector3(...D.VAx) },
+    uRAC: { value: new THREE.Vector3(...D.RAC) }, uLAC: { value: new THREE.Vector3(...D.LAC) }
+  };
+  UG = { value: 0 };
+
+  const wallGeo = geoFrom(M.wall, true);
+  wallPart = M.wall.part;
+  wallMesh = new THREE.Mesh(wallGeo, patch(new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0, clippingPlanes: [clip] }), 'wall'));
+  wallMesh.frustumCulled = false; wallMesh.renderOrder = 3;
+  capMesh = new THREE.Mesh(wallGeo, patch(new THREE.MeshBasicMaterial({ side: THREE.BackSide, clippingPlanes: [clip] }), 'cap'));
+  capMesh.frustumCulled = false; capMesh.visible = false;
+  const castMat = hex => patch(new THREE.MeshStandardMaterial({ color: lin(hex), roughness: 0.35, transparent: true, opacity: 0.5, depthWrite: false, clippingPlanes: [clip] }), 'cast');
+  castR = new THREE.Mesh(geoFrom(M.castR, false), castMat(BLOOD.R[1]));
+  castL = new THREE.Mesh(geoFrom(M.castL, false), castMat(BLOOD.L[1]));
+  castR.frustumCulled = castL.frustumCulled = false; castR.visible = castL.visible = false; castR.renderOrder = castL.renderOrder = 1;
+  scene.add(wallMesh, capMesh, castR, castL);
+  pickMesh = new THREE.Mesh(wallGeo, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
+
+  valves = M.A.valves.map(makeValve);
+  paths = M.A.paths.map(buildPath);
+  makeCells();
+  makeHero();
+  makeAnchors();
+  makeLabels();
+  bindStage(canvas);
+  bindDock();
+  new ResizeObserver(resize).observe($('#stage'));
+  resize();
+  applyView(); applyOxy(); renderInfo();
+  beatAt(S.phase);
+  requestAnimationFrame(tick);
+}
+
+// ---- valves: n flaps, each a fan that folds downstream when it opens
+function makeValve(def) {
+  const NS = 8, NT = 12, n = def.n, R = def.R * 0.96;   // just inside the opening, so no flap pokes into the wall
+  const ax = new THREE.Vector3(...def.ax).normalize(), c0 = new THREE.Vector3(...def.c);
+  const u = new THREE.Vector3(1, 0, 0); if (Math.abs(ax.x) > 0.9) u.set(0, 1, 0);
+  u.cross(ax).normalize();
+  const v = new THREE.Vector3().crossVectors(ax, u);
+  const pos = new Float32Array(n * NS * NT * 3), idx = [];
+  for (let c = 0; c < n; c++) for (let i = 0; i < NS - 1; i++) for (let j = 0; j < NT - 1; j++) {
+    const a = c * NS * NT + i * NT + j, b = a + 1, d = a + NT, e = d + 1;
+    idx.push(a, d, b, b, d, e);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setIndex(idx);
+  geo.boundingSphere = new THREE.Sphere(c0.clone(), R * 2);
+  const mat = new THREE.MeshStandardMaterial({ color: lin('#f4e7d4'), roughness: 0.6, side: THREE.DoubleSide, clippingPlanes: [clip] });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.frustumCulled = false;
+  scene.add(mesh);
+  const w = M.weightsAt(def.c[0], def.c[1], def.c[2]), tmp = new THREE.Vector3(), base = lin('#f4e7d4');
+  const semilunar = def.part === P.AOV || def.part === P.PUV;
+  return {
+    part: def.part, mesh, mat, c0,
+    update() {
+      const o = semilunar ? B.oSL : B.oAV, phi = o * def.open, cp = Math.cos(phi), sp = Math.sin(phi);
+      const span = (Math.PI * 2) / n - 0.06;
+      let q = 0;
+      for (let c = 0; c < n; c++) {
+        const th0 = (c + 0.25) * (Math.PI * 2) / n;
+        for (let i = 0; i < NS; i++) {
+          const s = i / (NS - 1), d = R * s, sag = 0.2 * R * Math.sin(Math.PI * s) * (1 - o);
+          const r = R - d * cp, a = d * sp - sag;
+          for (let j = 0; j < NT; j++) {
+            const th = th0 + (j / (NT - 1) - 0.5) * span, ct = Math.cos(th) * r, st = Math.sin(th) * r;
+            pos[q++] = c0.x + u.x * ct + v.x * st + ax.x * a;
+            pos[q++] = c0.y + u.y * ct + v.y * st + ax.y * a;
+            pos[q++] = c0.z + u.z * ct + v.z * st + ax.z * a;
+          }
+        }
+      }
+      geo.attributes.position.needsUpdate = true;
+      geo.computeVertexNormals();
+      deformPoint(tmp.copy(c0), w, 0.5);
+      mesh.position.copy(tmp).sub(c0);
+      const on = S.sel === def.part || S.sel2 === def.part, hov = S.hover === def.part;
+      const k = on ? 0.75 + 0.12 * Math.sin(U.uTime.value * 5) : hov ? 0.3 : 0;
+      mat.color.copy(base).lerp(U.uHiCol.value, k); mat.emissive.copy(U.uHiCol.value).multiplyScalar(k * 0.35);
+    }
+  };
+}
+
+// ---- blood paths and cells
+function buildPath(def) {
+  const curve = new THREE.CatmullRomCurve3(def.pts.map(p => new THREE.Vector3(p[0], p[1], p[2])), false, 'centripetal');
+  const N = 260, pts = curve.getSpacedPoints(N), fr = curve.computeFrenetFrames(N, false);
+  const rad = new Float32Array(N + 1), dep = new Float32Array(N + 1), w = [];
+  for (let i = 0; i <= N; i++) {
+    const p = pts[i];
+    const cav = M.cavAt(p.x, p.y, p.z);
+    rad[i] = clamp(-cav * 0.7, 0.05, 1.0);
+    dep[i] = clamp((cav - M.outerAt(p.x, p.y, p.z)) / 0.9, 0, 1);
+    w.push(M.weightsAt(p.x, p.y, p.z));
+  }
+  const near = q => { let b = 0, bd = 1e9; for (let i = 0; i <= N; i++) { const d = pts[i].distanceToSquared(q); if (d < bd) { bd = d; b = i; } } return b / N; };
+  const val = part => new THREE.Vector3(...M.A.valves.find(v => v.part === part).c);
+  const right = def.side === 'R', A = M.A;
+  const mark = {
+    start: 0, end: 1,
+    av: near(val(right ? P.TV : P.MV)), sl: near(val(right ? P.PUV : P.AOV)),
+    low: near(new THREE.Vector3(...(right ? [-0.5, -1.9, 1.7] : [1.9, -1.9, -0.2])))
+  };
+  mark.ra = Math.max(0, mark.av - 2.2 / curve.getLength());
+  mark.vein = Math.max(0, mark.av - 4.2 / curve.getLength());
+  return { name: def.name, side: def.side, N, pts, nrm: fr.normals, bin: fr.binormals, rad, dep, w, L: curve.getLength(), mark, A };
+}
+const _p = new THREE.Vector3(), _w = [0, 0, 0];
+function pathPoint(pa, u, ox, oy, out) {
+  const f = clamp(u, 0, 1) * pa.N, i = Math.min(pa.N - 1, f | 0), t = f - i;
+  const a = pa.pts[i], b = pa.pts[i + 1], r = pa.rad[i] + (pa.rad[i + 1] - pa.rad[i]) * t;
+  const n = pa.nrm[i], bn = pa.bin[i];
+  out.set(a.x + (b.x - a.x) * t + (n.x * ox + bn.x * oy) * r, a.y + (b.y - a.y) * t + (n.y * ox + bn.y * oy) * r, a.z + (b.z - a.z) * t + (n.z * ox + bn.z * oy) * r);
+  const wa = pa.w[i], wb = pa.w[i + 1];
+  _w[0] = wa[0] + (wb[0] - wa[0]) * t; _w[1] = wa[1] + (wb[1] - wa[1]) * t; _w[2] = wa[2] + (wb[2] - wa[2]) * t;
+  return deformPoint(out, _w, pa.dep[i] + (pa.dep[i + 1] - pa.dep[i]) * t);
+}
+function flowSpeed(pa, u) {
+  const m = pa.mark;
+  if (u < m.av) { let f = 0.5 + 0.55 * B.oAV; if (B.oAV < 0.5) f *= clamp((m.av - u) * pa.L / 1.4, 0.04, 1); return f; }
+  if (u < m.sl) {
+    let f = Math.max(0.95 * B.oAV, 2.4 * B.oSL, 0.05);
+    if (B.oSL < 0.5) f *= clamp((m.sl - u) * pa.L / 1.6, 0.03, 1);
+    return f;
+  }
+  return 0.35 + 2.0 * B.oSL;
+}
+const NCELL = 540;
+function makeCells() {
+  const geo = new THREE.SphereGeometry(0.12, 10, 7); geo.scale(1, 0.45, 1);
+  const mesh = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ roughness: 0.4, clippingPlanes: [clip] }), NCELL);
+  mesh.frustumCulled = false;
+  const rIdx = paths.map((p, i) => (p.side === 'R' ? i : -1)).filter(i => i >= 0), lIdx = paths.map((p, i) => (p.side === 'L' ? i : -1)).filter(i => i >= 0);
+  const list = [];
+  for (let i = 0; i < NCELL; i++) {
+    const right = i % 2 === 0, pool = right ? rIdx : lIdx;
+    const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random());
+    list.push({ right, pool, p: pool[(Math.random() * pool.length) | 0], u: Math.random(), ox: Math.cos(a) * r, oy: Math.sin(a) * r,
+      ax: new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize(), ph: Math.random() * 6.28, sp: 0.6 + Math.random() * 1.4 });
+  }
+  scene.add(mesh);
+  const dummy = new THREE.Object3D(), col = new THREE.Color();
+  cells = {
+    mesh, list,
+    recolor() {
+      for (let i = 0; i < NCELL; i++) { col.copy(lin(CELL[list[i].right ? 'R' : 'L'][S.oxy ? 1 : 0])); mesh.setColorAt(i, col); }
+      mesh.instanceColor.needsUpdate = true;
+    },
+    update(dBeats, time) {
+      for (let i = 0; i < NCELL; i++) {
+        const c = list[i], pa = paths[c.p];
+        c.u += flowSpeed(pa, c.u) * 2.9 * dBeats / pa.L;
+        if (c.u >= 1) { c.u = 0; c.p = c.pool[(Math.random() * c.pool.length) | 0]; }
+        pathPoint(paths[c.p], c.u, c.ox, c.oy, dummy.position);
+        dummy.quaternion.setFromAxisAngle(c.ax, c.ph + time * c.sp);
+        const fade = Math.min(1, c.u / 0.03, (1 - c.u) / 0.03);
+        dummy.scale.setScalar(Math.max(0.001, fade));
+        dummy.updateMatrix();
+        mesh.setMatrixAt(i, dummy.matrix);
+      }
+      mesh.instanceMatrix.needsUpdate = true;
+    }
+  };
+  cells.recolor();
+}
+
+// ---- the one blood cell the tour follows
+function makeHero() {
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.3, 20, 14), new THREE.MeshBasicMaterial({ depthTest: false, transparent: true }));
+  const halo = new THREE.Mesh(new THREE.SphereGeometry(0.52, 20, 14), new THREE.MeshBasicMaterial({ depthTest: false, transparent: true, opacity: 0.28 }));
+  mesh.renderOrder = 20; halo.renderOrder = 19; mesh.add(halo); mesh.visible = false; scene.add(mesh);
+  const lung = new THREE.CatmullRomCurve3([[5.0, 5.05, -1.1], [6.6, 5.2, -1.2], [7.6, 4.3, -1.3], [6.6, 3.5, -1.5], [5.1, 3.5, -1.5]].map(p => new THREE.Vector3(...p)));
+  const cPoor = () => lin(S.oxy ? '#2f62cc' : '#7d1f25'), cRich = () => lin(S.oxy ? '#e0453c' : '#e23a2e');
+  hero = {
+    mesh, t: 0,
+    update(dt) {
+      if (S.mode !== 'tour') { mesh.visible = false; return; }
+      const step = TOUR[S.tour], h = step.hero;
+      mesh.visible = true;
+      this.t = (this.t + dt / 3.4) % 1;
+      const k = clamp(this.t / 0.86, 0, 1);
+      let c;
+      if (h[0] === 'lung') { lung.getPointAt(k, mesh.position); c = cPoor().lerp(cRich(), ss(0.3, 0.7, k)); }
+      else {
+        const pa = paths.find(p => p.side === h[0]), a = pa.mark[h[1]], b = pa.mark[h[2]];
+        pathPoint(pa, a + (b - a) * k, 0, 0, mesh.position);
+        c = h[0] === 'R' ? cPoor() : cRich();
+      }
+      mesh.material.color.copy(c); halo.material.color.copy(c);
+      const fade = Math.min(1, this.t / 0.06, (1 - this.t) / 0.1);
+      mesh.material.opacity = fade; halo.material.opacity = 0.28 * fade;
+    }
+  };
+}
+
+// ---- picking
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function pick(cx, cy) {
+  const rect = renderer.domElement.getBoundingClientRect();
+  ndc.set(((cx - rect.left) / rect.width) * 2 - 1, -((cy - rect.top) / rect.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const cut = S.view === 'cut' && S.cutNow < 4, o = ray.ray.origin, d = ray.ray.direction;
+  let vHit = null;
+  if (S.view !== 'whole') for (const v of valves) {
+    for (const h of ray.intersectObject(v.mesh)) {
+      if (cut && h.point.z > S.cutNow) continue;
+      if (!vHit || h.distance < vHit.d) vHit = { d: h.distance, part: v.part };
+      break;
+    }
+  }
+  if (vHit && S.view === 'glass') return vHit.part;
+  let wHit = null;
+  for (const h of ray.intersectObject(pickMesh)) {
+    if (cut && h.point.z > S.cutNow + 1e-3) continue;
+    if (cut && h.face.normal.dot(d) > 0) {
+      // a back face seen through the cut: the ray is inside the wall, so take the part at the cut surface
+      const t = (S.cutNow - o.z) / d.z;
+      wHit = { d: t, part: M.partAt(o.x + d.x * t, o.y + d.y * t, S.cutNow, 0) };
+    } else wHit = { d: h.distance, part: wallPart[h.face.a] };
+    break;
+  }
+  if (vHit && (!wHit || vHit.d < wHit.d)) return vHit.part;
+  return wHit ? wHit.part : 0;
+}
+
+// ---- label anchors
+function makeAnchors() {
+  const rc = new THREE.Raycaster();
+  for (const part of ALL) {
+    const def = M.A.anchors[part], a = { outer: [], inner: def.inner ? new THREE.Vector3(...def.inner) : null, r: def.r || 0, zmin: def.zmin, zmax: def.zmax };
+    for (const [c, dir] of def.outer || []) {
+      const n = new THREE.Vector3(...dir).normalize(), from = new THREE.Vector3(...c).addScaledVector(n, 14);
+      rc.set(from, n.clone().negate());
+      const hits = rc.intersectObject(pickMesh);
+      const h = hits.find(x => wallPart[x.face.a] === part) || hits[0];
+      if (h) a.outer.push({ p: h.point.clone(), n });
+    }
+    anchors[part] = a;
+  }
+}
+const _toCam = new THREE.Vector3(), _a = new THREE.Vector3();
+function anchorFor(part) {
+  const a = anchors[part], cutting = S.view === 'cut' && S.cutNow < 4;
+  _toCam.copy(camera.position).sub(TARGET).normalize();
+  if (a.inner && S.view === 'glass' && part !== P.SEPT && !a.outer.length) return _a.copy(a.inner);
+  if (a.inner && S.view === 'glass' && part <= P.LV) return _a.copy(a.inner);
+  if (a.inner && cutting && _toCam.z > 0.15 && a.inner.z - a.r < S.cutNow) {
+    let z = Math.min(a.inner.z, S.cutNow);
+    if (a.zmin !== undefined) { if (S.cutNow < a.zmin || S.cutNow > a.zmax + 0.6) return null; z = clamp(S.cutNow, a.zmin, a.zmax); }
+    return _a.set(a.inner.x, a.inner.y, z);
+  }
+  let best = null, bd = 0.12;
+  for (const o of a.outer) {
+    if (cutting && o.p.z > S.cutNow - 0.05) continue;
+    const d = o.n.dot(_toCam);
+    if (d > bd) { bd = d; best = o; }
+  }
+  return best ? _a.copy(best.p) : null;
+}
+
+// ---- labels with leader lines, like a textbook plate
+let labelEls = {}, labelW = {};
+function makeLabels() {
+  const box = $('#labels'), svg = $('#leaders'), NS = 'http://www.w3.org/2000/svg';
+  for (const part of ALL) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'lbl'; b.id = 'lbl' + part; b.textContent = PARTS[part].name; b.hidden = true;
+    b.addEventListener('click', () => onPick(part, true));
+    b.addEventListener('pointerenter', () => { S.hover = part; });
+    b.addEventListener('pointerleave', () => { if (S.hover === part) S.hover = 0; });
+    box.appendChild(b);
+    const g = document.createElementNS(NS, 'g'), path = document.createElementNS(NS, 'path'), dot = document.createElementNS(NS, 'circle');
+    dot.setAttribute('r', 3); g.appendChild(path); g.appendChild(dot); g.style.display = 'none'; svg.appendChild(g);
+    labelEls[part] = { b, g, path, dot };
+  }
+  measureLabels();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureLabels);
+}
+function measureLabels() {
+  for (const part of ALL) { const b = labelEls[part].b, was = b.hidden; b.hidden = false; labelW[part] = b.offsetWidth; b.hidden = was; }
+}
+const _proj = new THREE.Vector3();
+function updateLabels() {
+  const st = $('#stage'), w = st.clientWidth, h = st.clientHeight;
+  const show = S.labels && S.mode !== 'quiz';
+  const left = [], right = [];
+  for (const part of ALL) {
+    const el = labelEls[part];
+    let a = show ? anchorFor(part) : null;
+    if (a) {
+      _proj.copy(a).project(camera);
+      if (_proj.z > 1 || Math.abs(_proj.x) > 0.98 || Math.abs(_proj.y) > 0.98) a = null;
+    }
+    if (!a) { if (!el.b.hidden) { el.b.hidden = true; el.g.style.display = 'none'; } continue; }
+    const it = { part, x: (_proj.x * 0.5 + 0.5) * w, y: (-_proj.y * 0.5 + 0.5) * h };
+    (it.x < w / 2 ? left : right).push(it);
+  }
+  const lay = (list, isLeft) => {
+    list.sort((p, q) => p.y - q.y);
+    const gap = 25, top = 40, bot = h - 46;
+    let y = top;
+    for (const it of list) { it.ly = Math.max(it.y, y); y = it.ly + gap; }
+    let over = list.length ? list[list.length - 1].ly - bot : 0;
+    for (let i = list.length - 1; i >= 0 && over > 0; i--) {
+      list[i].ly = Math.min(list[i].ly, bot - (list.length - 1 - i) * gap);
+      if (list[i].ly < top) list[i].ly = top;
+    }
+    for (const it of list) {
+      const el = labelEls[it.part], lw = labelW[it.part] || 100;
+      const lx = isLeft ? 10 : w - 10 - lw;
+      el.b.hidden = false;
+      el.b.style.transform = `translate(${lx.toFixed(1)}px, ${(it.ly - 11).toFixed(1)}px)`;
+      const on = S.sel === it.part || S.sel2 === it.part || S.hover === it.part;
+      el.b.classList.toggle('on', on);
+      el.g.setAttribute('class', on ? 'on' : '');
+      const ex = isLeft ? lx + lw + 4 : lx - 4, kx = isLeft ? ex + 12 : ex - 12;
+      el.path.setAttribute('d', `M${ex.toFixed(1)} ${it.ly.toFixed(1)}L${kx.toFixed(1)} ${it.ly.toFixed(1)}L${it.x.toFixed(1)} ${it.y.toFixed(1)}`);
+      el.dot.setAttribute('cx', it.x.toFixed(1)); el.dot.setAttribute('cy', it.y.toFixed(1));
+      el.g.style.display = '';
+    }
+  };
+  lay(left, true); lay(right, false);
+}
+
+// ---- camera and pointer
+function resize() {
+  const st = $('#stage'), w = st.clientWidth, h = st.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  const t = Math.tan((camera.fov * Math.PI) / 360);
+  cam.base = Math.max(16.6 / 2 / t, 12.4 / 2 / (t * camera.aspect)) * 1.04;
+  measureLabels();
+  sizeEcg();
+  // resizing clears both canvases, so repaint at once instead of waiting for the next frame
+  if (cells) { placeCamera(0); renderer.render(scene, camera); drawEcg(); }
+}
+function placeCamera(dt) {
+  const k = 1 - Math.exp(-dt * 7);
+  cam.th += (cam.tth - cam.th) * k; cam.ph += (cam.tph - cam.ph) * k; cam.zoom += (cam.tzoom - cam.zoom) * k;
+  const d = cam.base * cam.zoom, cp = Math.cos(cam.ph);
+  camera.position.set(TARGET.x + d * Math.sin(cam.th) * cp, TARGET.y + d * Math.sin(cam.ph), TARGET.z + d * Math.cos(cam.th) * cp);
+  camera.lookAt(TARGET.x, TARGET.y, TARGET.z);
+}
+function flyTo(th, ph, zoom) {
+  // take the short way round
+  let d = th - cam.tth; d = ((d + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+  cam.tth += d; cam.tph = ph; if (zoom) cam.tzoom = zoom;
+}
+let hoverAt = null;
+function bindStage(canvas) {
+  const pts = new Map(); let moved = 0, pinch = 0;
+  const touched = () => { if (!S.touched) { S.touched = true; $('#hint').classList.add('gone'); } };
+  canvas.addEventListener('pointerdown', e => {
+    canvas.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; touched();
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); }
+    canvas.classList.add('grabbing');
+  });
+  canvas.addEventListener('pointermove', e => {
+    const p = pts.get(e.pointerId);
+    if (!p) { if (e.pointerType === 'mouse') hoverAt = [e.clientX, e.clientY]; return; }
+    const dx = e.clientX - p[0], dy = e.clientY - p[1];
+    pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.size === 1) {
+      moved += Math.abs(dx) + Math.abs(dy);
+      cam.tth -= dx * 0.0075; cam.tph = clamp(cam.tph + dy * 0.0075, -1.3, 1.3);
+    } else if (pts.size === 2) {
+      const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      if (pinch) cam.tzoom = clamp(cam.tzoom * pinch / d, 0.35, 1.7);
+      pinch = d; moved += 10;
+    }
+  });
+  const up = e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.delete(e.pointerId); canvas.classList.remove('grabbing');
+    if (e.type === 'pointerup' && moved < 6 && pts.size === 0) onPick(pick(e.clientX, e.clientY), false);
+  };
+  canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+  canvas.addEventListener('pointerleave', () => { hoverAt = null; if (S.hover) S.hover = 0; });
+  canvas.addEventListener('wheel', e => { e.preventDefault(); touched(); cam.tzoom = clamp(cam.tzoom * Math.exp(e.deltaY * 0.0012), 0.35, 1.7); }, { passive: false });
+}
+
+// ---- views
+function setView(v) {
+  S.view = v;
+  for (const b of document.querySelectorAll('#viewSeg button')) b.setAttribute('aria-pressed', String(b.dataset.view === v));
+  $('#cutWrap').classList.toggle('off', v !== 'cut'); $('#cutDepth').disabled = v !== 'cut';
+  applyView();
+}
+function applyView() {
+  const glass = S.view === 'glass', m = wallMesh.material;
+  if (m.transparent !== glass) { m.transparent = glass; m.depthWrite = !glass; m.needsUpdate = true; }
+  m.opacity = glass ? 0.14 : 1; UG.value = glass ? 1 : 0;
+  castR.visible = castL.visible = glass;
+}
+function applyOxy() {
+  U.uOxy.value = S.oxy ? 1 : 0;
+  castR.material.color.copy(lin(BLOOD.R[S.oxy ? 1 : 0])); castL.material.color.copy(lin(BLOOD.L[S.oxy ? 1 : 0]));
+  cells.recolor();
+}
+function setSel(a, b) { S.sel = a || 0; S.sel2 = b || 0; U.uSel.value = a || -1; U.uSel2.value = b || -1; }
+
+// ---- frame loop
+let last = 0, toastTimer = 0, lastHover = 0;
+function tick(now) {
+  const dt = clamp((now - last) / 1000 || 0.016, 0, 0.05); last = now;
+  const time = now / 1000;
+  if (!S.touched && S.mode === 'explore' && !reduced) cam.tth = -0.3 + 0.22 * Math.sin(time * 0.35);
+  const dBeats = S.playing ? dt * (S.bpm / 60) * (S.slow ? 0.2 : 1) : 0;
+  const before = S.phase;
+  S.phase = (S.phase + dBeats) % 1;
+  beatAt(S.phase);
+  if (dBeats) { crossed(before, S.phase, 0.125) && thump(false); crossed(before, S.phase, 0.44) && thump(true); }
+  U.uBeat.value.set(B.sV, B.sA, B.sA); U.uTime.value = time;
+  U.uHover.value = S.hover && !isValve(S.hover) ? S.hover : -1;
+
+  const target = S.view === 'cut' ? S.cutZ : 6;
+  S.cutNow += (target - S.cutNow) * (1 - Math.exp(-dt * (target > S.cutNow ? 5 : 9)));
+  if (Math.abs(target - S.cutNow) < 0.002) S.cutNow = target;
+  clip.constant = S.cutNow; U.uCut.value = S.cutNow; capMesh.visible = S.cutNow < 4.5;
+
+  placeCamera(dt);
+  for (const v of valves) v.update();
+  cells.update(dBeats, time);
+  hero.update(dt);
+  renderer.render(scene, camera);
+  updateLabels();
+  drawEcg();
+  if (hoverAt && now - lastHover > 45) {
+    lastHover = now;
+    const h = S.mode === 'tour' ? 0 : pick(hoverAt[0], hoverAt[1]);
+    hoverAt = null; S.hover = h; renderer.domElement.classList.toggle('pointing', !!h);
+  }
+  requestAnimationFrame(tick);
+}
+const crossed = (a, b, x) => (a <= b ? a < x && b >= x : a < x || b >= x);
+
+// ---- heart sounds: lub when the atrial valves shut, dub when the outflow valves shut
+let actx = null;
+function thump(dub) {
+  if (!S.sound || !actx) return;
+  const t = actx.currentTime, dur = dub ? 0.11 : 0.16, g = actx.createGain();
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(dub ? 0.5 : 0.8, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  g.connect(actx.destination);
+  for (const [type, mul] of [['sine', 1], ['triangle', 2]]) {
+    const o = actx.createOscillator(); o.type = type;
+    o.frequency.setValueAtTime((dub ? 120 : 90) * mul, t); o.frequency.exponentialRampToValueAtTime((dub ? 62 : 46) * mul, t + dur);
+    o.connect(g); o.start(t); o.stop(t + dur + 0.03);
+  }
+}
+
+// ---- one-beat monitor
+let ecgCtx, ecgW = 0, ecgH = 0;
+const ecgY = p => {
+  const g = (c, s, a) => a * Math.exp(-((p - c) * (p - c)) / (2 * s * s));
+  return g(0.035, 0.022, 0.13) + g(0.116, 0.008, -0.1) + g(0.131, 0.009, 1) + g(0.148, 0.009, -0.22) + g(0.4, 0.045, 0.28);
+};
+function sizeEcg() {
+  const c = $('#ecg'), r = Math.min(window.devicePixelRatio || 1, 2);
+  ecgW = c.clientWidth; ecgH = c.clientHeight;
+  if (!ecgW) return;
+  c.width = Math.round(ecgW * r); c.height = Math.round(ecgH * r);
+  ecgCtx = c.getContext('2d'); ecgCtx.setTransform(r, 0, 0, r, 0, 0);
+}
+let lastPhaseIdx = -1;
+function drawEcg() {
+  if (!ecgCtx || !ecgW) return;
+  const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue(n).trim();
+  const c = ecgCtx, w = ecgW, h = ecgH, idx = Math.max(0, PHASES.findIndex(p => S.phase >= p[0] && S.phase < p[1]));
+  c.clearRect(0, 0, w, h);
+  c.globalAlpha = 0.16; c.fillStyle = v('--hi'); c.fillRect(PHASES[idx][0] * w, 0, (PHASES[idx][1] - PHASES[idx][0]) * w, h); c.globalAlpha = 1;
+  c.strokeStyle = v('--line'); c.lineWidth = 1;
+  for (const p of PHASES.slice(1)) { c.beginPath(); c.moveTo(p[0] * w, 0); c.lineTo(p[0] * w, h); c.stroke(); }
+  const y = p => h * 0.78 - ecgY(p) * h * 0.62;
+  c.strokeStyle = v('--ink-2'); c.lineWidth = 1.4; c.beginPath();
+  for (let x = 0; x <= w; x += 1.5) { const p = x / w; x ? c.lineTo(x, y(p)) : c.moveTo(x, y(p)); }
+  c.stroke();
+  c.fillStyle = v('--rich'); c.beginPath(); c.arc(S.phase * w, y(S.phase), 4, 0, 7); c.fill();
+  if (idx !== lastPhaseIdx) { lastPhaseIdx = idx; $('#phaseName').textContent = PHASES[idx][2]; }
+}
+
+// ------------------------------------------------------------------ interface
+function toast(msg, ms) {
+  const t = $('#toast'); t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, ms || 3600);
+}
+function bindDock() {
+  for (const b of document.querySelectorAll('#viewSeg button')) b.addEventListener('click', () => setView(b.dataset.view));
+  const cut = $('#cutDepth');
+  const setCut = () => { S.cutZ = 3.2 - (cut.value / 100) * 5.6; };
+  cut.addEventListener('input', setCut); setCut();
+  const tog = (id, fn) => $(id).addEventListener('click', e => { const b = e.currentTarget, on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); fn(on, b); });
+  tog('#tLabels', on => { S.labels = on; });
+  tog('#tOxy', on => {
+    S.oxy = on; applyOxy();
+    if (!on) toast('Real colours. Blood is never blue: oxygen-poor blood is dark red. Books use blue so you can tell the two apart.', 6000);
+  });
+  const play = $('#tPlay');
+  const showPlay = () => { play.textContent = S.playing ? 'Pause' : 'Play'; play.setAttribute('aria-pressed', String(!S.playing)); };
+  play.addEventListener('click', () => { S.playing = !S.playing; showPlay(); }); showPlay();
+  tog('#tSlow', on => { S.slow = on; });
+  tog('#tSound', on => {
+    S.sound = on;
+    if (on) { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) { S.sound = false; } }
+  });
+  const bpm = $('#bpm');
+  const setBpm = () => {
+    S.bpm = +bpm.value; $('#bpmNum').textContent = S.bpm;
+    const b = S.bpm;
+    $('#bpmWord').textContent = (b < 55 ? 'asleep' : b < 85 ? 'resting' : b < 115 ? 'walking' : b < 150 ? 'cycling' : b < 175 ? 'running' : 'sprinting') + ', about ' + (b * 0.07).toFixed(1) + ' litres a minute';
+  };
+  bpm.addEventListener('input', setBpm); setBpm();
+  for (const t of document.querySelectorAll('#tabs button')) t.addEventListener('click', () => setMode(t.dataset.mode));
+}
+
+function buildPanel() {
+  const list = $('#partList');
+  list.innerHTML = GROUPS.map(([title, ids]) => `<div class="pgroup"><h3>${esc(title)}</h3><div class="chips">${ids.map(id =>
+    `<button type="button" class="chip ${PARTS[id].blood || ''}" id="chip${id}" data-part="${id}">${esc(PARTS[id].name)}</button>`).join('')}</div></div>`).join('');
+  list.addEventListener('click', e => { const b = e.target.closest('.chip'); if (b && renderer) onPick(+b.dataset.part, true); });
+  list.addEventListener('pointerover', e => { const b = e.target.closest('.chip'); if (b) S.hover = +b.dataset.part; });
+  list.addEventListener('pointerout', e => { if (e.target.closest('.chip')) S.hover = 0; });
+  renderInfo();
+}
+function renderInfo() {
+  const card = $('#infoCard'), p = PARTS[S.sel];
+  for (const b of document.querySelectorAll('.chip')) b.classList.toggle('on', +b.dataset.part === S.sel);
+  if (!p || S.mode !== 'explore') {
+    card.innerHTML = `<p class="kicker">Start here</p><h2>Pick any part of the heart</h2>
+      <p>Click it on the model or choose a name below.</p>
+      <ul class="try"><li>Cut the heart open and drag the depth slider.</li><li>Push the heartbeat up to a sprint, or switch on slow motion.</li><li>Turn off textbook colours to see what a heart really looks like.</li></ul>`;
+    return;
+  }
+  const blood = p.blood ? `<span class="blood ${p.blood}">${p.blood === 'rich' ? 'Oxygen-rich blood' : 'Oxygen-poor blood'}</span>` : '';
+  card.innerHTML = `<p class="kicker"><span>${esc(p.kind)}</span>${blood}</p><h2>${esc(p.name)}</h2>
+    <p class="does">${esc(p.does)}</p><p>${esc(p.text)}</p><p class="fact"><b>Did you know?</b> ${esc(p.fact)}</p>`;
+}
+
+// reveal a part that is hidden in the current view, and turn the camera to it when asked
+function reveal(part, turn) {
+  if (isValve(part) && S.view !== 'glass') {
+    const a = anchors[part];
+    if (!(S.view === 'cut' && a.inner.z - a.r < S.cutZ && a.inner.z + a.r > S.cutZ - 1.2)) { setView('glass'); toast('Switched to see-through so the valve shows.'); }
+  } else if (part === P.SEPT && S.view !== 'cut') { setView('cut'); toast('Opened the heart so you can see the septum.'); }
+  if (!turn) return;
+  const a = anchors[part];
+  if (a.outer.length && !(a.inner && S.view !== 'whole')) { const n = a.outer[0].n; flyTo(Math.atan2(n.x, n.z), clamp(Math.asin(n.y) * 0.6, -0.4, 0.6)); }
+  else flyTo(a.inner && a.inner.x > 0.5 ? 0.35 : -0.25, 0.08);
+}
+function onPick(part, fromList) {
+  S.touched = true; $('#hint').classList.add('gone');
+  if (S.mode === 'tour') return;
+  if (S.mode === 'quiz') { quizAnswer(part); return; }
+  if (!part) { if (!fromList) { setSel(0); renderInfo(); } return; }
+  setSel(part === S.sel && !fromList ? 0 : part);
+  if (S.sel) reveal(part, fromList);
+  renderInfo();
+}
+
+function setMode(mode) {
+  if (!renderer) return;
+  S.mode = mode; S.touched = true; $('#hint').classList.add('gone');
+  for (const t of document.querySelectorAll('#tabs button')) t.setAttribute('aria-selected', String(t.dataset.mode === mode));
+  $('#modeExplore').hidden = mode !== 'explore'; $('#modeTour').hidden = mode !== 'tour'; $('#modeQuiz').hidden = mode !== 'quiz';
+  U.uHiCol.value.copy(lin('#ffc233'));
+  setSel(0);
+  if (mode === 'explore') { setView('whole'); flyTo(-0.3, 0.08, 1); renderInfo(); }
+  if (mode === 'tour') { setView('glass'); tourGo(0); }
+  if (mode === 'quiz') { S.quiz = null; setView('whole'); flyTo(-0.2, 0.08, 1); renderQuiz(); }
+}
+
+// ---- tour
+function tourGo(i) {
+  S.tour = clamp(i, 0, TOUR.length - 1);
+  const st = TOUR[S.tour];
+  setSel(st.sel[0], st.sel[1]); hero.t = 0;
+  flyTo(st.cam[0], st.cam[1], st.cam[2]);
+  $('#modeTour').innerHTML = `<article class="card" aria-live="polite">
+      <p class="kicker">Stop ${S.tour + 1} of ${TOUR.length}</p><h2>${esc(st.title)}</h2><p>${esc(st.text)}</p>
+      <ol class="dots" aria-hidden="true">${TOUR.map((_, k) => `<li class="${k < S.tour ? 'done' : k === S.tour ? 'now' : ''}"></li>`).join('')}</ol>
+      <div class="row"><button type="button" class="btn" id="tourPrev" ${S.tour ? '' : 'disabled'}>Back</button>
+      <button type="button" class="btn primary" id="tourNext">${S.tour === TOUR.length - 1 ? 'Start again' : 'Next stop'}</button></div>
+    </article>
+    <p class="note">Follow the glowing blood cell. Slow motion makes the valves easier to watch.</p>`;
+  $('#tourPrev').addEventListener('click', () => tourGo(S.tour - 1));
+  $('#tourNext').addEventListener('click', () => tourGo(S.tour === TOUR.length - 1 ? 0 : S.tour + 1));
+}
+
+// ---- quiz
+function renderQuiz() {
+  const box = $('#modeQuiz'), Q = S.quiz;
+  if (!Q) {
+    box.innerHTML = `<article class="card"><p class="kicker">Check yourself</p><h2>Can you find it on the heart?</h2>
+      <p>${QUIZ_LEN} questions. Answer by clicking the right part on the model. The names are hidden, but you can still turn the heart and change the view.</p>
+      <div class="row"><button type="button" class="btn primary" id="quizStart">Start the quiz</button></div></article>`;
+    $('#quizStart').addEventListener('click', quizStart);
+    return;
+  }
+  const dots = `<ol class="dots" aria-hidden="true">${Q.items.map((_, k) => `<li class="${Q.marks[k] === 1 ? 'good' : Q.marks[k] === 0 ? 'bad' : k === Q.i ? 'now' : ''}"></li>`).join('')}</ol>`;
+  if (Q.i >= Q.items.length) {
+    const s = Q.marks.filter(m => m === 1).length, n = Q.items.length;
+    const line = s === n ? 'Every one first time. You know your way around a heart.' : s >= n - 2 ? 'Nearly all of them. One more round should do it.' : 'A good start. Explore the parts you missed, then try again.';
+    box.innerHTML = `<article class="card" aria-live="polite"><p class="kicker">Result</p><p class="score">${s} / ${n}</p><p>${line}</p>${dots}
+      <div class="row"><button type="button" class="btn primary" id="quizStart">Try again</button><button type="button" class="btn" id="quizExplore">Back to exploring</button></div></article>`;
+    $('#quizStart').addEventListener('click', quizStart);
+    $('#quizExplore').addEventListener('click', () => setMode('explore'));
+    return;
+  }
+  const it = Q.items[Q.i];
+  let fb = '';
+  if (Q.state === 'right') fb = `<p class="verdict good">Correct.</p><p>${esc(PARTS[it.a].name)}: ${esc(PARTS[it.a].does)}</p>`;
+  else if (Q.state === 'shown') fb = `<p class="verdict bad">It is the ${esc(PARTS[it.a].name.toLowerCase())}, now glowing on the model.</p><p>${esc(PARTS[it.a].does)}</p>`;
+  else if (Q.wrong) fb = `<p class="verdict bad">That is the ${esc(PARTS[Q.wrong].name.toLowerCase())}. Try again.</p>`;
+  const done = Q.state === 'right' || Q.state === 'shown';
+  box.innerHTML = `<article class="card" aria-live="polite"><p class="kicker">Question ${Q.i + 1} of ${Q.items.length}</p><h2>${esc(it.q)}</h2>${fb}${dots}
+    <div class="row">${done ? `<button type="button" class="btn primary" id="quizNext">${Q.i === Q.items.length - 1 ? 'See my score' : 'Next question'}</button>` : '<span class="note">Click the part on the model.</span>'}</div></article>`;
+  if (done) $('#quizNext').addEventListener('click', quizNext);
+}
+function quizStart() {
+  const pool = QUIZ.slice();
+  for (let i = pool.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  S.quiz = { items: pool.slice(0, QUIZ_LEN), i: 0, marks: [], state: 'ask', wrong: 0, tries: 0 };
+  quizAsk();
+}
+function quizAsk() {
+  const Q = S.quiz, it = Q.items[Q.i];
+  Q.state = 'ask'; Q.wrong = 0; Q.tries = 0; setSel(0); U.uHiCol.value.copy(lin('#ffc233'));
+  if (S.view !== it.view) setView(it.view);
+  renderQuiz();
+}
+function quizAnswer(part) {
+  const Q = S.quiz;
+  if (!Q || Q.state !== 'ask' || !part || Q.i >= Q.items.length) return;
+  const it = Q.items[Q.i];
+  if (part === it.a) {
+    if (Q.marks[Q.i] === undefined) Q.marks[Q.i] = 1;
+    Q.state = 'right'; U.uHiCol.value.copy(lin('#35d08a')); setSel(part);
+  } else {
+    Q.marks[Q.i] = 0; Q.tries++; Q.wrong = part;
+    if (Q.tries >= 2) { Q.state = 'shown'; U.uHiCol.value.copy(lin('#ffc233')); setSel(it.a); reveal(it.a, true); }
+    else { U.uHiCol.value.copy(lin('#ff5a4a')); setSel(part); setTimeout(() => { if (S.quiz === Q && Q.state === 'ask') setSel(0); }, 900); }
+  }
+  renderQuiz();
+}
+function quizNext() { S.quiz.i++; if (S.quiz.i >= S.quiz.items.length) { setSel(0); renderQuiz(); } else quizAsk(); }
+
+// test hooks
+window.heartLab = { S, B, pick, setMode, setView, onPick, cam, step: () => { const n = performance.now(); last = n - 16; const raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; try { tick(n); } finally { window.requestAnimationFrame = raf; } }, get M() { return M; }, get anchors() { return anchors; } };
+})();
+
+</script>

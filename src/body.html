@@ -1,0 +1,68 @@
+<div class="app" id="app">
+  <section class="stage" id="stage" aria-label="3D model of the human heart">
+    <canvas id="gl"></canvas>
+    <svg id="leaders" aria-hidden="true"></svg>
+    <div id="labels"></div>
+    <div class="orient" aria-hidden="true"><span>&larr; the owner's right</span><span>the owner's left &rarr;</span></div>
+    <p class="hint" id="hint">Drag to turn &middot; scroll or pinch to zoom &middot; click a part</p>
+    <div class="toast" id="toast" role="status" hidden></div>
+    <div class="loading" id="loading">
+      <div class="pulse"></div>
+      <p id="loadText">Building the heart</p>
+      <div class="bar"><i id="loadBar"></i></div>
+    </div>
+  </section>
+
+  <section class="dock" aria-label="Model controls">
+    <div class="group">
+      <span class="glabel">View</span>
+      <div class="ctl">
+        <div class="seg" id="viewSeg" role="group" aria-label="View">
+          <button type="button" id="vWhole" data-view="whole" aria-pressed="true">Whole</button>
+          <button type="button" id="vCut" data-view="cut" aria-pressed="false">Cut open</button>
+          <button type="button" id="vGlass" data-view="glass" aria-pressed="false">See-through</button>
+        </div>
+        <label class="slider off" id="cutWrap"><span>Cut depth</span><input type="range" id="cutDepth" min="0" max="100" value="52" disabled></label>
+      </div>
+    </div>
+    <div class="group">
+      <span class="glabel">Show</span>
+      <div class="ctl">
+        <button type="button" class="tog" id="tLabels" aria-pressed="true">Names</button>
+        <button type="button" class="tog" id="tOxy" aria-pressed="true">Textbook colours</button>
+      </div>
+    </div>
+    <div class="group monitor">
+      <span class="glabel">One heartbeat</span>
+      <canvas id="ecg" width="600" height="104"></canvas>
+      <span class="phase" id="phaseName"></span>
+    </div>
+    <div class="group beat">
+      <span class="glabel">Heartbeat</span>
+      <div class="ctl">
+        <button type="button" class="tog" id="tPlay" aria-pressed="false">Pause</button>
+        <label class="slider wide"><span><b id="bpmNum">70</b> beats a minute &middot; <i id="bpmWord">resting</i></span><input type="range" id="bpm" min="40" max="190" value="70"></label>
+        <button type="button" class="tog" id="tSlow" aria-pressed="false">Slow motion</button>
+        <button type="button" class="tog" id="tSound" aria-pressed="false">Sound</button>
+      </div>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <header class="head">
+      <h1>Open Heart Lab</h1>
+      <p class="lede">A heart you can turn, open up and slow down. Lower secondary biology, ages 12 to 15.</p>
+      <nav class="tabs" id="tabs" role="tablist" aria-label="Activity">
+        <button type="button" role="tab" id="tabExplore" data-mode="explore" aria-selected="true">Explore</button>
+        <button type="button" role="tab" id="tabTour" data-mode="tour" aria-selected="false">Follow the blood</button>
+        <button type="button" role="tab" id="tabQuiz" data-mode="quiz" aria-selected="false">Quiz</button>
+      </nav>
+    </header>
+    <div class="mode" id="modeExplore">
+      <article class="card" id="infoCard" aria-live="polite"></article>
+      <div class="mode" id="partList"></div>
+    </div>
+    <div class="mode" id="modeTour" hidden></div>
+    <div class="mode" id="modeQuiz" hidden></div>
+  </aside>
+</div>
