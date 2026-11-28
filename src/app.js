@@ -767,7 +767,7 @@ function makeLabels() {
     dot.setAttribute('r', 3); g.appendChild(path); g.appendChild(dot); g.style.display = 'none'; svg.appendChild(g);
     labelEls[part] = { b, g, path, dot };
   }
-  measureLabels();
+  measureLabels(); setTimeout(measureLabels, 0);                // again once the names are in the chosen language
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureLabels);
 }
 function measureLabels() {
@@ -1160,5 +1160,5 @@ function enableSound() {
   try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) { S.sound = false; }
   $('#tSound').setAttribute('aria-pressed', String(S.sound));
 }
-window.heartLab = { S, B, pick, setMode, setView, onPick, cam, setBody, get body() { return { cells: bodyCells, loops: bodyLoops, flying: XF }; }, flyTo, toast, thump, enableSound, setDriver: d => { driver = d; }, step: () => { const n = performance.now(); last = n - 16; const raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; try { tick(n); } finally { window.requestAnimationFrame = raf; } }, get M() { return M; }, get anchors() { return anchors; } };
+window.heartLab = { S, B, pick, setMode, setView, onPick, cam, setBody, relabel: () => measureLabels(), get body() { return { cells: bodyCells, loops: bodyLoops, flying: XF }; }, flyTo, toast, thump, enableSound, setDriver: d => { driver = d; }, step: () => { const n = performance.now(); last = n - 16; const raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; try { tick(n); } finally { window.requestAnimationFrame = raf; } }, get M() { return M; }, get anchors() { return anchors; } };
 })();

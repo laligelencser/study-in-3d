@@ -7,6 +7,7 @@ Two interactive 3D study models in one page, to show the idea of learning a subj
 
 Files:
 
+- `src/lang.js` is the language layer: the page is written in English and shown in Hungarian by default (Magyar / English switch). Add or fix translations there; texts with numbers inside go in `RULES`.
 - `src/shell.js` switches between subjects (`#heart`, `#seasons` in the address).
 - `src/geo.js` builds the heart in code (signed-distance shapes meshed with surface nets); `src/app.js` is the heart scene, tour and quiz.
 - `src/seasons.js` is the Earth and Sun model; `src/land.js` holds simplified Natural Earth coastlines (made by `tools/make-land.js`).

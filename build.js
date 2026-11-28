@@ -10,6 +10,7 @@ const page = [
   '<style>', r('style.css'), '</style>',
   r('body.html'),
   '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>',
+  '<script>', r('lang.js'), '</script>',
   '<script>', r('shell.js'), '</script>',
   '<script>', r('geo.js'), '</script>',
   '<script>', r('pump.js'), '</script>',

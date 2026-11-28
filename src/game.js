@@ -205,7 +205,7 @@ function press(act, down) {
 }
 function flash(pad) { if (!pad) return; pad.classList.add('down'); setTimeout(() => pad.classList.remove('down'), 90); }
 
-const setText = (id, t) => { const e = $(id); if (e.textContent !== t) e.textContent = t; };
+const setText = (id, t) => { const e = $(id); if (e._t !== t) { e._t = t; e.textContent = t; } };
 function hud(s) {
   const L = G.L, left = Math.max(0, L.seconds - s.t);
   const ox = $('#hudOxyBar'); ox.style.width = s.oxy.toFixed(1) + '%'; ox.className = s.oxy >= 60 ? 'good' : s.oxy >= 35 ? 'warn' : 'bad';

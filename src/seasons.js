@@ -8,6 +8,7 @@ if (!root || !LAB) return;
 const $ = s => root.querySelector(s);
 const DEG = Math.PI / 180, REAL_TILT = 23.4, R_ORBIT = 12;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const TR = s => (window.LANG ? window.LANG.t(s) : s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // ------------------------------------------------------------------ calendar and Sun
@@ -294,7 +295,7 @@ function notice(A) {
 }
 function readouts(A) {
   const dec = A.dec / DEG, [n, s] = seasons(A.lam, S.tilt), hours = dayHours(S.lat, A.dec), alt = 90 - Math.abs(S.lat - dec);
-  const set = (id, t) => { const e = $(id); if (e && e.textContent !== t) e.textContent = t; };
+  const set = (id, t) => { const e = $(id); if (e && e._t !== t) { e._t = t; e.textContent = t; } };
   set('#eDateNum', dateOf(S.doy)); set('#eTiltNum', S.tilt.toFixed(1) + '°');
   set('#eDateBig', dateOf(S.doy)); set('#eNorth', n); set('#eSouth', s);
   set('#ePinName', 'Daylight at ' + (S.place >= 0 ? pinName() : 'your pin'));
@@ -318,9 +319,9 @@ function drawChart() {
   const c = chartCtx, w = cW, h = cH, px = d => ((d - 1) / 364) * w, py = hr => h - 3 - (hr / 24) * (h - 6);
   c.clearRect(0, 0, w, h);
   c.strokeStyle = v('--line'); c.lineWidth = 1; c.fillStyle = v('--ink-2'); c.font = '10px sans-serif'; c.textBaseline = 'top';
-  for (let m = 0; m < 12; m++) { const x = px(doyOf(m, 1)); if (m) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); } if (w > 260) c.fillText(MONTHS[m][0], x + 3, 2); }
+  for (let m = 0; m < 12; m++) { const x = px(doyOf(m, 1)); if (m) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); } if (w > 260) c.fillText(TR(MONTHS[m].slice(0, 3))[0].toUpperCase(), x + 3, 2); }
   c.setLineDash([4, 4]); c.strokeStyle = v('--ink-2'); c.beginPath(); c.moveTo(0, py(12)); c.lineTo(w, py(12)); c.stroke(); c.setLineDash([]);
-  c.textBaseline = 'bottom'; c.textAlign = 'right'; c.fillText('12 h', w - 3, py(12) - 1); c.textAlign = 'left';
+  c.textBaseline = 'bottom'; c.textAlign = 'right'; c.fillText(TR('12 h'), w - 3, py(12) - 1); c.textAlign = 'left';
   c.beginPath(); c.moveTo(0, h);
   for (let d = 1; d <= 365; d += 2) c.lineTo(px(d), py(dayHours(S.lat, sunAt(d, S.tilt).dec)));
   c.lineTo(w, h); c.closePath(); c.globalAlpha = 0.22; c.fillStyle = v('--hi'); c.fill(); c.globalAlpha = 1;
@@ -479,6 +480,6 @@ LAB.on.seasons = () => {
 if (LAB.active === 'seasons') LAB.on.seasons();
 
 // test hooks
-window.earthLab = { S, sunAt, dayHours, setMode, setView, setPlace, setDate, pickGlobe, TASKS,
+window.earthLab = { S, sunAt, dayHours, setMode, setView, setPlace, setDate, pickGlobe, TASKS, redraw: () => { dirty = true; },
   step: () => { const n = performance.now(); last = n - 16; const raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; try { tick(n); } finally { window.requestAnimationFrame = raf; } } };
 })();
