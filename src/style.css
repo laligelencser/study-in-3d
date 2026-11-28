@@ -194,3 +194,68 @@ h1 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 2
 .card .fact.plain { border-top: 0; padding-top: 0; }
 #eChart { height: 84px; }
 .tabs button { flex: 1 1 auto; white-space: nowrap; font-size: 14px; padding: 7px 6px; }
+
+/* ---- Be the Heart (game) */
+.playing .dock, .playing .hint, .playing .orient { display: none; }
+.hud { position: absolute; inset: 0; pointer-events: none; }
+.hud-top { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
+.hud-box { display: grid; gap: 3px; min-width: 0; padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; background: color-mix(in srgb, var(--card) 90%, transparent); flex: 0 1 230px; }
+.hud-time { flex: 0 0 auto; margin-left: auto; text-align: right; }
+.hud-time b { font-family: var(--font-display); font-size: 24px; line-height: 1; font-variant-numeric: tabular-nums; }
+.hud-small { font-size: 12px; color: var(--ink-2); min-height: 1.3em; font-variant-numeric: tabular-nums; }
+.meter { position: relative; height: 12px; border-radius: 6px; background: var(--line-2); overflow: hidden; }
+.meter i { display: block; height: 100%; width: 0; border-radius: 6px; background: var(--good); }
+.meter i.warn { background: var(--hi); }
+.meter i.bad { background: var(--bad); }
+.meter .mark { position: absolute; top: 0; bottom: 0; left: 60%; width: 2px; background: var(--ink); opacity: 0.55; }
+.hud-side { position: absolute; left: 12px; bottom: 14px; display: flex; gap: 10px; align-items: flex-end; }
+.vcol { display: grid; justify-items: center; gap: 3px; font-size: 11.5px; color: var(--ink-2); }
+.vbar { position: relative; width: 22px; height: 96px; border: 1px solid var(--line); border-radius: 6px; background: color-mix(in srgb, var(--card) 85%, transparent); overflow: hidden; }
+.vbar i { position: absolute; left: 0; right: 0; bottom: 0; background: var(--rich); opacity: 0.85; }
+.hud-pops { position: absolute; left: 50%; top: 86px; transform: translateX(-50%); display: grid; justify-items: center; gap: 4px; width: min(92%, 420px); }
+.pop { padding: 3px 12px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 13.5px; text-align: center; animation: pop 1.7s ease-out forwards; }
+.pop.good { background: var(--good); color: #fff; }
+.pop.bad { background: var(--bad); color: #fff; }
+.pop.big { font-family: var(--font-display); font-size: 18px; padding: 6px 16px; animation-duration: 3.2s; }
+@keyframes pop { 0% { opacity: 0; transform: translateY(8px); } 12% { opacity: 1; transform: none; } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-10px); } }
+.hud-count { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); font-family: var(--font-display); font-weight: 700; font-size: 96px; line-height: 1; color: var(--ink); text-shadow: 0 2px 0 var(--stage-hi); }
+.hud-ctl { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 10px; pointer-events: auto; }
+.pad { display: grid; justify-items: center; gap: 2px; min-width: 112px; padding: 10px 14px; border: 2px solid var(--ink); border-radius: 14px; background: var(--card); color: var(--ink); touch-action: none; user-select: none; -webkit-user-select: none; }
+.pad b { font-family: var(--font-display); font-size: 17px; }
+.pad.down { background: var(--hi); border-color: var(--hi); color: var(--hi-ink); transform: translateY(2px); }
+kbd { display: inline-block; min-width: 1.3em; padding: 0 6px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; background: var(--panel); font: 700 12px/1.6 var(--font-body); text-align: center; color: var(--ink); }
+.hud-lane { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); width: min(92%, 440px); display: grid; gap: 4px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; background: color-mix(in srgb, var(--card) 90%, transparent); }
+.lrow { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 8px; align-items: center; font-size: 12px; color: var(--ink-2); }
+.ltrack { position: relative; height: 14px; border-radius: 4px; background: var(--line-2); overflow: hidden; }
+.ltrack i { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: var(--poor); }
+#laneOut i { background: var(--rich); }
+.ltrack::after { content: ""; position: absolute; top: 0; bottom: 0; left: 25%; width: 2px; background: var(--ink); }
+.levels { display: grid; gap: 8px; }
+.level { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; text-align: left; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.level:hover { border-color: var(--ink-2); }
+.level[aria-disabled="true"] { opacity: 0.55; cursor: default; }
+.lnum { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: var(--bg); font-family: var(--font-display); font-weight: 700; }
+.ltxt { display: grid; gap: 1px; min-width: 0; }
+.ltxt span { font-size: 13px; color: var(--ink-2); }
+.stars { white-space: nowrap; letter-spacing: 1px; }
+.stars i { font-style: normal; color: var(--line); }
+.stars i.on { color: var(--hi); }
+.stars.big { font-size: 34px; line-height: 1; }
+.keys { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.keys li { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 8px; align-items: baseline; }
+@media (max-width: 900px) {
+  .hud-top { gap: 6px; top: 8px; left: 8px; right: 8px; }
+  .hud-box { flex: 1 1 120px; padding: 4px 8px; }
+  .hud-box .glabel { font-size: 10px; }
+  .hud-small { font-size: 11px; }
+  /* phone: level name and clock as one thin strip above the meters */
+  .hud-time { order: -1; flex: 1 1 100%; margin-left: 0; display: flex; flex-wrap: wrap; gap: 0 10px; justify-content: space-between; align-items: baseline; text-align: left; }
+  .hud-time b { font-size: 19px; }
+  .hud-time .hud-small { flex-basis: 100%; min-height: 0; }
+  .playing .head h1, .playing .head .lede { display: none; }
+  .vbar { height: 64px; width: 18px; }
+  .pad { min-width: 92px; padding: 9px 10px; }
+  .hud-pops { top: 104px; }
+  .hud-count { font-size: 72px; }
+}
+@media (prefers-reduced-motion: reduce) { .pop { animation: none; } }

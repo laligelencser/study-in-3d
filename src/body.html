@@ -14,6 +14,33 @@
     <div class="orient" aria-hidden="true"><span>&larr; the owner's right</span><span>the owner's left &rarr;</span></div>
     <p class="hint" id="hint">Drag to turn &middot; scroll or pinch to zoom &middot; click a part</p>
     <div class="toast" id="toast" role="status" hidden></div>
+    <div class="hud" id="hud" hidden>
+      <div class="hud-top">
+        <div class="hud-box">
+          <span class="glabel">Oxygen in the body</span>
+          <div class="meter"><i id="hudOxyBar"></i><b class="mark"></b></div>
+          <span class="hud-small" id="hudFlow"></span>
+        </div>
+        <div class="hud-box" id="hudFuelBox" hidden>
+          <span class="glabel">Heart muscle energy</span>
+          <div class="meter"><i id="hudFuelBar"></i></div>
+          <span class="hud-small" id="hudPace"></span>
+        </div>
+        <div class="hud-box hud-time">
+          <span class="glabel" id="hudLevel"></span>
+          <b id="hudTime">0:40</b>
+          <span class="hud-small" id="hudCombo"></span>
+        </div>
+      </div>
+      <div class="hud-side" aria-hidden="true">
+        <div class="vcol"><div class="vbar"><i id="hudA"></i></div><span>Atria</span></div>
+        <div class="vcol"><div class="vbar"><i id="hudV"></i></div><span>Ventricles</span></div>
+      </div>
+      <div class="hud-pops" id="hudPops"></div>
+      <div class="hud-count" id="hudCount" hidden>3</div>
+      <div class="hud-lane" id="hudLane" hidden></div>
+      <div class="hud-ctl" id="hudCtl"></div>
+    </div>
     <div class="loading" id="loading">
       <div class="pulse"></div>
       <p id="loadText">Building the heart</p>
@@ -64,6 +91,7 @@
         <button type="button" role="tab" id="tabExplore" data-mode="explore" aria-selected="true">Explore</button>
         <button type="button" role="tab" id="tabTour" data-mode="tour" aria-selected="false">Follow the blood</button>
         <button type="button" role="tab" id="tabQuiz" data-mode="quiz" aria-selected="false">Quiz</button>
+        <button type="button" role="tab" id="tabPlay" data-mode="play" aria-selected="false">Play</button>
       </nav>
     </header>
     <div class="mode" id="modeExplore">
@@ -72,6 +100,7 @@
     </div>
     <div class="mode" id="modeTour" hidden></div>
     <div class="mode" id="modeQuiz" hidden></div>
+    <div class="mode" id="modePlay" hidden></div>
   </aside>
 </div>
 

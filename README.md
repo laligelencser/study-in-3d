@@ -11,6 +11,8 @@ Files:
 - `src/geo.js` builds the heart in code (signed-distance shapes meshed with surface nets); `src/app.js` is the heart scene, tour and quiz.
 - `src/seasons.js` is the Earth and Sun model; `src/land.js` holds simplified Natural Earth coastlines (made by `tools/make-land.js`).
 - `node build.js` joins `src/` into `index.html` (standalone) and `dist/artifact.html` (for publishing). three.js r128 comes from cdnjs.
+- `src/pump.js` is the blood-flow model behind the heart game (Be the Heart, the Play tab); `src/game.js` is its levels, HUD and controls.
+- `node tools/test-pump.js` runs scripted players through the four game levels, to balance star thresholds without playing.
 - `node tools/test-geo.js` checks the heart anatomy: closed mesh, two separate circuits, valves seal, paths stay in blood.
 
 Serve the folder with any static server and open `index.html`.

@@ -108,7 +108,8 @@ const S = {
   playing: !reduced, bpm: 70, slow: false, sound: false, phase: 0.62,
   sel: 0, sel2: 0, hover: 0, tour: 0, quiz: null, touched: false
 };
-const B = { sV: 0, sA: 0, oAV: 1, oSL: 0 };   // squeeze of ventricles / atria, valve openness
+const B = { sV: 0, sA: 0, oAV: 1, oSL: 0 };
+let driver = null;                              // the game takes over the beat while a level is running   // squeeze of ventricles / atria, valve openness
 
 function beatAt(ph) {
   const sV = ss(0.12, 0.30, ph) * (1 - ss(0.40, 0.58, ph));
@@ -409,6 +410,7 @@ function pathPoint(pa, u, ox, oy, out) {
   return deformPoint(out, _w, pa.dep[i] + (pa.dep[i + 1] - pa.dep[i]) * t);
 }
 function flowSpeed(pa, u) {
+  if (driver) return driver.flow(pa, u);
   const m = pa.mark;
   if (u < m.av) { let f = 0.5 + 0.55 * B.oAV; if (B.oAV < 0.5) f *= clamp((m.av - u) * pa.L / 1.4, 0.04, 1); return f; }
   if (u < m.sl) {
@@ -443,7 +445,7 @@ function makeCells() {
       for (let i = 0; i < NCELL; i++) {
         const c = list[i], pa = paths[c.p];
         c.u += flowSpeed(pa, c.u) * 2.9 * dBeats / pa.L;
-        if (c.u >= 1) { c.u = 0; c.p = c.pool[(Math.random() * c.pool.length) | 0]; }
+        if (c.u >= 1) { c.u = 0; c.p = c.pool[(Math.random() * c.pool.length) | 0]; } else if (c.u < 0) c.u = 0;
         pathPoint(paths[c.p], c.u, c.ox, c.oy, dummy.position);
         dummy.quaternion.setFromAxisAngle(c.ax, c.ph + time * c.sp);
         const fade = Math.min(1, c.u / 0.03, (1 - c.u) / 0.03);
@@ -575,7 +577,7 @@ function measureLabels() {
 const _proj = new THREE.Vector3();
 function updateLabels() {
   const st = $('#stage'), w = st.clientWidth, h = st.clientHeight;
-  const show = S.labels && S.mode !== 'quiz';
+  const show = S.labels && S.mode !== 'quiz' && !driver;
   const left = [], right = [];
   for (const part of ALL) {
     const el = labelEls[part];
@@ -700,11 +702,15 @@ function tick(now) {
   const dt = clamp((now - last) / 1000 || 0.016, 0, 0.05); last = now;
   const time = now / 1000;
   if (!S.touched && S.mode === 'explore' && !reduced) cam.tth = -0.3 + 0.22 * Math.sin(time * 0.35);
-  const dBeats = S.playing ? dt * (S.bpm / 60) * (S.slow ? 0.2 : 1) : 0;
-  const before = S.phase;
-  S.phase = (S.phase + dBeats) % 1;
-  beatAt(S.phase);
-  if (dBeats) { crossed(before, S.phase, 0.125) && thump(false); crossed(before, S.phase, 0.44) && thump(true); }
+  let dBeats;
+  if (driver) { driver.step(dt, B); dBeats = dt * 1.17; }
+  else {
+    dBeats = S.playing ? dt * (S.bpm / 60) * (S.slow ? 0.2 : 1) : 0;
+    const before = S.phase;
+    S.phase = (S.phase + dBeats) % 1;
+    beatAt(S.phase);
+    if (dBeats) { crossed(before, S.phase, 0.125) && thump(false); crossed(before, S.phase, 0.44) && thump(true); }
+  }
   U.uBeat.value.set(B.sV, B.sA, B.sA); U.uTime.value = time;
   U.uHover.value = S.hover && !isValve(S.hover) ? S.hover : -1;
 
@@ -719,10 +725,10 @@ function tick(now) {
   hero.update(dt);
   renderer.render(scene, camera);
   updateLabels();
-  drawEcg();
+  if (!driver) drawEcg();
   if (hoverAt && now - lastHover > 45) {
     lastHover = now;
-    const h = S.mode === 'tour' ? 0 : pick(hoverAt[0], hoverAt[1]);
+    const h = S.mode === 'tour' || S.mode === 'play' ? 0 : pick(hoverAt[0], hoverAt[1]);
     hoverAt = null; S.hover = h; renderer.domElement.classList.toggle('pointing', !!h);
   }
   requestAnimationFrame(tick);
@@ -822,7 +828,9 @@ function renderInfo() {
   if (!p || S.mode !== 'explore') {
     card.innerHTML = `<p class="kicker">Start here</p><h2>Pick any part of the heart</h2>
       <p>Click it on the model or choose a name below.</p>
-      <ul class="try"><li>Cut the heart open and drag the depth slider.</li><li>Push the heartbeat up to a sprint, or switch on slow motion.</li><li>Turn off textbook colours to see what a heart really looks like.</li></ul>`;
+      <ul class="try"><li>Cut the heart open and drag the depth slider.</li><li>Push the heartbeat up to a sprint, or switch on slow motion.</li><li>Turn off textbook colours to see what a heart really looks like.</li></ul>
+      <div class="row"><button type="button" class="btn primary" id="goPlay">Play: Be the Heart</button></div>`;
+    $('#goPlay').addEventListener('click', () => setMode('play'));
     return;
   }
   const blood = p.blood ? `<span class="blood ${p.blood}">${p.blood === 'rich' ? 'Oxygen-rich blood' : 'Oxygen-poor blood'}</span>` : '';
@@ -843,7 +851,7 @@ function reveal(part, turn) {
 }
 function onPick(part, fromList) {
   S.touched = true; $('#hint').classList.add('gone');
-  if (S.mode === 'tour') return;
+  if (S.mode === 'tour' || S.mode === 'play') return;
   if (S.mode === 'quiz') { quizAnswer(part); return; }
   if (!part) { if (!fromList) { setSel(0); renderInfo(); } return; }
   setSel(part === S.sel && !fromList ? 0 : part);
@@ -853,14 +861,17 @@ function onPick(part, fromList) {
 
 function setMode(mode) {
   if (!renderer) return;
+  const was = S.mode;
   S.mode = mode; S.touched = true; $('#hint').classList.add('gone');
+  if (was === 'play' && mode !== 'play' && window.heartGame) window.heartGame.leave();
   for (const t of document.querySelectorAll('#tabs button')) t.setAttribute('aria-selected', String(t.dataset.mode === mode));
-  $('#modeExplore').hidden = mode !== 'explore'; $('#modeTour').hidden = mode !== 'tour'; $('#modeQuiz').hidden = mode !== 'quiz';
+  $('#modeExplore').hidden = mode !== 'explore'; $('#modeTour').hidden = mode !== 'tour'; $('#modeQuiz').hidden = mode !== 'quiz'; $('#modePlay').hidden = mode !== 'play';
   U.uHiCol.value.copy(lin('#ffc233'));
   setSel(0);
   if (mode === 'explore') { setView('whole'); flyTo(-0.3, 0.08, 1); renderInfo(); }
   if (mode === 'tour') { setView('glass'); tourGo(0); }
   if (mode === 'quiz') { S.quiz = null; setView('whole'); flyTo(-0.2, 0.08, 1); renderQuiz(); }
+  if (mode === 'play') { setView('cut'); flyTo(0, 0.06, 0.92); if (window.heartGame) window.heartGame.enter(); }
 }
 
 // ---- tour
@@ -939,5 +950,10 @@ function quizAnswer(part) {
 function quizNext() { S.quiz.i++; if (S.quiz.i >= S.quiz.items.length) { setSel(0); renderQuiz(); } else quizAsk(); }
 
 // test hooks
-window.heartLab = { S, B, pick, setMode, setView, onPick, cam, step: () => { const n = performance.now(); last = n - 16; const raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; try { tick(n); } finally { window.requestAnimationFrame = raf; } }, get M() { return M; }, get anchors() { return anchors; } };
+function enableSound() {
+  S.sound = true;
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) { S.sound = false; }
+  $('#tSound').setAttribute('aria-pressed', String(S.sound));
+}
+window.heartLab = { S, B, pick, setMode, setView, onPick, cam, flyTo, toast, thump, enableSound, setDriver: d => { driver = d; }, step: () => { const n = performance.now(); last = n - 16; const raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; try { tick(n); } finally { window.requestAnimationFrame = raf; } }, get M() { return M; }, get anchors() { return anchors; } };
 })();

@@ -199,6 +199,71 @@ h1 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 2
 #eChart { height: 84px; }
 .tabs button { flex: 1 1 auto; white-space: nowrap; font-size: 14px; padding: 7px 6px; }
 
+/* ---- Be the Heart (game) */
+.playing .dock, .playing .hint, .playing .orient { display: none; }
+.hud { position: absolute; inset: 0; pointer-events: none; }
+.hud-top { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
+.hud-box { display: grid; gap: 3px; min-width: 0; padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; background: color-mix(in srgb, var(--card) 90%, transparent); flex: 0 1 230px; }
+.hud-time { flex: 0 0 auto; margin-left: auto; text-align: right; }
+.hud-time b { font-family: var(--font-display); font-size: 24px; line-height: 1; font-variant-numeric: tabular-nums; }
+.hud-small { font-size: 12px; color: var(--ink-2); min-height: 1.3em; font-variant-numeric: tabular-nums; }
+.meter { position: relative; height: 12px; border-radius: 6px; background: var(--line-2); overflow: hidden; }
+.meter i { display: block; height: 100%; width: 0; border-radius: 6px; background: var(--good); }
+.meter i.warn { background: var(--hi); }
+.meter i.bad { background: var(--bad); }
+.meter .mark { position: absolute; top: 0; bottom: 0; left: 60%; width: 2px; background: var(--ink); opacity: 0.55; }
+.hud-side { position: absolute; left: 12px; bottom: 14px; display: flex; gap: 10px; align-items: flex-end; }
+.vcol { display: grid; justify-items: center; gap: 3px; font-size: 11.5px; color: var(--ink-2); }
+.vbar { position: relative; width: 22px; height: 96px; border: 1px solid var(--line); border-radius: 6px; background: color-mix(in srgb, var(--card) 85%, transparent); overflow: hidden; }
+.vbar i { position: absolute; left: 0; right: 0; bottom: 0; background: var(--rich); opacity: 0.85; }
+.hud-pops { position: absolute; left: 50%; top: 86px; transform: translateX(-50%); display: grid; justify-items: center; gap: 4px; width: min(92%, 420px); }
+.pop { padding: 3px 12px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 13.5px; text-align: center; animation: pop 1.7s ease-out forwards; }
+.pop.good { background: var(--good); color: #fff; }
+.pop.bad { background: var(--bad); color: #fff; }
+.pop.big { font-family: var(--font-display); font-size: 18px; padding: 6px 16px; animation-duration: 3.2s; }
+@keyframes pop { 0% { opacity: 0; transform: translateY(8px); } 12% { opacity: 1; transform: none; } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-10px); } }
+.hud-count { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); font-family: var(--font-display); font-weight: 700; font-size: 96px; line-height: 1; color: var(--ink); text-shadow: 0 2px 0 var(--stage-hi); }
+.hud-ctl { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 10px; pointer-events: auto; }
+.pad { display: grid; justify-items: center; gap: 2px; min-width: 112px; padding: 10px 14px; border: 2px solid var(--ink); border-radius: 14px; background: var(--card); color: var(--ink); touch-action: none; user-select: none; -webkit-user-select: none; }
+.pad b { font-family: var(--font-display); font-size: 17px; }
+.pad.down { background: var(--hi); border-color: var(--hi); color: var(--hi-ink); transform: translateY(2px); }
+kbd { display: inline-block; min-width: 1.3em; padding: 0 6px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; background: var(--panel); font: 700 12px/1.6 var(--font-body); text-align: center; color: var(--ink); }
+.hud-lane { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); width: min(92%, 440px); display: grid; gap: 4px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; background: color-mix(in srgb, var(--card) 90%, transparent); }
+.lrow { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 8px; align-items: center; font-size: 12px; color: var(--ink-2); }
+.ltrack { position: relative; height: 14px; border-radius: 4px; background: var(--line-2); overflow: hidden; }
+.ltrack i { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: var(--poor); }
+#laneOut i { background: var(--rich); }
+.ltrack::after { content: ""; position: absolute; top: 0; bottom: 0; left: 25%; width: 2px; background: var(--ink); }
+.levels { display: grid; gap: 8px; }
+.level { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; text-align: left; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.level:hover { border-color: var(--ink-2); }
+.level[aria-disabled="true"] { opacity: 0.55; cursor: default; }
+.lnum { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: var(--bg); font-family: var(--font-display); font-weight: 700; }
+.ltxt { display: grid; gap: 1px; min-width: 0; }
+.ltxt span { font-size: 13px; color: var(--ink-2); }
+.stars { white-space: nowrap; letter-spacing: 1px; }
+.stars i { font-style: normal; color: var(--line); }
+.stars i.on { color: var(--hi); }
+.stars.big { font-size: 34px; line-height: 1; }
+.keys { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.keys li { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 8px; align-items: baseline; }
+@media (max-width: 900px) {
+  .hud-top { gap: 6px; top: 8px; left: 8px; right: 8px; }
+  .hud-box { flex: 1 1 120px; padding: 4px 8px; }
+  .hud-box .glabel { font-size: 10px; }
+  .hud-small { font-size: 11px; }
+  /* phone: level name and clock as one thin strip above the meters */
+  .hud-time { order: -1; flex: 1 1 100%; margin-left: 0; display: flex; flex-wrap: wrap; gap: 0 10px; justify-content: space-between; align-items: baseline; text-align: left; }
+  .hud-time b { font-size: 19px; }
+  .hud-time .hud-small { flex-basis: 100%; min-height: 0; }
+  .playing .head h1, .playing .head .lede { display: none; }
+  .vbar { height: 64px; width: 18px; }
+  .pad { min-width: 92px; padding: 9px 10px; }
+  .hud-pops { top: 104px; }
+  .hud-count { font-size: 72px; }
+}
+@media (prefers-reduced-motion: reduce) { .pop { animation: none; } }
+
 </style>
 <div class="shell">
 <header class="top">
@@ -216,6 +281,33 @@ h1 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 2
     <div class="orient" aria-hidden="true"><span>&larr; the owner's right</span><span>the owner's left &rarr;</span></div>
     <p class="hint" id="hint">Drag to turn &middot; scroll or pinch to zoom &middot; click a part</p>
     <div class="toast" id="toast" role="status" hidden></div>
+    <div class="hud" id="hud" hidden>
+      <div class="hud-top">
+        <div class="hud-box">
+          <span class="glabel">Oxygen in the body</span>
+          <div class="meter"><i id="hudOxyBar"></i><b class="mark"></b></div>
+          <span class="hud-small" id="hudFlow"></span>
+        </div>
+        <div class="hud-box" id="hudFuelBox" hidden>
+          <span class="glabel">Heart muscle energy</span>
+          <div class="meter"><i id="hudFuelBar"></i></div>
+          <span class="hud-small" id="hudPace"></span>
+        </div>
+        <div class="hud-box hud-time">
+          <span class="glabel" id="hudLevel"></span>
+          <b id="hudTime">0:40</b>
+          <span class="hud-small" id="hudCombo"></span>
+        </div>
+      </div>
+      <div class="hud-side" aria-hidden="true">
+        <div class="vcol"><div class="vbar"><i id="hudA"></i></div><span>Atria</span></div>
+        <div class="vcol"><div class="vbar"><i id="hudV"></i></div><span>Ventricles</span></div>
+      </div>
+      <div class="hud-pops" id="hudPops"></div>
+      <div class="hud-count" id="hudCount" hidden>3</div>
+      <div class="hud-lane" id="hudLane" hidden></div>
+      <div class="hud-ctl" id="hudCtl"></div>
+    </div>
     <div class="loading" id="loading">
       <div class="pulse"></div>
       <p id="loadText">Building the heart</p>
@@ -266,6 +358,7 @@ h1 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 2
         <button type="button" role="tab" id="tabExplore" data-mode="explore" aria-selected="true">Explore</button>
         <button type="button" role="tab" id="tabTour" data-mode="tour" aria-selected="false">Follow the blood</button>
         <button type="button" role="tab" id="tabQuiz" data-mode="quiz" aria-selected="false">Quiz</button>
+        <button type="button" role="tab" id="tabPlay" data-mode="play" aria-selected="false">Play</button>
       </nav>
     </header>
     <div class="mode" id="modeExplore">
@@ -274,6 +367,7 @@ h1 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 2
     </div>
     <div class="mode" id="modeTour" hidden></div>
     <div class="mode" id="modeQuiz" hidden></div>
+    <div class="mode" id="modePlay" hidden></div>
   </aside>
 </div>
 
@@ -847,6 +941,157 @@ root.HG = { PART, create, util: { add, sub, mul, dot, len, norm, along, clamp, s
 
 </script>
 <script>
+/* The heart as a pump you can run by hand. A small blood-flow model: two elastic bags (atria, ventricles),
+   two sets of one-way doors, an elastic artery and a body that uses oxygen. Both sides of the heart beat
+   together, so one side is simulated and shown on both.
+   Volumes in mL, pressures in mmHg, time in seconds. No dependencies: runs in the page and in tools/test-pump.js. */
+(function (root) {
+'use strict';
+const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
+const H = 0.002;                                   // simulation step (the outflow dynamics need small steps)
+const G_AV = 65, G_SL = 60, C_ART = 1.3;           // door conductances (mL/s per mmHg), artery stretchiness (mL per mmHg)
+const BACK_AV = 0.04, BACK_SL = 0.03, BACK_WIDE = 0.2; // a door open the wrong way leaks a little at first, then swings wide
+const FULL_BEAT = 55, WEAK_BEAT = 35, FUEL_BEATS = 10;              // mL pumped in one beat: a full beat, a half-empty one
+
+const LEVELS = [
+  { id: 'squeeze', title: 'Squeeze', goal: 'Hold to squeeze the ventricles. Let go so they can fill again.',
+    controls: 'v', seconds: 40, Qv: 100, R: 1.1, D: 60, autoValves: true },
+  { id: 'team', title: 'Teamwork', goal: 'Tap the atria just before each ventricle squeeze to top the ventricles up.',
+    controls: 'av', seconds: 40, Qv: 105, R: 1.1, D: 81, autoValves: true },
+  { id: 'valves', title: 'Broken valves', goal: 'The heart beats by itself, but its valves are stuck. Work them by hand.',
+    controls: 'io', seconds: 45, Qv: 100, R: 1.1, D: 32, autoValves: false, autoBeat: 42, sys: 0.42 },
+  { id: 'pace', title: 'Pacemaker', goal: 'One tap is one heartbeat. Keep up as the body starts to move.',
+    controls: 'p', seconds: 62, Qv: 100, R: 1.1, D: 75, autoValves: true, paced: true,
+    phases: [
+      // an active body sends more blood back (Qv), opens its vessels (R), needs more (D) and drives the heart harder (drive)
+      { at: 0, name: 'resting', Qv: 100, R: 1.1, D: 75, maxPace: 105, drive: 1, pVen: 11 },
+      { at: 12, name: 'walking', Qv: 160, R: 0.75, D: 125, maxPace: 135, drive: 1.15, pVen: 14 },
+      { at: 24, name: 'running', Qv: 270, R: 0.45, D: 215, maxPace: 175, drive: 1.35, pVen: 18 },
+      { at: 38, name: 'sprinting', Qv: 370, R: 0.33, D: 300, maxPace: 215, drive: 1.55, pVen: 22 },
+      { at: 50, name: 'resting again', Qv: 100, R: 1.1, D: 75, maxPace: 105, drive: 1, pVen: 11 }
+    ] }
+];
+
+function create(level) {
+  const L = typeof level === 'number' ? LEVELS[level] : level;
+  const s = {
+    level: L, Qv: L.Qv, R: L.R, D: L.D, maxPace: L.maxPace || 110, drive: L.drive || 1, pVen: L.pVen || 11, autoValves: L.autoValves !== false, paced: !!L.paced, phase: L.phases ? L.phases[0].name : '',
+    t: 0, vA: 70, vV: 115, pArt: 85, aA: 0, aV: 0,
+    inV: 0, cmdAV: 0, cmdSL: 0,                    // what the player is holding: ventricle squeeze, inflow doors, outflow doors
+    oAV: 1, oSL: 0, pA: 0, pV: 0, qIn: 0, qAV: 0, qSL: 0, qBody: 0,
+    out: 0, backAV: 0, backSL: 0, oxy: 72,
+    events: [],
+    stats: { time: 0, green: 0, beats: 0, full: 0, weak: 0, best: 0, leak: 0, kicks: 0, wasted: 0, early: 0 }
+  };
+  let pulseA = 0, kick = 0, kickOn = false, ej = 0, ejOn = false, leakAV = 0, leakSL = 0, avWas = 1, slWas = 0;
+  let wrongAV = 0, wrongSL = 0;
+  let vAt = -1, vEnd = -1, refr = 0, lastTap = -9, nextAuto = 0.6, grace = 3;
+  s.fuel = 100;                                    // energy of the heart muscle itself (used in the pacemaker level)
+
+  // a short squeeze of the atria
+  s.squeezeAtria = () => { if (pulseA > 0) return; pulseA = 0.13; kick = 0; kickOn = true; };
+  // the pacemaker fires: atria now, ventricles a moment later. Returns false while the muscle is still busy.
+  s.fire = () => {
+    const gap = clamp(s.t - lastTap, 0.3, 1.2); lastTap = s.t;
+    if (s.t < refr) { s.stats.early++; s.events.push({ type: 'early' }); return false; }
+    // faster pace, shorter squeeze: the heart does this by itself
+    const delay = clamp(0.05 + 0.1 * gap, 0.08, 0.14), sys = s.level.sys || clamp(0.11 + 0.21 * gap, 0.17, 0.3) / Math.pow(s.drive, 0.6);
+    pulseA = 0; s.squeezeAtria(); vAt = s.t + delay; vEnd = vAt + sys; refr = s.t + 0.24;
+    if (s.paced) s.fuel = Math.max(0, s.fuel - 100 / FUEL_BEATS);
+    return true;
+  };
+  s.busy = () => s.t < refr;
+
+  function sub() {
+    const h = H;
+    if (s.paced || s.level.autoBeat) s.inV = s.t >= vAt && s.t < vEnd ? 1 : 0;
+    // muscle follows its signal with a little lag
+    const tA = pulseA > 0 ? 1 : 0; pulseA -= h;
+    s.aA += (tA - s.aA) * (1 - Math.exp(-h / (tA > s.aA ? 0.03 : 0.06)));
+    s.aV += (s.inV - s.aV) * (1 - Math.exp(-h * s.drive / (s.inV > s.aV ? 0.11 : 0.07)));
+    // pressures
+    const pA = s.vA / 12 + Math.pow(Math.max(0, s.vA - 130), 2) * 0.01 + s.aA * 7;
+    const pVp = Math.max(0, s.vV - 40) / 16 + Math.pow(Math.max(0, s.vV - 140), 2) * 0.02;
+    const gAV = G_AV * s.drive * s.drive, strength = 2.5 * s.drive * (s.paced && s.fuel < 35 ? 0.45 + 0.55 * s.fuel / 35 : 1);       // a muscle out of energy squeezes weakly
+    const w = s.aV * s.aV;                           // squared, so a relaxing muscle lets go completely and filling can start
+    const pV = (1 - w) * pVp + w * Math.max(pVp, strength * Math.max(0, s.vV - 15));
+    s.pA = pA; s.pV = pV;
+    // doors: real ones are pushed open and shut by the blood itself; broken ones do what the player says
+    let qAV, qSL;
+    if (s.autoValves) {
+      qAV = gAV * Math.max(0, pA - pV); qSL = G_SL * Math.max(0, pV - s.pArt);
+      s.oAV += ((pA - pV > -0.5 && s.aV < 0.3 ? 1 : 0) - s.oAV) * (1 - Math.exp(-h / 0.02));
+      s.oSL += ((pV > s.pArt ? 1 : 0) - s.oSL) * (1 - Math.exp(-h / 0.02));
+    } else {
+      s.oAV += (s.cmdAV - s.oAV) * (1 - Math.exp(-h / 0.03));
+      s.oSL += (s.cmdSL - s.oSL) * (1 - Math.exp(-h / 0.03));
+      qAV = s.oAV * gAV * (pA - pV); qSL = s.oSL * G_SL * (pV - s.pArt);
+      wrongAV = qAV < 0 ? wrongAV + h : 0; wrongSL = qSL < 0 ? wrongSL + h : 0;
+      if (qAV < 0) qAV = Math.max(-600, qAV * (BACK_AV + BACK_WIDE * clamp((wrongAV - 0.12) / 0.25, 0, 1)));
+      if (qSL < 0) qSL = Math.max(-600, qSL * (BACK_SL + BACK_WIDE * clamp((wrongSL - 0.12) / 0.25, 0, 1)));
+    }
+    const qIn = clamp((s.Qv / (s.pVen / 2)) * (s.pVen - pA), -500, 2.5 * s.Qv);
+    const qBody = s.pArt / s.R;
+    s.vA = Math.max(5, s.vA + (qIn - qAV) * h);
+    s.vV = Math.max(10, s.vV + (qAV - qSL) * h);
+    s.pArt = Math.max(5, s.pArt + ((qSL - qBody) / C_ART) * h);
+    s.qIn = qIn; s.qAV = qAV; s.qSL = qSL; s.qBody = qBody;
+    if (qSL > 0) s.out += qSL * h; else s.backSL -= qSL * h;
+    if (qAV < 0) s.backAV -= qAV * h;
+    s.oxy = clamp(s.oxy + 22 * ((qBody - s.D) / s.D) * h, 0, 100);
+    if (s.paced) s.fuel = Math.min(100, s.fuel + (s.maxPace / 60) * (100 / FUEL_BEATS) * h);  // it refuels between beats, faster when the body is active
+
+    // things worth telling the player about
+    if (kickOn) {
+      kick += s.oAV * gAV * s.aA * 7 * h * (s.autoValves ? (pA > pV ? 1 : 0) : 1);
+      if (pulseA < -0.06) { kickOn = false; const ok = kick >= 6; s.stats[ok ? 'kicks' : 'wasted']++; s.events.push({ type: ok ? 'kick' : 'wasted', ml: kick }); }
+    }
+    if (qSL > 20 && !ejOn) { ejOn = true; ej = 0; }
+    if (ejOn) {
+      if (qSL > 0) ej += qSL * h;
+      if (qSL < 2 && s.oSL < 0.5 || (s.autoValves && qSL <= 0)) {
+        ejOn = false;
+        if (ej > 8) {
+          const st = s.stats; st.beats++; st.best = Math.max(st.best, ej);
+          if (ej >= FULL_BEAT) st.full++; else if (ej < WEAK_BEAT) { st.weak++; s.oxy = Math.max(0, s.oxy - 2); }   // a half-empty beat costs energy and moves little
+          s.events.push({ type: 'beat', ml: ej });
+        }
+      }
+    }
+    if (qAV < -5) leakAV -= qAV * h; else if (leakAV > 0) { if (leakAV > 6) { s.stats.leak += leakAV; s.oxy = Math.max(0, s.oxy - Math.max(0, leakAV - 30) * 0.1); s.events.push({ type: 'leak', door: 'in', ml: leakAV }); } leakAV = 0; }
+    if (qSL < -5) leakSL -= qSL * h; else if (leakSL > 0) { if (leakSL > 6) { s.stats.leak += leakSL; s.oxy = Math.max(0, s.oxy - Math.max(0, leakSL - 30) * 0.1); s.events.push({ type: 'leak', door: 'out', ml: leakSL }); } leakSL = 0; }
+    if (avWas >= 0.5 && s.oAV < 0.5 && s.aV > 0.15) s.events.push({ type: 'lub' });
+    if (slWas >= 0.5 && s.oSL < 0.5) s.events.push({ type: 'dub' });
+    avWas = s.oAV; slWas = s.oSL;
+    s.t += h;
+  }
+
+  // advance the game clock; returns true when the level is over
+  s.step = dt => {
+    const n = Math.max(1, Math.round(dt / H));
+    for (let i = 0; i < n; i++) {
+      if (s.level.autoBeat && s.t >= nextAuto) { nextAuto += 60 / s.level.autoBeat; s.fire(); }
+      if (s.level.phases) {
+        let p = s.level.phases[0];
+        for (const q of s.level.phases) if (s.t >= q.at) p = q;
+        if (p.name !== s.phase) { s.phase = p.name; s.Qv = p.Qv; s.R = p.R; s.D = p.D; s.maxPace = p.maxPace; s.drive = p.drive; s.pVen = p.pVen; s.events.push({ type: 'phase', name: p.name }); }
+      }
+      sub();
+      if (s.t > grace) { s.stats.time += H; if (s.oxy >= 60) s.stats.green += H; }
+    }
+    return s.t >= s.level.seconds;
+  };
+  s.score = () => Math.round(100 * s.stats.green / Math.max(0.001, s.stats.time));
+  s.stars = () => { const p = s.score(); return p >= 88 ? 3 : p >= 65 ? 2 : p >= 40 ? 1 : 0; };
+  s.litresPerMinute = () => ((s.out - s.backSL) / Math.max(1, s.t)) * 0.06;   // what really reached the body
+  return s;
+}
+
+root.HP = { LEVELS, create, FULL_BEAT, WEAK_BEAT };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
 /* Open Heart Lab: scene, heartbeat, blood flow, labels, tour and quiz. Needs THREE (r128) and HG (geo.js). */
 (function () {
 'use strict';
@@ -957,7 +1202,8 @@ const S = {
   playing: !reduced, bpm: 70, slow: false, sound: false, phase: 0.62,
   sel: 0, sel2: 0, hover: 0, tour: 0, quiz: null, touched: false
 };
-const B = { sV: 0, sA: 0, oAV: 1, oSL: 0 };   // squeeze of ventricles / atria, valve openness
+const B = { sV: 0, sA: 0, oAV: 1, oSL: 0 };
+let driver = null;                              // the game takes over the beat while a level is running   // squeeze of ventricles / atria, valve openness
 
 function beatAt(ph) {
   const sV = ss(0.12, 0.30, ph) * (1 - ss(0.40, 0.58, ph));
@@ -1258,6 +1504,7 @@ function pathPoint(pa, u, ox, oy, out) {
   return deformPoint(out, _w, pa.dep[i] + (pa.dep[i + 1] - pa.dep[i]) * t);
 }
 function flowSpeed(pa, u) {
+  if (driver) return driver.flow(pa, u);
   const m = pa.mark;
   if (u < m.av) { let f = 0.5 + 0.55 * B.oAV; if (B.oAV < 0.5) f *= clamp((m.av - u) * pa.L / 1.4, 0.04, 1); return f; }
   if (u < m.sl) {
@@ -1292,7 +1539,7 @@ function makeCells() {
       for (let i = 0; i < NCELL; i++) {
         const c = list[i], pa = paths[c.p];
         c.u += flowSpeed(pa, c.u) * 2.9 * dBeats / pa.L;
-        if (c.u >= 1) { c.u = 0; c.p = c.pool[(Math.random() * c.pool.length) | 0]; }
+        if (c.u >= 1) { c.u = 0; c.p = c.pool[(Math.random() * c.pool.length) | 0]; } else if (c.u < 0) c.u = 0;
         pathPoint(paths[c.p], c.u, c.ox, c.oy, dummy.position);
         dummy.quaternion.setFromAxisAngle(c.ax, c.ph + time * c.sp);
         const fade = Math.min(1, c.u / 0.03, (1 - c.u) / 0.03);
@@ -1424,7 +1671,7 @@ function measureLabels() {
 const _proj = new THREE.Vector3();
 function updateLabels() {
   const st = $('#stage'), w = st.clientWidth, h = st.clientHeight;
-  const show = S.labels && S.mode !== 'quiz';
+  const show = S.labels && S.mode !== 'quiz' && !driver;
   const left = [], right = [];
   for (const part of ALL) {
     const el = labelEls[part];
@@ -1549,11 +1796,15 @@ function tick(now) {
   const dt = clamp((now - last) / 1000 || 0.016, 0, 0.05); last = now;
   const time = now / 1000;
   if (!S.touched && S.mode === 'explore' && !reduced) cam.tth = -0.3 + 0.22 * Math.sin(time * 0.35);
-  const dBeats = S.playing ? dt * (S.bpm / 60) * (S.slow ? 0.2 : 1) : 0;
-  const before = S.phase;
-  S.phase = (S.phase + dBeats) % 1;
-  beatAt(S.phase);
-  if (dBeats) { crossed(before, S.phase, 0.125) && thump(false); crossed(before, S.phase, 0.44) && thump(true); }
+  let dBeats;
+  if (driver) { driver.step(dt, B); dBeats = dt * 1.17; }
+  else {
+    dBeats = S.playing ? dt * (S.bpm / 60) * (S.slow ? 0.2 : 1) : 0;
+    const before = S.phase;
+    S.phase = (S.phase + dBeats) % 1;
+    beatAt(S.phase);
+    if (dBeats) { crossed(before, S.phase, 0.125) && thump(false); crossed(before, S.phase, 0.44) && thump(true); }
+  }
   U.uBeat.value.set(B.sV, B.sA, B.sA); U.uTime.value = time;
   U.uHover.value = S.hover && !isValve(S.hover) ? S.hover : -1;
 
@@ -1568,10 +1819,10 @@ function tick(now) {
   hero.update(dt);
   renderer.render(scene, camera);
   updateLabels();
-  drawEcg();
+  if (!driver) drawEcg();
   if (hoverAt && now - lastHover > 45) {
     lastHover = now;
-    const h = S.mode === 'tour' ? 0 : pick(hoverAt[0], hoverAt[1]);
+    const h = S.mode === 'tour' || S.mode === 'play' ? 0 : pick(hoverAt[0], hoverAt[1]);
     hoverAt = null; S.hover = h; renderer.domElement.classList.toggle('pointing', !!h);
   }
   requestAnimationFrame(tick);
@@ -1671,7 +1922,9 @@ function renderInfo() {
   if (!p || S.mode !== 'explore') {
     card.innerHTML = `<p class="kicker">Start here</p><h2>Pick any part of the heart</h2>
       <p>Click it on the model or choose a name below.</p>
-      <ul class="try"><li>Cut the heart open and drag the depth slider.</li><li>Push the heartbeat up to a sprint, or switch on slow motion.</li><li>Turn off textbook colours to see what a heart really looks like.</li></ul>`;
+      <ul class="try"><li>Cut the heart open and drag the depth slider.</li><li>Push the heartbeat up to a sprint, or switch on slow motion.</li><li>Turn off textbook colours to see what a heart really looks like.</li></ul>
+      <div class="row"><button type="button" class="btn primary" id="goPlay">Play: Be the Heart</button></div>`;
+    $('#goPlay').addEventListener('click', () => setMode('play'));
     return;
   }
   const blood = p.blood ? `<span class="blood ${p.blood}">${p.blood === 'rich' ? 'Oxygen-rich blood' : 'Oxygen-poor blood'}</span>` : '';
@@ -1692,7 +1945,7 @@ function reveal(part, turn) {
 }
 function onPick(part, fromList) {
   S.touched = true; $('#hint').classList.add('gone');
-  if (S.mode === 'tour') return;
+  if (S.mode === 'tour' || S.mode === 'play') return;
   if (S.mode === 'quiz') { quizAnswer(part); return; }
   if (!part) { if (!fromList) { setSel(0); renderInfo(); } return; }
   setSel(part === S.sel && !fromList ? 0 : part);
@@ -1702,14 +1955,17 @@ function onPick(part, fromList) {
 
 function setMode(mode) {
   if (!renderer) return;
+  const was = S.mode;
   S.mode = mode; S.touched = true; $('#hint').classList.add('gone');
+  if (was === 'play' && mode !== 'play' && window.heartGame) window.heartGame.leave();
   for (const t of document.querySelectorAll('#tabs button')) t.setAttribute('aria-selected', String(t.dataset.mode === mode));
-  $('#modeExplore').hidden = mode !== 'explore'; $('#modeTour').hidden = mode !== 'tour'; $('#modeQuiz').hidden = mode !== 'quiz';
+  $('#modeExplore').hidden = mode !== 'explore'; $('#modeTour').hidden = mode !== 'tour'; $('#modeQuiz').hidden = mode !== 'quiz'; $('#modePlay').hidden = mode !== 'play';
   U.uHiCol.value.copy(lin('#ffc233'));
   setSel(0);
   if (mode === 'explore') { setView('whole'); flyTo(-0.3, 0.08, 1); renderInfo(); }
   if (mode === 'tour') { setView('glass'); tourGo(0); }
   if (mode === 'quiz') { S.quiz = null; setView('whole'); flyTo(-0.2, 0.08, 1); renderQuiz(); }
+  if (mode === 'play') { setView('cut'); flyTo(0, 0.06, 0.92); if (window.heartGame) window.heartGame.enter(); }
 }
 
 // ---- tour
@@ -1788,7 +2044,271 @@ function quizAnswer(part) {
 function quizNext() { S.quiz.i++; if (S.quiz.i >= S.quiz.items.length) { setSel(0); renderQuiz(); } else quizAsk(); }
 
 // test hooks
-window.heartLab = { S, B, pick, setMode, setView, onPick, cam, step: () => { const n = performance.now(); last = n - 16; const raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; try { tick(n); } finally { window.requestAnimationFrame = raf; } }, get M() { return M; }, get anchors() { return anchors; } };
+function enableSound() {
+  S.sound = true;
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) { S.sound = false; }
+  $('#tSound').setAttribute('aria-pressed', String(S.sound));
+}
+window.heartLab = { S, B, pick, setMode, setView, onPick, cam, flyTo, toast, thump, enableSound, setDriver: d => { driver = d; }, step: () => { const n = performance.now(); last = n - 16; const raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; try { tick(n); } finally { window.requestAnimationFrame = raf; } }, get M() { return M; }, get anchors() { return anchors; } };
+})();
+
+</script>
+<script>
+/* Be the Heart: the game. You run the heart by hand; pump.js decides what your actions really do,
+   and the 3D heart (app.js) shows it. Needs window.HP (pump.js) and window.heartLab (app.js). */
+(function () {
+'use strict';
+const HP = window.HP, root = document.getElementById('heartApp');
+if (!HP || !root) return;
+const $ = s => root.querySelector(s);
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const lab = () => window.heartLab;
+
+// ------------------------------------------------------------------ words
+const TEXT = [
+  { intro: 'You are the ventricles, the heart’s two big pumps. Squeeze to push blood out to the lungs and the body. Let go so they can fill again.',
+    keys: [['Space', 'hold to squeeze the ventricles']],
+    tip: 'Watch the Ventricles gauge. Squeeze when it is full, let go when it is empty.',
+    learned: 'A ventricle works in two strokes. Squeezing pushes blood out; relaxing lets new blood in. Squeeze again too early and there is almost nothing to push. In a real heart the squeeze lasts about a third of a second and the refill about half a second.' },
+  { intro: 'Now you also work the atria, the two small chambers on top. Tap them just before each ventricle squeeze: da-DUM.',
+    keys: [['A', 'tap to squeeze the atria'], ['Space', 'hold to squeeze the ventricles']],
+    tip: 'This body is walking and needs more blood. Without the top-up from the atria you will not keep up.',
+    learned: 'The atria are helper pumps. Most blood drops into the ventricles by itself. The atria squeeze just before the ventricles and add the last fifth. That is why every heartbeat has two parts: atria first, ventricles a moment later.' },
+  { intro: 'This heart beats by itself, in slow motion, but its valves are stuck. You have to work the doors by hand.',
+    keys: [['I', 'hold to open the inflow doors while the ventricles relax'], ['O', 'hold to open the outflow doors while they squeeze']],
+    tip: 'Follow the moving bars: hold the key whose bar is crossing the line. Never hold both.',
+    learned: 'Valves are one-way doors. The inflow doors (tricuspid and mitral) must be shut while the ventricles squeeze, or blood goes back into the atria. The outflow doors (pulmonary and aortic) must be shut while the ventricles relax, or blood falls back out of the arteries. In a healthy heart nobody works the valves: the blood pushes them open, and its backwash slams them shut. Those two slams are the lub and the dub you hear. A leaking valve makes a whoosh that doctors call a murmur.' },
+  { intro: 'Now you are the pacemaker. Each tap is one signal: the atria squeeze, then the ventricles, all by themselves. Match your pace to what the body is doing.',
+    keys: [['Space', 'tap once for every heartbeat']],
+    tip: 'Too slow and the body runs out of oxygen. Too fast and the heart muscle runs out of energy, because it only refuels between beats.',
+    learned: 'The pacemaker is a small patch of cells in the right atrium. Each signal from it makes the atria squeeze and, a moment later, the ventricles. Working muscles need more oxygen, so the pacemaker fires faster: about 70 beats a minute at rest and up to around 200 in a sprint at your age. Faster is not always better. The heart muscle gets its own blood between beats, so a racing heart at rest only wastes energy.' }
+];
+const PHASE_NOTE = { walking: 'The body is walking. It needs more oxygen.', running: 'Running now. Speed up.', sprinting: 'Sprint! As fast as it will go.', 'resting again': 'Resting again. Slow down and let the heart recover.' };
+
+// ------------------------------------------------------------------ saved stars (this browser only)
+const KEY = 'beTheHeart.v1';
+let save = { stars: [0, 0, 0, 0], best: [0, 0, 0, 0] };
+try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && Array.isArray(j.stars)) save = j; } catch (e) {}
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
+const unlocked = i => i === 0 || save.stars[i - 1] > 0;
+const starsHtml = n => `<span class="stars" aria-label="${n} of 3 stars">${[0, 1, 2].map(k => `<i class="${k < n ? 'on' : ''}">★</i>`).join('')}</span>`;
+
+// ------------------------------------------------------------------ panel screens
+function panel(html) { $('#modePlay').innerHTML = html; }
+function renderMenu() {
+  const total = save.stars.reduce((a, b) => a + b, 0);
+  panel(`<article class="card"><p class="kicker">Game</p><h2>Be the Heart</h2>
+      <p>Run a heart by hand. In each level you take over one of its jobs and have to keep a body supplied with oxygen.</p>
+      <p class="note">Stars so far: ${total} of ${HP.LEVELS.length * 3}</p></article>
+    <div class="levels">${HP.LEVELS.map((L, i) => `<button type="button" class="level" id="lvl${i}" data-level="${i}" ${unlocked(i) ? '' : 'aria-disabled="true"'}>
+      <span class="lnum">${i + 1}</span><span class="ltxt"><b>${esc(L.title)}</b><span>${esc(unlocked(i) ? L.goal : 'Earn a star in level ' + i + ' to open this one.')}</span></span>${starsHtml(save.stars[i])}</button>`).join('')}</div>`);
+  for (const b of root.querySelectorAll('.level')) b.addEventListener('click', () => { const i = +b.dataset.level; if (unlocked(i)) renderIntro(i); });
+}
+function renderIntro(i) {
+  const L = HP.LEVELS[i], T = TEXT[i];
+  panel(`<article class="card"><p class="kicker">Level ${i + 1} of ${HP.LEVELS.length}</p><h2>${esc(L.title)}</h2><p>${esc(T.intro)}</p>
+      <ul class="keys">${T.keys.map(k => `<li><kbd>${esc(k[0])}</kbd><span>${esc(k[1])}</span></li>`).join('')}</ul>
+      <p class="note">${esc(T.tip)} On a touch screen, use the buttons under the heart.</p>
+      <div class="row"><button type="button" class="btn primary" id="gStart">Start</button><button type="button" class="btn" id="gBack">All levels</button></div></article>
+    <p class="note">You need oxygen in the green zone. ${L.seconds} seconds.</p>`);
+  $('#gStart').addEventListener('click', () => start(i));
+  $('#gBack').addEventListener('click', renderMenu);
+}
+function renderRun(i) {
+  const L = HP.LEVELS[i], T = TEXT[i];
+  panel(`<article class="card"><p class="kicker">Level ${i + 1} · playing</p><h2>${esc(L.title)}</h2>
+      <ul class="keys">${T.keys.map(k => `<li><kbd>${esc(k[0])}</kbd><span>${esc(k[1])}</span></li>`).join('')}</ul>
+      <p class="note">${esc(T.tip)}</p>
+      <div class="row"><button type="button" class="btn" id="gQuit">Stop</button></div></article>`);
+  $('#gQuit').addEventListener('click', () => { stop(); renderIntro(i); });
+}
+function renderResult(i, s) {
+  const st = s.stats, n = s.stars(), T = TEXT[i], next = i + 1 < HP.LEVELS.length && unlocked(i + 1);
+  const head = n === 3 ? 'A strong, steady heart' : n === 2 ? 'The body got through it' : n === 1 ? 'Just enough to keep going' : 'The body ran short of oxygen';
+  const rows = [['Oxygen in the green zone', s.score() + '% of the time'], ['Blood delivered', s.litresPerMinute().toFixed(1) + ' litres a minute'], ['Full beats', st.full + ' of ' + st.beats]];
+  if (i === 1) rows.push(['Atria top-ups that got through', st.kicks + ' of ' + (st.kicks + st.wasted)]);
+  if (i === 2) rows.push(['Leaked backwards', (st.leak / 1000).toFixed(1) + ' litres']);
+  if (i === 3) rows.push(['Signals sent too soon', String(st.early)]);
+  panel(`<article class="card" aria-live="polite"><p class="kicker">Level ${i + 1} · result</p><h2>${head}</h2>${starsHtml(n).replace('class="stars"', 'class="stars big"')}
+      <dl class="facts">${rows.map(r => `<div><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join('')}</dl>
+      <div class="row"><button type="button" class="btn ${next && n ? '' : 'primary'}" id="gAgain">Play again</button>${next ? `<button type="button" class="btn ${n ? 'primary' : ''}" id="gNext">Next level</button>` : ''}<button type="button" class="btn" id="gBack">All levels</button></div></article>
+    <article class="card"><p class="kicker">What you just did</p><p>${esc(T.learned)}</p></article>`);
+  $('#gAgain').addEventListener('click', () => start(i));
+  $('#gBack').addEventListener('click', renderMenu);
+  if (next) $('#gNext').addEventListener('click', () => renderIntro(i + 1));
+}
+
+// ------------------------------------------------------------------ a run
+let G = null;
+const held = { v: false, i: false, o: false };
+function start(i) {
+  stop();
+  const L = HP.LEVELS[i], api = lab();
+  api.enableSound(); api.setView('cut'); api.flyTo(0, 0.06, 0.9);
+  root.classList.add('playing');
+  held.v = held.i = held.o = false;
+  G = { i, L, sim: HP.create(i), state: 'count', count: 3, combo: 0, flow: L.D, taps: [], lane: null };
+  buildHud(L);
+  renderRun(i);
+  api.setDriver(driver);
+}
+function stop() {
+  if (!G) return;
+  G = null; root.classList.remove('playing'); $('#hud').hidden = true;
+  if (lab()) lab().setDriver(null);
+}
+function finish() {
+  const s = G.sim, i = G.i;
+  save.stars[i] = Math.max(save.stars[i] || 0, s.stars()); save.best[i] = Math.max(save.best[i] || 0, s.score()); persist();
+  stop(); renderResult(i, s);
+}
+
+// what the 3D heart asks every frame while a run is on
+const driver = {
+  step(dt, B) {
+    if (!G) return;
+    const s = G.sim;
+    if (G.state === 'count') {
+      G.count -= dt;
+      const c = $('#hudCount'), n = Math.ceil(G.count);
+      if (c.textContent !== String(n)) c.textContent = String(n);
+      if (G.count <= 0) { G.state = 'run'; c.hidden = true; }
+      B.sV = 0; B.sA = 0; B.oAV = 1; B.oSL = 0; hud(s);
+      return;
+    }
+    s.inV = G.L.controls === 'v' || G.L.controls === 'av' ? (held.v ? 1 : 0) : s.inV;
+    s.cmdAV = held.i ? 1 : 0; s.cmdSL = held.o ? 1 : 0;
+    const done = s.step(dt);
+    for (const e of s.events) onEvent(e);
+    s.events.length = 0;
+    // chamber size follows the blood in it; a held squeeze with shut doors still shows a little
+    B.sV = clamp(0.85 * clamp((150 - s.vV) / 100, 0, 1) + 0.15 * s.aV, 0, 1.1);
+    B.sA = clamp((75 - s.vA) / 70, -1.2, 0.9) + 0.35 * s.aA;
+    B.oAV = s.oAV; B.oSL = s.oSL;
+    G.flow += (s.qBody - G.flow) * (1 - Math.exp(-dt / 1.2));
+    hud(s);
+    if (done) finish();
+  },
+  // speed of a blood cell at position u on its path (mL/s turned into model speed), backwards when a door leaks
+  flow(pa, u) {
+    if (!G || G.state !== 'run') return 0;
+    const s = G.sim, m = pa.mark, k = 1 / 90;
+    let f;
+    if (u < m.av) { const p = clamp(1 - (m.av - u) * pa.L / 2.2, 0, 1); f = (1 - p) * Math.max(s.qIn, 0) + p * s.qAV; }
+    else if (u < m.sl) { const t = (u - m.av) / (m.sl - m.av); f = ((1 - t) * s.qAV + t * s.qSL) * 0.8; }
+    else { const p = clamp(1 - (u - m.sl) * pa.L / 2.5, 0, 1); f = p * s.qSL + (1 - p) * s.qBody; }
+    return clamp(f * k, -5, 6);
+  }
+};
+
+function onEvent(e) {
+  const api = lab(), paced = G.L.controls === 'p';
+  if (e.type === 'lub') api.thump(false);
+  else if (e.type === 'dub') api.thump(true);
+  else if (e.type === 'beat') {
+    const ml = Math.round(e.ml);
+    if (ml >= HP.FULL_BEAT) { G.combo++; if (!paced) pop(ml + ' mL · full beat', 'good'); }
+    else { G.combo = 0; if (ml < HP.WEAK_BEAT) pop(ml + ' mL · half empty' + (paced ? '' : ', let it fill'), 'bad'); else if (!paced) pop(ml + ' mL', ''); }
+  }
+  else if (e.type === 'kick') { if (G.L.controls === 'av') pop('top-up +' + Math.round(e.ml) + ' mL', 'good'); }
+  else if (e.type === 'wasted') { if (G.L.controls === 'av') pop('atria squeezed against shut doors', 'bad'); }
+  else if (e.type === 'leak' && e.ml > 20) pop('leak: ' + Math.round(e.ml) + ' mL back through the ' + (e.door === 'in' ? 'inflow' : 'outflow') + ' doors', 'bad');
+  else if (e.type === 'early') pop('too soon: the muscle is still busy', 'bad');
+  else if (e.type === 'phase') pop(PHASE_NOTE[e.name] || e.name, 'big');
+}
+
+// ------------------------------------------------------------------ HUD
+function pop(text, kind) {
+  const box = $('#hudPops'), d = document.createElement('div');
+  d.className = 'pop ' + (kind || ''); d.textContent = text; box.appendChild(d);
+  while (box.children.length > (kind === 'big' ? 5 : 4)) box.removeChild(box.firstChild);
+  setTimeout(() => { if (d.parentNode) d.parentNode.removeChild(d); }, kind === 'big' ? 3200 : 1700);
+}
+function buildHud(L) {
+  $('#hud').hidden = false; $('#hudPops').innerHTML = '';
+  $('#hudLevel').textContent = L.title;
+  $('#hudCount').hidden = false; $('#hudCount').textContent = '3';
+  $('#hudFuelBox').hidden = L.controls !== 'p';
+  const lane = $('#hudLane'); lane.hidden = L.controls !== 'io';
+  const B = (id, key, label, hold) => `<button type="button" class="pad" id="${id}" data-act="${key}" data-hold="${hold ? 1 : 0}"><b>${label}</b><kbd>${key === 'v' || key === 'p' ? 'Space' : key.toUpperCase()}</kbd></button>`;
+  $('#hudCtl').innerHTML = L.controls === 'v' ? B('padV', 'v', 'Squeeze', true)
+    : L.controls === 'av' ? B('padA', 'a', 'Atria', false) + B('padV', 'v', 'Ventricles', true)
+    : L.controls === 'io' ? B('padI', 'i', 'Inflow doors', true) + B('padO', 'o', 'Outflow doors', true)
+    : B('padP', 'p', 'Beat', false);
+  for (const b of root.querySelectorAll('#hudCtl .pad')) {
+    const act = b.dataset.act, hold = b.dataset.hold === '1';
+    b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) {} press(act, true); });
+    if (hold) for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, () => press(act, false));
+    b.addEventListener('contextmenu', e => e.preventDefault());
+  }
+  if (L.controls === 'io') {
+    lane.innerHTML = '<div class="lrow"><span>I · inflow</span><div class="ltrack" id="laneIn"></div></div><div class="lrow"><span>O · outflow</span><div class="ltrack" id="laneOut"></div></div>';
+    G.lane = { inn: [], out: [] };
+    for (let k = 0; k < 5; k++) for (const [arr, id] of [[G.lane.inn, '#laneIn'], [G.lane.out, '#laneOut']]) { const d = document.createElement('i'); $(id).appendChild(d); arr.push(d); }
+  }
+}
+function press(act, down) {
+  if (!G) return;
+  const pad = root.querySelector('#hudCtl .pad[data-act="' + act + '"]');
+  if (pad) pad.classList.toggle('down', down && pad.dataset.hold === '1');
+  if (act === 'v') held.v = down; else if (act === 'i') held.i = down; else if (act === 'o') held.o = down;
+  if (!down || G.state !== 'run') return;
+  if (act === 'a') { G.sim.squeezeAtria(); flash(pad); }
+  if (act === 'p') { const t = G.sim.t; if (G.sim.fire()) { G.taps.push(t); if (G.taps.length > 5) G.taps.shift(); } flash(pad); }
+}
+function flash(pad) { if (!pad) return; pad.classList.add('down'); setTimeout(() => pad.classList.remove('down'), 90); }
+
+const setText = (id, t) => { const e = $(id); if (e.textContent !== t) e.textContent = t; };
+function hud(s) {
+  const L = G.L, left = Math.max(0, L.seconds - s.t);
+  const ox = $('#hudOxyBar'); ox.style.width = s.oxy.toFixed(1) + '%'; ox.className = s.oxy >= 60 ? 'good' : s.oxy >= 35 ? 'warn' : 'bad';
+  setText('#hudFlow', 'needs ' + (s.D * 0.06).toFixed(1) + ' L a minute · gets ' + (Math.max(0, G.flow) * 0.06).toFixed(1));
+  setText('#hudTime', Math.floor(left / 60) + ':' + String(Math.floor(left % 60)).padStart(2, '0'));
+  setText('#hudLevel', L.title + (s.phase ? ' · body is ' + s.phase : ''));
+  setText('#hudCombo', G.combo > 1 ? G.combo + ' full beats in a row' : '');
+  $('#hudA').style.height = clamp(s.vA / 140, 0.03, 1) * 100 + '%';
+  $('#hudV').style.height = clamp(s.vV / 165, 0.03, 1) * 100 + '%';
+  if (L.controls === 'p') {
+    const fu = $('#hudFuelBar'); fu.style.width = s.fuel.toFixed(1) + '%'; fu.className = s.fuel >= 50 ? 'good' : s.fuel >= 35 ? 'warn' : 'bad';
+    let bpm = 0;
+    if (G.taps.length > 1 && s.t - G.taps[G.taps.length - 1] < 2) bpm = Math.round(60 * (G.taps.length - 1) / (G.taps[G.taps.length - 1] - G.taps[0]));
+    setText('#hudPace', bpm ? 'your pace: ' + bpm + ' beats a minute' : 'tap to start the heart');
+  }
+  if (G.lane) {
+    // upcoming squeezes scroll toward the line; they are known because this heart beats on its own clock
+    const w = $('#laneOut').clientWidth, pps = w / 3.2, nowX = w * 0.25, period = 60 / L.autoBeat, sys = L.sys, t = Math.max(0, s.t);
+    const k0 = Math.floor((t - 1.2 - 0.74) / period);
+    for (let k = 0; k < 5; k++) {
+      const a = 0.6 + 0.14 + (k0 + k) * period, b = a + sys, prevEnd = a - period + sys;
+      place(G.lane.out[k], nowX + (a - t) * pps, nowX + (b - t) * pps, w);
+      place(G.lane.inn[k], nowX + (prevEnd - t) * pps, nowX + (a - t) * pps, w);
+    }
+  }
+}
+function place(el, x0, x1, w) {
+  const a = clamp(x0, 0, w), b = clamp(x1, 0, w);
+  el.style.left = a.toFixed(1) + 'px'; el.style.width = Math.max(0, b - a).toFixed(1) + 'px';
+}
+
+// ------------------------------------------------------------------ keyboard
+const KEYMAP = { Space: 'space', KeyV: 'v', KeyA: 'a', KeyI: 'i', ArrowLeft: 'i', KeyO: 'o', ArrowRight: 'o' };
+function onKey(e, down) {
+  if (!G || (window.LAB && window.LAB.active !== 'heart')) return;
+  if (e.code === 'Escape' && down) { const i = G.i; stop(); renderIntro(i); return; }
+  let act = KEYMAP[e.code];
+  if (!act) return;
+  if (act === 'space') act = G.L.controls === 'p' ? 'p' : 'v';
+  if (!root.querySelector('#hudCtl .pad[data-act="' + act + '"]')) return;
+  e.preventDefault();
+  if (e.repeat) return;
+  press(act, down);
+}
+window.addEventListener('keydown', e => onKey(e, true));
+window.addEventListener('keyup', e => onKey(e, false));
+window.addEventListener('blur', () => { held.v = held.i = held.o = false; });
+
+window.heartGame = { enter: renderMenu, leave: stop, start, press, get G() { return G; }, get save() { return save; }, renderIntro };
 })();
 
 </script>

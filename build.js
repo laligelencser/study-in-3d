@@ -12,7 +12,9 @@ const page = [
   '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>',
   '<script>', r('shell.js'), '</script>',
   '<script>', r('geo.js'), '</script>',
+  '<script>', r('pump.js'), '</script>',
   '<script>', r('app.js'), '</script>',
+  '<script>', r('game.js'), '</script>',
   '<script>', r('land.js'), '</script>',
   '<script>', r('seasons.js'), '</script>', ''
 ].join('\n');
