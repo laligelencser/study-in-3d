@@ -28,7 +28,7 @@ const TEXT = [
     tip: 'Too slow and the body runs out of oxygen. Too fast and the heart muscle runs out of energy, because it only refuels between beats.',
     learned: 'The pacemaker is a small patch of cells in the right atrium. Each signal from it makes the atria squeeze and, a moment later, the ventricles. Working muscles need more oxygen, so the pacemaker fires faster: about 70 beats a minute at rest and up to around 200 in a sprint at your age. Faster is not always better. The heart muscle gets its own blood between beats, so a racing heart at rest only wastes energy.' }
 ];
-const PHASE_NOTE = { walking: 'The body is walking. It needs more oxygen.', running: 'Running now. Speed up.', sprinting: 'Sprint! As fast as it will go.', 'resting again': 'Resting again. Slow down and let the heart recover.' };
+const PHASE_NOTE = { walking: 'The body is walking. It needs more oxygen.', running: 'Running now. The muscles take more oxygen from every cell. Speed up.', sprinting: 'Sprint! As fast as it will go.', 'resting again': 'Resting again. Slow down and let the heart recover.' };
 
 // ------------------------------------------------------------------ saved stars (this browser only)
 const KEY = 'beTheHeart.v1';
@@ -134,6 +134,8 @@ const driver = {
     hud(s);
     if (done) finish();
   },
+  // how many of its four oxygen dots a cell still carries when it comes back from the body
+  venous() { const p = G && G.sim.phase; return p === 'sprinting' ? 1 : p === 'running' ? 2 : 3; },
   // speed of a blood cell at position u on its path (mL/s turned into model speed), backwards when a door leaks
   flow(pa, u) {
     if (!G || G.state !== 'run') return 0;

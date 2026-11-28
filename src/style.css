@@ -274,3 +274,9 @@ kbd { display: inline-block; min-width: 1.3em; padding: 0 6px; border: 1px solid
   .hud-time .hud-small { min-height: 1.3em; }
 }
 .hud-small, .hud-time .hud-small { line-height: 1.35; height: 1.35em; min-height: 0; }
+
+/* ---- oxygen key */
+.o2key { position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); margin: 0; width: max-content; max-width: calc(100% - 24px); box-sizing: border-box; padding: 3px 12px; border-radius: 999px; background: color-mix(in srgb, var(--card) 82%, transparent); color: var(--ink-2); font-size: 12.5px; text-align: center; pointer-events: none; }
+.o2key i { display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 50%; background: #eaffff; border: 2px solid #0b2a4a; vertical-align: -1px; }
+.playing .o2key { display: none; }
+@media (max-width: 900px) { .o2key { font-size: 11.5px; bottom: 28px; } }
