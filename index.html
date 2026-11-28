@@ -350,6 +350,7 @@ kbd { display: inline-block; min-width: 1.3em; padding: 0 6px; border: 1px solid
       <div class="ctl">
         <button type="button" class="tog" id="tLabels" aria-pressed="true">Names</button>
         <button type="button" class="tog" id="tOxy" aria-pressed="true">Textbook colours</button>
+        <button type="button" class="tog" id="tBody" aria-pressed="false">Body</button>
       </div>
     </div>
     <div class="group monitor">
@@ -954,7 +955,71 @@ function create(opts) {
   return M;
 }
 
-root.HG = { PART, create, util: { add, sub, mul, dot, len, norm, along, clamp, sstep } };
+// ---------- the rest of the body: a figure, two lungs, and the loops the blood travels outside the heart.
+// Same units as the heart (1 unit is a little over 1 cm). Schematic: one artery and one vein per limb.
+function body(M) {
+  const A = M.A, X0 = -1.2;                        // the heart sits a little to its owner's left of the midline
+  const E = (c, r) => sdEllipsoid([c[0] + X0, c[1], c[2]], r);
+  const C = (a, b, r1, r2) => sdRoundCone([a[0] + X0, a[1], a[2]], [b[0] + X0, b[1], b[2]], r1, r2);
+  const shapes = [
+    E([0, 35.5, 0.5], [6.8, 8.6, 7.8]), C([0, 21, -0.8], [0, 29, 0], 4.8, 4.4),                 // head, neck
+    C([-12.5, 17, -1], [12.5, 17, -1], 5.6, 5.6),                                                // shoulders
+    E([0, 6, -1], [15.2, 16.5, 9.6]), E([0, -3, -1], [14.6, 14, 9.4]), E([0, -17, -0.8], [13.2, 15, 8.8]), E([0, -35, -1], [14.6, 9.5, 9])   // chest, belly, hips
+  ];
+  for (const s of [-1, 1]) {
+    shapes.push(C([s * 17.5, 16, -1], [s * 20, -6, -0.2], 4.4, 3.6), C([s * 20, -6, -0.2], [s * 21.5, -28, 1.8], 3.5, 2.6), E([s * 22.1, -34.5, 2.5], [2.3, 5.2, 3.4]));   // arm, hand
+    shapes.push(C([s * 7.5, -40, -1], [s * 7.5, -78, -0.6], 7.2, 4.7), C([s * 7.5, -78, -0.6], [s * 7.5, -109, -1], 4.5, 2.9), E([s * 7.5, -113.5, 2.6], [3.3, 2.6, 6.6]));   // leg, foot
+  }
+  const g = makeGrid([-30, -121, -13], [28, 47, 13], 0.9), F = field(g, 9);
+  for (const f of shapes) raster(g, F, f, 2.4, 4.4);
+  const figure = surfaceNets(g, F);
+
+  // lungs wrap around the heart: keep them clear of every heart surface
+  function lung(c, r) {
+    const e = sdEllipsoid(c, r), h = 0.45;
+    const lg = makeGrid([c[0] - r[0] - 1, c[1] - r[1] - 1, c[2] - r[2] - 1], [c[0] + r[0] + 1, c[1] + r[1] + 1, c[2] + r[2] + 1], h), LF = field(lg, 9);
+    raster(lg, LF, withBB((x, y, z) => Math.max(e(x, y, z), 1.2 - M.outerAt(x, y, z)), e.bb), 0, 1);
+    return surfaceNets(lg, LF);
+  }
+  const lungs = [lung([-9.4, 4.5, -1.5], [5.4, 11, 7.2]), lung([7.4, 4.8, -1.5], [5.0, 10.5, 7.2])];
+
+  // loops: out of the heart along an artery, through the finest vessels (turn), back along a vein
+  const last = n => A.V[n].P[A.V[n].P.length - 1], first = n => A.V[n].P[0];
+  const svc = first('svc'), ivc = first('ivc'), ao = last('ao');
+  const mir = p => [2 * X0 - p[0], p[1], p[2]];
+  const armOut = [[-9, 15.6, -1.4], [-17.4, 15.2, -1.2], [-20.4, 4, -0.6], [-20.6, -6, 0], [-22.0, -28, 1.8], [-22.6, -34.5, 2.4]];
+  const armTurn = [-23.4, -36.3, 2.6];
+  const armBack = [[-24.2, -34.5, 2.4], [-23.6, -28, 2.0], [-22.2, -6, 0.6], [-21.9, 4, 0], [-19, 16.6, -0.3]];
+  const legOut = [[-5.5, -42, -3], [-8.2, -58, -1.2], [-8.2, -80, -0.8], [-8.3, -106, -1], [-8.4, -112.5, 1.5]];
+  const legTurn = [-8.8, -113.5, 4];
+  const legBack = [[-9.5, -112.6, 2.2], [-9.5, -108.5, -0.3], [-9.5, -106, -0.6], [-9.4, -80, 0.4], [-9.3, -58, 0], [-6.8, -42, -2]];
+  const trunkDown = [[2.2, -6, -4.6], [0.2, -20, -5.2], [-0.8, -34, -4.8]], trunkUp = [[-2.6, -34, -4], [-3.2, -20, -4.4], [-3.2, -8, -3]];
+  const loops = [
+    { name: 'head', kind: 'body', r0: 0.42, r1: 0.75, turn: [-1.2, 38.5, 0.5],
+      pts: [last('b2'), [0.6, 14, -1.5], [0.3, 22, -1.0], [0.6, 29, -0.5], [1.5, 35, 0.5], [-1.2, 38.5, 0.5], [-3.9, 35, 0.5], [-3.6, 29, 0], [-3.3, 22, 0], [-3.1, 14, 0], svc] },
+    { name: 'armR', kind: 'body', r0: 0.5, r1: 0.75, turn: armTurn,
+      pts: [last('b1'), [-2.6, 13, -0.9], ...armOut, armTurn, ...armBack, [-10, 17.2, 0], [-5.5, 13.5, 0.2], [-3.3, 10.5, 0], svc] },
+    { name: 'armL', kind: 'body', r0: 0.42, r1: 0.75, turn: mir(armTurn),
+      pts: [last('b3'), [3.6, 12.6, -2], ...armOut.map(mir), mir(armTurn), ...armBack.map(mir), [8, 17.4, 0.4], [2, 14.6, 1.0], [-1.6, 12, 0.6], [-2.8, 9.8, 0.1], svc] },
+    { name: 'legR', kind: 'body', r0: 0.85, r1: 0.8, turn: legTurn, pts: [ao, ...trunkDown, ...legOut, legTurn, ...legBack, ...trunkUp, ivc] },
+    { name: 'legL', kind: 'body', r0: 0.85, r1: 0.8, turn: mir(legTurn), pts: [ao, ...trunkDown, ...legOut.map(mir), mir(legTurn), ...legBack.map(mir), ...trunkUp, ivc] },
+    { name: 'lungR1', kind: 'lung', r0: 0.62, r1: 0.47, turn: [-12.5, 11, -1.5],
+      pts: [last('rpa'), [-7, 6, -1.5], [-10.5, 9.5, -1.5], [-12.5, 11, -1.5], [-13.2, 8.5, -2], [-10.5, 5.5, -2.4], [-7, 3.8, -2.5], first('pv3')] },
+    { name: 'lungR2', kind: 'lung', r0: 0.62, r1: 0.47, turn: [-10.4, -4.4, -2],
+      pts: [last('rpa'), [-7, 4.2, -1], [-10, 1.5, -0.8], [-11.6, -2, -1.2], [-10.4, -4.4, -2], [-8.6, -2.8, -2.6], [-7, 0.8, -2.8], first('pv4')] },
+    { name: 'lungL1', kind: 'lung', r0: 0.62, r1: 0.47, turn: [10, 11.4, -1.5],
+      pts: [last('lpa'), [7, 6.6, -1.2], [9, 10, -1.4], [10, 11.4, -1.5], [11, 9, -2], [9, 6, -2.2], [7, 4.2, -1.8], first('pv1')] },
+    { name: 'lungL2', kind: 'lung', r0: 0.62, r1: 0.47, turn: [9.2, -4.4, -2],
+      pts: [last('lpa'), [7.4, 4.6, -0.6], [9.4, 1.5, -0.6], [10.4, -2, -1.2], [9.2, -4.4, -2], [7.6, -2.8, -2.6], [7, 0.8, -2.4], first('pv2')] }
+  ];
+  const tags = [
+    ['Head and brain', [X0, 46.5, 0.5]], ['Right arm', [X0 - 27, -12, 0]], ['Left arm', [X0 + 27, -12, 0]],
+    ['Right lung', [-13.5, 16.5, 2]], ['Left lung', [11.5, 16.5, 2]], ['Belly and legs', [X0, -62, 6]]
+  ];
+  return { figure, lungs, loops, tags, inside: (x, y, z) => sample(g, F, x, y, z) };
+}
+
+root.HG = { PART, create, body, util: { add, sub, mul, dot, len, norm, along, clamp, sstep } };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -1173,7 +1238,7 @@ const ALL = GROUPS.flatMap(g => g[1]);
 const isValve = p => p >= P.TV;
 
 const TOUR = [
-  { title: 'Back from the body', sel: [P.SVC, P.IVC], cam: [-0.35, 0.12, 1.0], hero: ['R', 'start', 'ra'],
+  { title: 'Back from the body', sel: [P.SVC, P.IVC], cam: [-0.2, 0.1, 2.3], hero: ['R', 'start', 'ra'],
     text: 'This drop of blood has been around the body and given away most of its oxygen. It returns through the two largest veins, one from above and one from below.' },
   { title: 'Right atrium', sel: [P.RA], cam: [-0.5, 0.1, 0.82], hero: ['R', 'vein', 'av'],
     text: 'Both veins empty into the right atrium. Blood gathers here while the door below is shut.' },
@@ -1181,18 +1246,18 @@ const TOUR = [
     text: 'The atrium squeezes and the tricuspid valve opens. Watch its three flaps. They only swing one way.' },
   { title: 'Right ventricle', sel: [P.RV], cam: [0.0, -0.05, 0.75], hero: ['R', 'av', 'sl'],
     text: 'Now the right ventricle squeezes. The tricuspid valve snaps shut behind the blood, so the only way out is up.' },
-  { title: 'Off to the lungs', sel: [P.PUV, P.PA], cam: [0.35, 0.15, 0.88], hero: ['R', 'sl', 'end'],
+  { title: 'Off to the lungs', sel: [P.PUV, P.PA], cam: [0.2, 0.15, 1.7], hero: ['R', 'sl', 'end'],
     text: 'Out through the pulmonary valve and into the pulmonary artery, which splits toward the two lungs.' },
-  { title: 'In the lungs', sel: [], cam: [0.25, 0.1, 1.15], hero: ['lung'],
-    text: 'This part happens off the model. In the lungs the blood lets go of carbon dioxide and picks up oxygen, and it turns bright red.' },
-  { title: 'Back to the heart', sel: [P.PV, P.LA], cam: [0.95, 0.15, 0.9], hero: ['L', 'start', 'av'],
+  { title: 'In the lungs', sel: [], cam: [0.3, 0.1, 2.0], hero: ['lung'],
+    text: 'In the finest vessels of the lungs the blood lets go of carbon dioxide and picks up oxygen. Watch the cell change colour: it leaves bright red.' },
+  { title: 'Back to the heart', sel: [P.PV, P.LA], cam: [0.7, 0.15, 1.5], hero: ['L', 'start', 'av'],
     text: 'Four pulmonary veins bring the fresh blood into the left atrium.' },
   { title: 'Mitral valve', sel: [P.MV], cam: [0.6, 0.05, 0.72], hero: ['L', 'ra', 'low'],
     text: 'Down through the mitral valve, the only heart valve with two flaps instead of three.' },
   { title: 'Left ventricle', sel: [P.LV], cam: [0.4, -0.05, 0.75], hero: ['L', 'av', 'sl'],
     text: 'The thick left ventricle gives the hardest squeeze of all. Compare its wall with the right ventricle’s.' },
-  { title: 'Out to the body', sel: [P.AOV, P.AO], cam: [0.1, 0.2, 1.0], hero: ['L', 'sl', 'end'],
-    text: 'Through the aortic valve, into the aorta and off to every part of you. At rest the whole trip takes about a minute. Then it starts again.' }
+  { title: 'Out to the body', sel: [P.AOV, P.AO], cam: [0.0, 0.1, 3.4], hero: ['L', 'sl', 'end'],
+    text: 'Through the aortic valve, into the aorta and off to your head, arms, belly and legs. There the blood hands over its oxygen and heads back to the right atrium. At rest the whole trip takes about a minute. Then it starts again.' }
 ];
 
 const QUIZ = [
@@ -1217,7 +1282,7 @@ const QUIZ_LEN = 8;
 const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const S = {
   mode: 'explore', view: 'whole', cutZ: 0.3, cutNow: 6, labels: true, oxy: true,
-  playing: !reduced, bpm: 70, slow: false, sound: false, phase: 0.62,
+  playing: !reduced, bpm: 70, slow: false, sound: false, phase: 0.62, body: false,
   sel: 0, sel2: 0, hover: 0, tour: 0, quiz: null, touched: false
 };
 const B = { sV: 0, sA: 0, oAV: 1, oSL: 0 };
@@ -1390,7 +1455,7 @@ function init3D() {
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.localClippingEnabled = true;
   scene = new THREE.Scene();
-  camera = new THREE.PerspectiveCamera(30, 1, 1, 200);
+  camera = new THREE.PerspectiveCamera(30, 1, 1, 900);
   scene.add(camera);
   scene.add(new THREE.HemisphereLight(0xffffff, 0x47525e, 0.62));
   const key = new THREE.DirectionalLight(0xffffff, 0.85); key.position.set(-6, 9, 12); camera.add(key);
@@ -1587,7 +1652,9 @@ function makeHero() {
       this.t = (this.t + dt / 3.4) % 1;
       const k = clamp(this.t / 0.86, 0, 1);
       let c;
-      if (h[0] === 'lung') { lung.getPointAt(k, mesh.position); c = cPoor().lerp(cRich(), ss(0.3, 0.7, k)); }
+      const ll = bodyLoops.find(l => l.def.name === 'lungL1');
+      if (h[0] === 'lung' && ll) { loopPoint(ll, k, 0, 0, mesh.position); c = cPoor().lerp(cRich(), ss(ll.uT - 0.08, ll.uT + 0.08, k)); }
+      else if (h[0] === 'lung') { lung.getPointAt(k, mesh.position); c = cPoor().lerp(cRich(), ss(0.3, 0.7, k)); }
       else {
         const pa = paths.find(p => p.side === h[0]), a = pa.mark[h[1]], b = pa.mark[h[2]];
         pathPoint(pa, a + (b - a) * k, 0, 0, mesh.position);
@@ -1598,6 +1665,128 @@ function makeHero() {
       mesh.material.opacity = fade; halo.material.opacity = 0.28 * fade;
     }
   };
+}
+
+// ---- the body around the heart: a see-through figure, the lungs, and the loops the blood travels outside the heart
+let bodyGroup = null, bodyLoops = [], bodyCells = null, bodyTags = [], ghostMat = null, ghostTick = 0;
+const maxZoom = () => (S.body ? 10 : 1.7);
+function meshFrom(m) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(m.pos, 3)); g.setIndex(new THREE.BufferAttribute(m.idx, 1)); g.computeVertexNormals();
+  return g;
+}
+function makeLoop(def) {
+  const curve = new THREE.CatmullRomCurve3(def.pts.map(p => new THREE.Vector3(p[0], p[1], p[2])), false, 'centripetal');
+  const L = curve.getLength(), N = Math.max(40, Math.round(L / 0.55)), RS = 8;
+  const P = curve.getSpacedPoints(N), fr = curve.computeFrenetFrames(N, false);
+  const turn = new THREE.Vector3(...def.turn);
+  let uT = 0.5, bd = 1e9;
+  for (let i = 0; i <= N; i++) { const d = P[i].distanceToSquared(turn); if (d < bd) { bd = d; uT = i / N; } }
+  // wide where it joins the heart, hair-thin at the turn
+  const rad = u => { const w = Math.sin(Math.PI * u); return (def.r0 + (def.r1 - def.r0) * u) * (1 - w) + 0.17 * w; };
+  const pos = new Float32Array((N + 1) * RS * 3), col = new Float32Array((N + 1) * RS * 3), idx = [];
+  for (let i = 0; i <= N; i++) {
+    const r = rad(i / N), n = fr.normals[i], b = fr.binormals[i];
+    for (let j = 0; j < RS; j++) {
+      const a = (j / RS) * Math.PI * 2, c = Math.cos(a) * r, s = Math.sin(a) * r, o = (i * RS + j) * 3;
+      pos[o] = P[i].x + n.x * c + b.x * s; pos[o + 1] = P[i].y + n.y * c + b.y * s; pos[o + 2] = P[i].z + n.z * c + b.z * s;
+      if (i < N) { const p = i * RS + j, q = i * RS + (j + 1) % RS; idx.push(p, q, p + RS, q, q + RS, p + RS); }
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, transparent: true, opacity: 0.5, depthWrite: false }));
+  mesh.renderOrder = 4; mesh.frustumCulled = false;
+  return { def, L, N, RS, P, nrm: fr.normals, bin: fr.binormals, uT, rad, mesh, col, lung: def.kind === 'lung' };
+}
+function loopPoint(lp, u, ox, oy, out) {
+  const f = clamp(u, 0, 1) * lp.N, i = Math.min(lp.N - 1, f | 0), t = f - i, a = lp.P[i], b = lp.P[i + 1], r = lp.rad(u) * 0.5, n = lp.nrm[i], bn = lp.bin[i];
+  return out.set(a.x + (b.x - a.x) * t + (n.x * ox + bn.x * oy) * r, a.y + (b.y - a.y) * t + (n.y * ox + bn.y * oy) * r, a.z + (b.z - a.z) * t + (n.z * ox + bn.z * oy) * r);
+}
+function buildBody() {
+  const D = HG.body(M);
+  bodyGroup = new THREE.Group(); bodyGroup.visible = false; scene.add(bodyGroup);
+  ghostMat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, uniforms: { uCol: { value: new THREE.Color(0x607585) } },
+    vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
+    fragmentShader: 'uniform vec3 uCol; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.2); gl_FragColor = vec4(uCol, 0.035 + 0.6 * f); }'
+  });
+  const fig = new THREE.Mesh(meshFrom(D.figure), ghostMat); fig.renderOrder = 8; fig.frustumCulled = false; bodyGroup.add(fig);
+  for (const l of D.lungs) {
+    const m = new THREE.Mesh(meshFrom(l), new THREE.MeshStandardMaterial({ color: lin('#e39aa6'), roughness: 0.7, transparent: true, opacity: 0.2, depthWrite: false }));
+    m.renderOrder = 6; bodyGroup.add(m);
+  }
+  bodyLoops = D.loops.map(makeLoop);
+  for (const lp of bodyLoops) bodyGroup.add(lp.mesh);
+  // blood cells in the loops, shared out by length
+  const total = bodyLoops.reduce((a, l) => a + l.L, 0), NB = 420, list = [];
+  for (const [k, lp] of bodyLoops.entries()) {
+    const n = Math.max(10, Math.round(NB * lp.L / total));
+    for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, r = Math.sqrt(Math.random()); list.push({ k, u: Math.random(), ox: Math.cos(a) * r, oy: Math.sin(a) * r, ph: Math.random() * 6.28, was: -1 }); }
+  }
+  const geo = new THREE.SphereGeometry(0.12, 8, 6); geo.scale(1, 0.45, 1);
+  const mesh = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ roughness: 0.4 }), list.length);
+  mesh.frustumCulled = false; bodyGroup.add(mesh);
+  bodyCells = { mesh, list, dummy: new THREE.Object3D(), ax: new THREE.Vector3(0.3, 0.8, 0.5).normalize() };
+  const box = $('#labels');
+  bodyTags = D.tags.map(([text, p]) => { const el = document.createElement('span'); el.className = 'tag pill'; el.textContent = text; el.hidden = true; box.appendChild(el); return { el, p: new THREE.Vector3(...p) }; });
+  recolorBody();
+}
+// arteries red and veins blue in the body; the other way round between heart and lungs
+function recolorBody() {
+  const k = S.oxy ? 1 : 0, rich = lin(['#c4625a', '#ee5b4b'][k]), poor = lin(['#7a74a6', '#4a78de'][k]), c = new THREE.Color();
+  for (const lp of bodyLoops) {
+    for (let i = 0; i <= lp.N; i++) {
+      const m = ss(lp.uT - 0.06, lp.uT + 0.06, i / lp.N);
+      c.copy(lp.lung ? poor : rich).lerp(lp.lung ? rich : poor, m);
+      for (let j = 0; j < lp.RS; j++) { const o = (i * lp.RS + j) * 3; lp.col[o] = c.r; lp.col[o + 1] = c.g; lp.col[o + 2] = c.b; }
+    }
+    lp.mesh.geometry.attributes.color.needsUpdate = true;
+  }
+  for (const cell of bodyCells.list) cell.was = -1;
+}
+function updateBody(dBeats, time) {
+  const bc = bodyCells, d = bc.dummy, k = S.oxy ? 1 : 0, col = new THREE.Color();
+  const rich = lin(CELL.L[k]), poor = lin(CELL.R[k]);
+  let dirty = false;
+  for (let i = 0; i < bc.list.length; i++) {
+    const c = bc.list[i], lp = bodyLoops[c.k];
+    // a pulse on the artery side, a steady stream coming back
+    c.u += (c.u < lp.uT ? 3 + 9 * B.oSL : 5) * dBeats * 0.9 / lp.L;
+    if (c.u >= 1) c.u -= 1;
+    const side = c.u < lp.uT ? 0 : 1;
+    if (side !== c.was) { c.was = side; col.copy((side === 0) === lp.lung ? poor : rich); bc.mesh.setColorAt(i, col); dirty = true; }
+    loopPoint(lp, c.u, c.ox, c.oy, d.position);
+    d.quaternion.setFromAxisAngle(bc.ax, c.ph + time);
+    d.scale.setScalar(Math.min(1, c.u / 0.02, (1 - c.u) / 0.02, 0.45 + lp.rad(c.u) * 1.6));
+    d.updateMatrix(); bc.mesh.setMatrixAt(i, d.matrix);
+  }
+  bc.mesh.instanceMatrix.needsUpdate = true;
+  if (dirty && bc.mesh.instanceColor) bc.mesh.instanceColor.needsUpdate = true;
+  if (++ghostTick % 90 === 1) ghostMat.uniforms.uCol.value.set(getComputedStyle(document.documentElement).getPropertyValue('--ink-2').trim() || '#607585');
+}
+function updateBodyTags() {
+  if (!bodyTags.length) return;
+  const st = $('#stage'), w = st.clientWidth, h = st.clientHeight, show = S.body && S.labels && !driver && S.mode !== 'quiz';
+  for (const t of bodyTags) {
+    let on = show;
+    if (on) { _proj.copy(t.p).project(camera); on = _proj.z < 1 && Math.abs(_proj.x) < 0.94 && Math.abs(_proj.y) < 0.94; }
+    if (!on) { if (!t.el.hidden) t.el.hidden = true; continue; }
+    t.el.hidden = false;
+    t.el.style.transform = 'translate(' + ((_proj.x * 0.5 + 0.5) * w).toFixed(1) + 'px,' + ((-_proj.y * 0.5 + 0.5) * h).toFixed(1) + 'px) translate(-50%,-50%)';
+  }
+}
+let bodyTold = false;
+function setBody(on, zoom) {
+  if (on && !bodyGroup) buildBody();
+  S.body = !!on;
+  if (bodyGroup) bodyGroup.visible = S.body;
+  $('#tBody').setAttribute('aria-pressed', String(S.body));
+  if (zoom !== false) cam.tzoom = S.body ? (zoom || 2.4) : Math.min(cam.tzoom, 1);
+  if (S.body && !bodyTold && S.mode === 'explore') {
+    bodyTold = true;
+    toast('Red vessels carry oxygen-rich blood out to the body. In the finest vessels the oxygen is handed over, and the blood comes back blue. In the lungs it is the other way round. Zoom out to see it all.', 9000);
+  }
 }
 
 // ---- picking
@@ -1689,7 +1878,7 @@ function measureLabels() {
 const _proj = new THREE.Vector3();
 function updateLabels() {
   const st = $('#stage'), w = st.clientWidth, h = st.clientHeight;
-  const show = S.labels && S.mode !== 'quiz' && !driver;
+  const show = S.labels && S.mode !== 'quiz' && !driver && !(S.body && cam.zoom > 1.45);
   const left = [], right = [];
   for (const part of ALL) {
     const el = labelEls[part];
@@ -1773,7 +1962,7 @@ function bindStage(canvas) {
       cam.tth -= dx * 0.0075; cam.tph = clamp(cam.tph + dy * 0.0075, -1.3, 1.3);
     } else if (pts.size === 2) {
       const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
-      if (pinch) cam.tzoom = clamp(cam.tzoom * pinch / d, 0.35, 1.7);
+      if (pinch) cam.tzoom = clamp(cam.tzoom * pinch / d, 0.35, maxZoom());
       pinch = d; moved += 10;
     }
   });
@@ -1784,7 +1973,7 @@ function bindStage(canvas) {
   };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
   canvas.addEventListener('pointerleave', () => { hoverAt = null; if (S.hover) S.hover = 0; });
-  canvas.addEventListener('wheel', e => { e.preventDefault(); touched(); cam.tzoom = clamp(cam.tzoom * Math.exp(e.deltaY * 0.0012), 0.35, 1.7); }, { passive: false });
+  canvas.addEventListener('wheel', e => { e.preventDefault(); touched(); cam.tzoom = clamp(cam.tzoom * Math.exp(e.deltaY * 0.0012), 0.35, maxZoom()); }, { passive: false });
 }
 
 // ---- views
@@ -1804,6 +1993,7 @@ function applyOxy() {
   U.uOxy.value = S.oxy ? 1 : 0;
   castR.material.color.copy(lin(BLOOD.R[S.oxy ? 1 : 0])); castL.material.color.copy(lin(BLOOD.L[S.oxy ? 1 : 0]));
   cells.recolor();
+  if (bodyGroup) recolorBody();
 }
 function setSel(a, b) { S.sel = a || 0; S.sel2 = b || 0; U.uSel.value = a || -1; U.uSel2.value = b || -1; }
 
@@ -1835,8 +2025,10 @@ function tick(now) {
   for (const v of valves) v.update();
   cells.update(dBeats, time);
   hero.update(dt);
+  if (S.body && bodyGroup) updateBody(dBeats, time);
   renderer.render(scene, camera);
   updateLabels();
+  updateBodyTags();
   if (!driver) drawEcg();
   if (hoverAt && now - lastHover > 45) {
     lastHover = now;
@@ -1904,6 +2096,7 @@ function bindDock() {
   cut.addEventListener('input', setCut); setCut();
   const tog = (id, fn) => $(id).addEventListener('click', e => { const b = e.currentTarget, on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); fn(on, b); });
   tog('#tLabels', on => { S.labels = on; });
+  $('#tBody').addEventListener('click', () => setBody(!S.body));
   tog('#tOxy', on => {
     S.oxy = on; applyOxy();
     if (!on) toast('Real colours. Blood is never blue: oxygen-poor blood is dark red. Books use blue so you can tell the two apart.', 6000);
@@ -1941,7 +2134,7 @@ function renderInfo() {
   if (!p || S.mode !== 'explore') {
     card.innerHTML = `<p class="kicker">Start here</p><h2>Pick any part of the heart</h2>
       <p>Click it on the model or choose a name below.</p>
-      <ul class="try"><li>Cut the heart open and drag the depth slider.</li><li>Push the heartbeat up to a sprint, or switch on slow motion.</li><li>Turn off textbook colours to see what a heart really looks like.</li></ul>
+      <ul class="try"><li>Cut the heart open and drag the depth slider.</li><li>Push the heartbeat up to a sprint, or switch on slow motion.</li><li>Switch on Body to see where every vessel leads, then zoom out.</li><li>Turn off textbook colours to see what a heart really looks like.</li></ul>
       <div class="row"><button type="button" class="btn primary" id="goPlay">Play: Be the Heart</button></div>`;
     $('#goPlay').addEventListener('click', () => setMode('play'));
     return;
@@ -1981,10 +2174,10 @@ function setMode(mode) {
   $('#modeExplore').hidden = mode !== 'explore'; $('#modeTour').hidden = mode !== 'tour'; $('#modeQuiz').hidden = mode !== 'quiz'; $('#modePlay').hidden = mode !== 'play';
   U.uHiCol.value.copy(lin('#ffc233'));
   setSel(0);
-  if (mode === 'explore') { setView('whole'); flyTo(-0.3, 0.08, 1); renderInfo(); }
-  if (mode === 'tour') { setView('glass'); tourGo(0); }
-  if (mode === 'quiz') { S.quiz = null; setView('whole'); flyTo(-0.2, 0.08, 1); renderQuiz(); }
-  if (mode === 'play') { setView('cut'); flyTo(0, 0.06, 0.92); if (window.heartGame) window.heartGame.enter(); }
+  if (mode === 'explore') { setBody(false); setView('whole'); flyTo(-0.3, 0.08, 1); renderInfo(); }
+  if (mode === 'tour') { setView('glass'); setBody(true, false); tourGo(0); }
+  if (mode === 'quiz') { S.quiz = null; setBody(false); setView('whole'); flyTo(-0.2, 0.08, 1); renderQuiz(); }
+  if (mode === 'play') { setBody(false); setView('cut'); flyTo(0, 0.06, 0.92); if (window.heartGame) window.heartGame.enter(); }
 }
 
 // ---- tour
@@ -2068,7 +2261,7 @@ function enableSound() {
   try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) { S.sound = false; }
   $('#tSound').setAttribute('aria-pressed', String(S.sound));
 }
-window.heartLab = { S, B, pick, setMode, setView, onPick, cam, flyTo, toast, thump, enableSound, setDriver: d => { driver = d; }, step: () => { const n = performance.now(); last = n - 16; const raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; try { tick(n); } finally { window.requestAnimationFrame = raf; } }, get M() { return M; }, get anchors() { return anchors; } };
+window.heartLab = { S, B, pick, setMode, setView, onPick, cam, setBody, flyTo, toast, thump, enableSound, setDriver: d => { driver = d; }, step: () => { const n = performance.now(); last = n - 16; const raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; try { tick(n); } finally { window.requestAnimationFrame = raf; } }, get M() { return M; }, get anchors() { return anchors; } };
 })();
 
 </script>

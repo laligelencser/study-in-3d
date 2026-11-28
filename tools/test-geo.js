@@ -123,5 +123,29 @@ for (const v of A.valves) {
   ok(rmax <= v.R * 1.08 + 0.08 && rmin > v.R * 0.7, `${names[v.part]} opening radius ${rmin.toFixed(2)}..${rmax.toFixed(2)} fits flap radius ${v.R}`);
 }
 
+// the body around the heart
+{
+  const t = Date.now(), D = HG.body(M);
+  console.log('body: ' + (Date.now() - t) + ' ms');
+  meshCheck('figure', D.figure); meshCheck('lung R', D.lungs[0]); meshCheck('lung L', D.lungs[1]);
+  for (const [name, m] of [['lung R', D.lungs[0]], ['lung L', D.lungs[1]]]) {
+    let near = 9;
+    for (let i = 0; i < m.pos.length; i += 3) near = Math.min(near, M.outerAt(m.pos[i], m.pos[i + 1], m.pos[i + 2]));
+    ok(near > 0.25, name + ' stays clear of the heart (closest ' + near.toFixed(2) + ')');
+  }
+  const ends = { b1: 'end', b2: 'end', b3: 'end', ao: 'end', rpa: 'end', lpa: 'end', svc: 'start', ivc: 'start', pv1: 'start', pv2: 'start', pv3: 'start', pv4: 'start' };
+  const endPts = Object.entries(ends).map(([n, w]) => { const P = A.V[n].P; return w === 'end' ? P[P.length - 1] : P[0]; });
+  const isEnd = p => endPts.some(e => Math.hypot(e[0] - p[0], e[1] - p[1], e[2] - p[2]) < 1e-6);
+  for (const lp of D.loops) {
+    ok(isEnd(lp.pts[0]) && isEnd(lp.pts[lp.pts.length - 1]), 'loop ' + lp.name + ' starts and ends on open heart vessels');
+    let worst = -9, at = null;
+    for (let s = 0; s < lp.pts.length - 1; s++) for (let k = 0; k < 8; k++) {
+      const a = lp.pts[s], b = lp.pts[s + 1], u = k / 8, p = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
+      const d = D.inside(p[0], p[1], p[2]); if (d > worst) { worst = d; at = p; }
+    }
+    ok(worst < -0.25, 'loop ' + lp.name + ' stays inside the body (shallowest ' + worst.toFixed(2) + ' at ' + at.map(v => v.toFixed(1)) + ')');
+  }
+}
+
 console.log(fails ? `\n${fails} check(s) failed` : '\nall checks passed');
 process.exit(fails ? 1 : 0);

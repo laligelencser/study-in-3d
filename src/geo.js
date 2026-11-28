@@ -475,5 +475,69 @@ function create(opts) {
   return M;
 }
 
-root.HG = { PART, create, util: { add, sub, mul, dot, len, norm, along, clamp, sstep } };
+// ---------- the rest of the body: a figure, two lungs, and the loops the blood travels outside the heart.
+// Same units as the heart (1 unit is a little over 1 cm). Schematic: one artery and one vein per limb.
+function body(M) {
+  const A = M.A, X0 = -1.2;                        // the heart sits a little to its owner's left of the midline
+  const E = (c, r) => sdEllipsoid([c[0] + X0, c[1], c[2]], r);
+  const C = (a, b, r1, r2) => sdRoundCone([a[0] + X0, a[1], a[2]], [b[0] + X0, b[1], b[2]], r1, r2);
+  const shapes = [
+    E([0, 35.5, 0.5], [6.8, 8.6, 7.8]), C([0, 21, -0.8], [0, 29, 0], 4.8, 4.4),                 // head, neck
+    C([-12.5, 17, -1], [12.5, 17, -1], 5.6, 5.6),                                                // shoulders
+    E([0, 6, -1], [15.2, 16.5, 9.6]), E([0, -3, -1], [14.6, 14, 9.4]), E([0, -17, -0.8], [13.2, 15, 8.8]), E([0, -35, -1], [14.6, 9.5, 9])   // chest, belly, hips
+  ];
+  for (const s of [-1, 1]) {
+    shapes.push(C([s * 17.5, 16, -1], [s * 20, -6, -0.2], 4.4, 3.6), C([s * 20, -6, -0.2], [s * 21.5, -28, 1.8], 3.5, 2.6), E([s * 22.1, -34.5, 2.5], [2.3, 5.2, 3.4]));   // arm, hand
+    shapes.push(C([s * 7.5, -40, -1], [s * 7.5, -78, -0.6], 7.2, 4.7), C([s * 7.5, -78, -0.6], [s * 7.5, -109, -1], 4.5, 2.9), E([s * 7.5, -113.5, 2.6], [3.3, 2.6, 6.6]));   // leg, foot
+  }
+  const g = makeGrid([-30, -121, -13], [28, 47, 13], 0.9), F = field(g, 9);
+  for (const f of shapes) raster(g, F, f, 2.4, 4.4);
+  const figure = surfaceNets(g, F);
+
+  // lungs wrap around the heart: keep them clear of every heart surface
+  function lung(c, r) {
+    const e = sdEllipsoid(c, r), h = 0.45;
+    const lg = makeGrid([c[0] - r[0] - 1, c[1] - r[1] - 1, c[2] - r[2] - 1], [c[0] + r[0] + 1, c[1] + r[1] + 1, c[2] + r[2] + 1], h), LF = field(lg, 9);
+    raster(lg, LF, withBB((x, y, z) => Math.max(e(x, y, z), 1.2 - M.outerAt(x, y, z)), e.bb), 0, 1);
+    return surfaceNets(lg, LF);
+  }
+  const lungs = [lung([-9.4, 4.5, -1.5], [5.4, 11, 7.2]), lung([7.4, 4.8, -1.5], [5.0, 10.5, 7.2])];
+
+  // loops: out of the heart along an artery, through the finest vessels (turn), back along a vein
+  const last = n => A.V[n].P[A.V[n].P.length - 1], first = n => A.V[n].P[0];
+  const svc = first('svc'), ivc = first('ivc'), ao = last('ao');
+  const mir = p => [2 * X0 - p[0], p[1], p[2]];
+  const armOut = [[-9, 15.6, -1.4], [-17.4, 15.2, -1.2], [-20.4, 4, -0.6], [-20.6, -6, 0], [-22.0, -28, 1.8], [-22.6, -34.5, 2.4]];
+  const armTurn = [-23.4, -36.3, 2.6];
+  const armBack = [[-24.2, -34.5, 2.4], [-23.6, -28, 2.0], [-22.2, -6, 0.6], [-21.9, 4, 0], [-19, 16.6, -0.3]];
+  const legOut = [[-5.5, -42, -3], [-8.2, -58, -1.2], [-8.2, -80, -0.8], [-8.3, -106, -1], [-8.4, -112.5, 1.5]];
+  const legTurn = [-8.8, -113.5, 4];
+  const legBack = [[-9.5, -112.6, 2.2], [-9.5, -108.5, -0.3], [-9.5, -106, -0.6], [-9.4, -80, 0.4], [-9.3, -58, 0], [-6.8, -42, -2]];
+  const trunkDown = [[2.2, -6, -4.6], [0.2, -20, -5.2], [-0.8, -34, -4.8]], trunkUp = [[-2.6, -34, -4], [-3.2, -20, -4.4], [-3.2, -8, -3]];
+  const loops = [
+    { name: 'head', kind: 'body', r0: 0.42, r1: 0.75, turn: [-1.2, 38.5, 0.5],
+      pts: [last('b2'), [0.6, 14, -1.5], [0.3, 22, -1.0], [0.6, 29, -0.5], [1.5, 35, 0.5], [-1.2, 38.5, 0.5], [-3.9, 35, 0.5], [-3.6, 29, 0], [-3.3, 22, 0], [-3.1, 14, 0], svc] },
+    { name: 'armR', kind: 'body', r0: 0.5, r1: 0.75, turn: armTurn,
+      pts: [last('b1'), [-2.6, 13, -0.9], ...armOut, armTurn, ...armBack, [-10, 17.2, 0], [-5.5, 13.5, 0.2], [-3.3, 10.5, 0], svc] },
+    { name: 'armL', kind: 'body', r0: 0.42, r1: 0.75, turn: mir(armTurn),
+      pts: [last('b3'), [3.6, 12.6, -2], ...armOut.map(mir), mir(armTurn), ...armBack.map(mir), [8, 17.4, 0.4], [2, 14.6, 1.0], [-1.6, 12, 0.6], [-2.8, 9.8, 0.1], svc] },
+    { name: 'legR', kind: 'body', r0: 0.85, r1: 0.8, turn: legTurn, pts: [ao, ...trunkDown, ...legOut, legTurn, ...legBack, ...trunkUp, ivc] },
+    { name: 'legL', kind: 'body', r0: 0.85, r1: 0.8, turn: mir(legTurn), pts: [ao, ...trunkDown, ...legOut.map(mir), mir(legTurn), ...legBack.map(mir), ...trunkUp, ivc] },
+    { name: 'lungR1', kind: 'lung', r0: 0.62, r1: 0.47, turn: [-12.5, 11, -1.5],
+      pts: [last('rpa'), [-7, 6, -1.5], [-10.5, 9.5, -1.5], [-12.5, 11, -1.5], [-13.2, 8.5, -2], [-10.5, 5.5, -2.4], [-7, 3.8, -2.5], first('pv3')] },
+    { name: 'lungR2', kind: 'lung', r0: 0.62, r1: 0.47, turn: [-10.4, -4.4, -2],
+      pts: [last('rpa'), [-7, 4.2, -1], [-10, 1.5, -0.8], [-11.6, -2, -1.2], [-10.4, -4.4, -2], [-8.6, -2.8, -2.6], [-7, 0.8, -2.8], first('pv4')] },
+    { name: 'lungL1', kind: 'lung', r0: 0.62, r1: 0.47, turn: [10, 11.4, -1.5],
+      pts: [last('lpa'), [7, 6.6, -1.2], [9, 10, -1.4], [10, 11.4, -1.5], [11, 9, -2], [9, 6, -2.2], [7, 4.2, -1.8], first('pv1')] },
+    { name: 'lungL2', kind: 'lung', r0: 0.62, r1: 0.47, turn: [9.2, -4.4, -2],
+      pts: [last('lpa'), [7.4, 4.6, -0.6], [9.4, 1.5, -0.6], [10.4, -2, -1.2], [9.2, -4.4, -2], [7.6, -2.8, -2.6], [7, 0.8, -2.4], first('pv2')] }
+  ];
+  const tags = [
+    ['Head and brain', [X0, 46.5, 0.5]], ['Right arm', [X0 - 27, -12, 0]], ['Left arm', [X0 + 27, -12, 0]],
+    ['Right lung', [-13.5, 16.5, 2]], ['Left lung', [11.5, 16.5, 2]], ['Belly and legs', [X0, -62, 6]]
+  ];
+  return { figure, lungs, loops, tags, inside: (x, y, z) => sample(g, F, x, y, z) };
+}
+
+root.HG = { PART, create, body, util: { add, sub, mul, dot, len, norm, along, clamp, sstep } };
 })(typeof window !== 'undefined' ? window : globalThis);
