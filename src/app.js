@@ -776,7 +776,7 @@ function drawEcg() {
   for (let x = 0; x <= w; x += 1.5) { const p = x / w; x ? c.lineTo(x, y(p)) : c.moveTo(x, y(p)); }
   c.stroke();
   c.fillStyle = v('--rich'); c.beginPath(); c.arc(S.phase * w, y(S.phase), 4, 0, 7); c.fill();
-  if (idx !== lastPhaseIdx) { lastPhaseIdx = idx; $('#phaseName').textContent = PHASES[idx][2]; }
+  if (idx !== lastPhaseIdx) { lastPhaseIdx = idx; const kids = $('#phaseName').children; for (let k = 0; k < kids.length; k++) kids[k].classList.toggle('on', k === idx); }
 }
 
 // ------------------------------------------------------------------ interface
@@ -785,6 +785,7 @@ function toast(msg, ms) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, ms || 3600);
 }
 function bindDock() {
+  $('#phaseName').innerHTML = PHASES.map(p => '<span>' + esc(p[2]) + '</span>').join('');
   for (const b of document.querySelectorAll('#viewSeg button')) b.addEventListener('click', () => setView(b.dataset.view));
   const cut = $('#cutDepth');
   const setCut = () => { S.cutZ = 3.2 - (cut.value / 100) * 5.6; };

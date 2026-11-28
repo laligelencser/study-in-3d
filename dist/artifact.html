@@ -264,6 +264,21 @@ kbd { display: inline-block; min-width: 1.3em; padding: 0 6px; border: 1px solid
 }
 @media (prefers-reduced-motion: reduce) { .pop { animation: none; } }
 
+/* ---- nothing may change size while the heart beats */
+.phase { min-height: 2.9em; }
+#phaseName { display: grid; }
+#phaseName span { grid-area: 1 / 1; visibility: hidden; }
+#phaseName span.on { visibility: visible; }
+.hud-box { flex: 0 0 236px; }
+.hud-time { flex: 0 0 190px; }
+.hud-small, .hud-box .glabel { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 900px) {
+  .hud-box { flex: 1 1 120px; }
+  .hud-time { flex: 1 1 100%; }
+  .hud-time .hud-small { min-height: 1.3em; }
+}
+.hud-small, .hud-time .hud-small { line-height: 1.35; height: 1.35em; min-height: 0; }
+
 </style>
 <div class="shell">
 <header class="top">
@@ -1870,7 +1885,7 @@ function drawEcg() {
   for (let x = 0; x <= w; x += 1.5) { const p = x / w; x ? c.lineTo(x, y(p)) : c.moveTo(x, y(p)); }
   c.stroke();
   c.fillStyle = v('--rich'); c.beginPath(); c.arc(S.phase * w, y(S.phase), 4, 0, 7); c.fill();
-  if (idx !== lastPhaseIdx) { lastPhaseIdx = idx; $('#phaseName').textContent = PHASES[idx][2]; }
+  if (idx !== lastPhaseIdx) { lastPhaseIdx = idx; const kids = $('#phaseName').children; for (let k = 0; k < kids.length; k++) kids[k].classList.toggle('on', k === idx); }
 }
 
 // ------------------------------------------------------------------ interface
@@ -1879,6 +1894,7 @@ function toast(msg, ms) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, ms || 3600);
 }
 function bindDock() {
+  $('#phaseName').innerHTML = PHASES.map(p => '<span>' + esc(p[2]) + '</span>').join('');
   for (const b of document.querySelectorAll('#viewSeg button')) b.addEventListener('click', () => setView(b.dataset.view));
   const cut = $('#cutDepth');
   const setCut = () => { S.cutZ = 3.2 - (cut.value / 100) * 5.6; };
@@ -2263,17 +2279,16 @@ const setText = (id, t) => { const e = $(id); if (e.textContent !== t) e.textCon
 function hud(s) {
   const L = G.L, left = Math.max(0, L.seconds - s.t);
   const ox = $('#hudOxyBar'); ox.style.width = s.oxy.toFixed(1) + '%'; ox.className = s.oxy >= 60 ? 'good' : s.oxy >= 35 ? 'warn' : 'bad';
-  setText('#hudFlow', 'needs ' + (s.D * 0.06).toFixed(1) + ' L a minute · gets ' + (Math.max(0, G.flow) * 0.06).toFixed(1));
+  setText('#hudFlow', 'needs ' + (s.D * 0.06).toFixed(1) + ' · gets ' + (Math.max(0, G.flow) * 0.06).toFixed(1) + ' litres a minute');
   setText('#hudTime', Math.floor(left / 60) + ':' + String(Math.floor(left % 60)).padStart(2, '0'));
-  setText('#hudLevel', L.title + (s.phase ? ' · body is ' + s.phase : ''));
-  setText('#hudCombo', G.combo > 1 ? G.combo + ' full beats in a row' : '');
+  setText('#hudCombo', s.phase ? 'body is ' + s.phase : G.combo > 1 ? G.combo + ' full beats in a row' : '');
   $('#hudA').style.height = clamp(s.vA / 140, 0.03, 1) * 100 + '%';
   $('#hudV').style.height = clamp(s.vV / 165, 0.03, 1) * 100 + '%';
   if (L.controls === 'p') {
     const fu = $('#hudFuelBar'); fu.style.width = s.fuel.toFixed(1) + '%'; fu.className = s.fuel >= 50 ? 'good' : s.fuel >= 35 ? 'warn' : 'bad';
     let bpm = 0;
     if (G.taps.length > 1 && s.t - G.taps[G.taps.length - 1] < 2) bpm = Math.round(60 * (G.taps.length - 1) / (G.taps[G.taps.length - 1] - G.taps[0]));
-    setText('#hudPace', bpm ? 'your pace: ' + bpm + ' beats a minute' : 'tap to start the heart');
+    setText('#hudPace', bpm ? 'your pace: ' + bpm + ' a minute' : 'tap to start the heart');
   }
   if (G.lane) {
     // upcoming squeezes scroll toward the line; they are known because this heart beats on its own clock

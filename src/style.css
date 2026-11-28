@@ -259,3 +259,18 @@ kbd { display: inline-block; min-width: 1.3em; padding: 0 6px; border: 1px solid
   .hud-count { font-size: 72px; }
 }
 @media (prefers-reduced-motion: reduce) { .pop { animation: none; } }
+
+/* ---- nothing may change size while the heart beats */
+.phase { min-height: 2.9em; }
+#phaseName { display: grid; }
+#phaseName span { grid-area: 1 / 1; visibility: hidden; }
+#phaseName span.on { visibility: visible; }
+.hud-box { flex: 0 0 236px; }
+.hud-time { flex: 0 0 190px; }
+.hud-small, .hud-box .glabel { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 900px) {
+  .hud-box { flex: 1 1 120px; }
+  .hud-time { flex: 1 1 100%; }
+  .hud-time .hud-small { min-height: 1.3em; }
+}
+.hud-small, .hud-time .hud-small { line-height: 1.35; height: 1.35em; min-height: 0; }

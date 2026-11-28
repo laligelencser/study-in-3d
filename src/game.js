@@ -207,17 +207,16 @@ const setText = (id, t) => { const e = $(id); if (e.textContent !== t) e.textCon
 function hud(s) {
   const L = G.L, left = Math.max(0, L.seconds - s.t);
   const ox = $('#hudOxyBar'); ox.style.width = s.oxy.toFixed(1) + '%'; ox.className = s.oxy >= 60 ? 'good' : s.oxy >= 35 ? 'warn' : 'bad';
-  setText('#hudFlow', 'needs ' + (s.D * 0.06).toFixed(1) + ' L a minute · gets ' + (Math.max(0, G.flow) * 0.06).toFixed(1));
+  setText('#hudFlow', 'needs ' + (s.D * 0.06).toFixed(1) + ' · gets ' + (Math.max(0, G.flow) * 0.06).toFixed(1) + ' litres a minute');
   setText('#hudTime', Math.floor(left / 60) + ':' + String(Math.floor(left % 60)).padStart(2, '0'));
-  setText('#hudLevel', L.title + (s.phase ? ' · body is ' + s.phase : ''));
-  setText('#hudCombo', G.combo > 1 ? G.combo + ' full beats in a row' : '');
+  setText('#hudCombo', s.phase ? 'body is ' + s.phase : G.combo > 1 ? G.combo + ' full beats in a row' : '');
   $('#hudA').style.height = clamp(s.vA / 140, 0.03, 1) * 100 + '%';
   $('#hudV').style.height = clamp(s.vV / 165, 0.03, 1) * 100 + '%';
   if (L.controls === 'p') {
     const fu = $('#hudFuelBar'); fu.style.width = s.fuel.toFixed(1) + '%'; fu.className = s.fuel >= 50 ? 'good' : s.fuel >= 35 ? 'warn' : 'bad';
     let bpm = 0;
     if (G.taps.length > 1 && s.t - G.taps[G.taps.length - 1] < 2) bpm = Math.round(60 * (G.taps.length - 1) / (G.taps[G.taps.length - 1] - G.taps[0]));
-    setText('#hudPace', bpm ? 'your pace: ' + bpm + ' beats a minute' : 'tap to start the heart');
+    setText('#hudPace', bpm ? 'your pace: ' + bpm + ' a minute' : 'tap to start the heart');
   }
   if (G.lane) {
     // upcoming squeezes scroll toward the line; they are known because this heart beats on its own clock
