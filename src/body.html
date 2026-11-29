@@ -4,6 +4,7 @@
   <nav class="subjects" id="subjects" aria-label="Subject">
     <button type="button" id="subHeart" data-subject="heart" aria-pressed="true"><b>The heart</b><span>Biology &middot; ages 12 to 15</span></button>
     <button type="button" id="subSeasons" data-subject="seasons" aria-pressed="false"><b>The seasons</b><span>Geography &middot; ages 10 to 13</span></button>
+    <button type="button" id="subMatter" data-subject="matter" aria-pressed="false"><b>States of matter</b><span>Physics &middot; ages 10 to 14</span></button>
   </nav>
   <div class="lang" id="lang" data-noi18n role="group" aria-label="Nyelv / Language">
     <button type="button" id="langHu" data-lang="hu" aria-pressed="true">Magyar</button>
@@ -171,6 +172,56 @@
     <div class="mode" id="eTour" hidden></div>
     <div class="mode" id="eQuiz" hidden></div>
     <div class="mode" id="ePlay" hidden></div>
+  </aside>
+</div>
+<div class="app" id="matterApp" hidden>
+  <section class="stage" id="mStage" aria-label="A closed glass box of water molecules on a heater">
+    <canvas class="gl" id="mGl"></canvas>
+    <div class="mreadout" aria-live="off"><b id="mTemp"></b><span id="mPhase"></span></div>
+    <div class="mlegend" aria-hidden="true"><span><i class="o"></i>oxygen</span><span><i class="h"></i>hydrogen</span><span><i class="b"></i>bond</span></div>
+    <p class="hint" id="mHint">Drag to turn &middot; scroll or pinch to zoom</p>
+  </section>
+
+  <section class="dock" aria-label="Model controls">
+    <div class="group">
+      <span class="glabel">Heater</span>
+      <div class="ctl">
+        <label class="slider wide"><span><b id="mPowerWord">off</b></span><input type="range" id="mPower" min="-100" max="100" step="1" value="0" aria-label="Cooling or heating"></label>
+        <button type="button" class="tog" id="mOff">Off</button>
+        <button type="button" class="tog" id="mReset">Start again as ice</button>
+      </div>
+    </div>
+    <div class="group">
+      <span class="glabel">Show</span>
+      <div class="ctl">
+        <button type="button" class="tog" id="mBonds" aria-pressed="true">Bonds</button>
+        <button type="button" class="tog" id="mFollow" aria-pressed="false">Follow one</button>
+        <button type="button" class="tog" id="mSlow" aria-pressed="false">Slow motion</button>
+      </div>
+    </div>
+    <div class="group monitor">
+      <span class="glabel">Heating curve: temperature and the heat put in</span>
+      <canvas class="mon" id="mChart"></canvas>
+      <span class="phase" id="mChartText"></span>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <header class="head">
+      <h1>States of Matter Lab</h1>
+      <p class="lede">Heat a box of water molecules from ice to steam and back, and see what the molecules do. Physics, ages 10 to 14.</p>
+      <nav class="tabs" id="mTabs" role="tablist" aria-label="Activity">
+        <button type="button" role="tab" data-mode="explore" aria-selected="true">Explore</button>
+        <button type="button" role="tab" data-mode="tour" aria-selected="false">Why?</button>
+        <button type="button" role="tab" data-mode="quiz" aria-selected="false">Challenges</button>
+      </nav>
+    </header>
+    <div class="mode" id="mExplore">
+      <article class="card" id="mCard" aria-live="polite"></article>
+      <div class="mode" id="mTry"></div>
+    </div>
+    <div class="mode" id="mTour" hidden></div>
+    <div class="mode" id="mQuiz" hidden></div>
   </aside>
 </div>
 </div>

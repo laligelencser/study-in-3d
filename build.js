@@ -17,7 +17,8 @@ const page = [
   '<script>', r('app.js'), '</script>',
   '<script>', r('game.js'), '</script>',
   '<script>', r('land.js'), '</script>',
-  '<script>', r('seasons.js'), '</script>', ''
+  '<script>', r('seasons.js'), '</script>',
+  '<script>', r('matter.js'), '</script>', ''
 ].join('\n');
 fs.mkdirSync(path.join(__dirname, 'dist'), { recursive: true });
 fs.writeFileSync(path.join(__dirname, 'dist', 'artifact.html'), page);

@@ -296,3 +296,15 @@ kbd { display: inline-block; min-width: 1.3em; padding: 0 6px; border: 1px solid
 .card.gs.won { border-color: var(--good); }
 .tag.goal { font-weight: 700; }
 @media (max-width: 900px) { .elegend { bottom: 28px; width: 190px; } }
+
+/* ---- states of matter */
+.mreadout { position: absolute; right: 12px; top: 12px; display: grid; justify-items: end; gap: 2px; padding: 6px 12px; border-radius: 12px; border: 1px solid var(--line); background: color-mix(in srgb, var(--card) 88%, transparent); pointer-events: none; }
+.mreadout b { font-family: var(--font-display); font-size: 30px; line-height: 1; font-variant-numeric: tabular-nums; }
+.mreadout span { font-size: 12.5px; color: var(--ink-2); }
+.mlegend { position: absolute; left: 12px; bottom: 30px; display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, var(--card) 85%, transparent); color: var(--ink-2); font-size: 12px; pointer-events: none; }
+.mlegend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+.mlegend i.o { background: #e8483d; }
+.mlegend i.h { background: #f4f6f8; border: 1px solid #8796a5; }
+.mlegend i.b { width: 16px; height: 0; border-radius: 0; border-top: 2px solid #2f8fd8; vertical-align: 3px; }
+#mChart { height: 96px; }
+@media (max-width: 900px) { .mreadout { top: 58px; } .mreadout b { font-size: 24px; } .mlegend { bottom: 28px; } }
