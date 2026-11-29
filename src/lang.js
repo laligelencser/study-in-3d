@@ -34,7 +34,6 @@ const HU = {
   "Real colours. Blood is never blue: oxygen-poor blood is dark red. Books use blue so you can tell the two apart.": "Valódi színek. A vér sosem kék: az oxigénszegény vér sötétvörös. A könyvek azért használnak kéket, hogy meg tudd különböztetni a kettőt.",
   "Switched to see-through so the valve shows.": "Átlátszó nézetre váltottam, hogy látszódjon a billentyű.",
   "Opened the heart so you can see the septum.": "Felvágtam a szívet, hogy lásd a szívsövényt.",
-  "Red vessels carry oxygen-rich blood out to the body. In the finest vessels the oxygen is handed over, and the blood comes back blue. In the lungs fresh oxygen flies into every cell and it turns red again. Zoom in on a lung to watch it, zoom out to see it all.": "A piros erek oxigéndús vért visznek a testbe. A legvékonyabb erekben a vér leadja az oxigént, és kéken tér vissza. A tüdőben friss oxigén repül minden vörösvértestbe, és az újra pirosra vált. Nagyíts rá egy tüdőre, hogy megfigyeld, vagy távolíts, hogy az egészet lásd.",
   "Head and brain": "Fej és agy", "Right arm": "Jobb kar", "Left arm": "Bal kar", "Right lung": "Jobb tüdő", "Left lung": "Bal tüdő", "Belly and legs": "Has és lábak",
 
   // ---- heart: explore

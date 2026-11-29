@@ -213,8 +213,8 @@ vec3 hcol = mix(${cap ? 'uCap' : 'vCol'}, uHiCol, hk);
 diffuseColor.rgb = hcol;`;
 const F_EMI = `
 float fres = pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 2.5);
-totalEmissiveRadiance += hcol * (0.10 * fres) + uHiCol * (pSel * 0.16);
-diffuseColor.a = mix(diffuseColor.a, min(1.0, diffuseColor.a + 0.5 * fres + 0.95 * hk), uGlass);`;
+totalEmissiveRadiance += hcol * (0.10 * fres) + uHiCol * (pSel * 0.16) + mix(hcol, vec3(1.0), 0.55) * (0.55 * fres * uGlass);
+diffuseColor.a = mix(diffuseColor.a, min(1.0, diffuseColor.a + 0.85 * fres + 0.95 * hk), uGlass);`;
 
 function patch(mat, kind) {
   mat.onBeforeCompile = sh => {
@@ -301,7 +301,7 @@ function init3D() {
   wallMesh.frustumCulled = false; wallMesh.renderOrder = 3;
   capMesh = new THREE.Mesh(wallGeo, patch(new THREE.MeshBasicMaterial({ side: THREE.BackSide, clippingPlanes: [clip] }), 'cap'));
   capMesh.frustumCulled = false; capMesh.visible = false;
-  const castMat = hex => patch(new THREE.MeshStandardMaterial({ color: lin(hex), roughness: 0.35, transparent: true, opacity: 0.5, depthWrite: false, clippingPlanes: [clip] }), 'cast');
+  const castMat = hex => patch(new THREE.MeshStandardMaterial({ color: lin(hex), roughness: 0.35, transparent: true, opacity: 0.62, depthWrite: false, clippingPlanes: [clip] }), 'cast');
   castR = new THREE.Mesh(geoFrom(M.castR, false), castMat(BLOOD.R[1]));
   castL = new THREE.Mesh(geoFrom(M.castL, false), castMat(BLOOD.L[1]));
   castR.frustumCulled = castL.frustumCulled = false; castR.visible = castL.visible = false; castR.renderOrder = castL.renderOrder = 1;
@@ -318,7 +318,7 @@ function init3D() {
   bindDock();
   new ResizeObserver(resize).observe($('#stage'));
   resize();
-  setView(S.view); setBody(true); cam.zoom = cam.tzoom; applyOxy(); renderInfo();
+  setView(S.view); setBody(true, 1.3); cam.zoom = cam.tzoom; applyOxy(); renderInfo();
   beatAt(S.phase);
   requestAnimationFrame(tick);
 }
@@ -589,8 +589,8 @@ function makeLoop(def) {
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.setIndex(idx); geo.computeVertexNormals();
-  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, transparent: true, opacity: 0.5, depthWrite: false }));
-  mesh.renderOrder = 4; mesh.frustumCulled = false;
+  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, transparent: true, opacity: 0.36, depthWrite: false }));
+  mesh.renderOrder = 0; mesh.frustumCulled = false;
   return { def, L, N, RS, P, nrm: fr.normals, bin: fr.binormals, uT, rad, mesh, col, lung: def.kind === 'lung' };
 }
 function loopPoint(lp, u, ox, oy, out) {
@@ -678,17 +678,12 @@ function updateBodyTags() {
     t.el.style.transform = 'translate(' + ((_proj.x * 0.5 + 0.5) * w).toFixed(1) + 'px,' + ((-_proj.y * 0.5 + 0.5) * h).toFixed(1) + 'px) translate(-50%,-50%)';
   }
 }
-let bodyTold = false;
 function setBody(on, zoom) {
   if (on && !bodyGroup) buildBody();
   S.body = !!on;
   if (bodyGroup) bodyGroup.visible = S.body;
   $('#tBody').setAttribute('aria-pressed', String(S.body));
   if (zoom !== false) cam.tzoom = S.body ? (zoom || 2.4) : Math.min(cam.tzoom, 1);
-  if (S.body && !bodyTold && S.mode === 'explore') {
-    bodyTold = true;
-    toast('Red vessels carry oxygen-rich blood out to the body. In the finest vessels the oxygen is handed over, and the blood comes back blue. In the lungs fresh oxygen flies into every cell and it turns red again. Zoom in on a lung to watch it, zoom out to see it all.', 9000);
-  }
 }
 
 // ---- picking
@@ -888,7 +883,7 @@ function setView(v) {
 function applyView() {
   const glass = S.view === 'glass', m = wallMesh.material;
   if (m.transparent !== glass) { m.transparent = glass; m.depthWrite = !glass; m.needsUpdate = true; }
-  m.opacity = glass ? 0.14 : 1; UG.value = glass ? 1 : 0;
+  m.opacity = glass ? 0.1 : 1; UG.value = glass ? 1 : 0;
   castR.visible = castL.visible = glass;
 }
 function applyOxy() {
@@ -1076,7 +1071,7 @@ function setMode(mode) {
   $('#modeExplore').hidden = mode !== 'explore'; $('#modeTour').hidden = mode !== 'tour'; $('#modeQuiz').hidden = mode !== 'quiz'; $('#modePlay').hidden = mode !== 'play';
   U.uHiCol.value.copy(lin('#ffc233'));
   setSel(0);
-  if (mode === 'explore') { setView('glass'); setBody(true); flyTo(-0.3, 0.08, 2.4); renderInfo(); }
+  if (mode === 'explore') { setView('glass'); setBody(true, 1.3); flyTo(-0.3, 0.08, 1.3); renderInfo(); }
   if (mode === 'tour') { setView('glass'); setBody(true, false); tourGo(0); }
   if (mode === 'quiz') { S.quiz = null; setBody(false); setView('whole'); flyTo(-0.2, 0.08, 1); renderQuiz(); }
   if (mode === 'play') { setView('glass'); setBody(true, false); flyTo(0, 0.06, 1.8); if (window.heartGame) window.heartGame.enter(); }
