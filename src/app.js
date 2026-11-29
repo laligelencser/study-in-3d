@@ -62,7 +62,7 @@ const isValve = p => p >= P.TV;
 
 const TOUR = [
   { title: 'Back from the body', sel: [P.SVC, P.IVC], cam: [-0.2, 0.1, 2.3], hero: ['R', 'start', 'ra'],
-    text: 'This blood has been around the body and handed over some of its oxygen. Each cell left the heart carrying four dots of oxygen and comes back with about three. It returns through the two largest veins, one from above and one from below.' },
+    text: 'This drop of blood has been around the body and given away most of its oxygen. It returns through the two largest veins, one from above and one from below.' },
   { title: 'Right atrium', sel: [P.RA], cam: [-0.5, 0.1, 0.82], hero: ['R', 'vein', 'av'],
     text: 'Both veins empty into the right atrium. Blood gathers here while the door below is shut.' },
   { title: 'Tricuspid valve', sel: [P.TV], cam: [-0.3, 0.05, 0.7], hero: ['R', 'ra', 'low'],
@@ -72,7 +72,7 @@ const TOUR = [
   { title: 'Off to the lungs', sel: [P.PUV, P.PA], cam: [0.2, 0.15, 1.7], hero: ['R', 'sl', 'end'],
     text: 'Out through the pulmonary valve and into the pulmonary artery, which splits toward the two lungs.' },
   { title: 'In the lungs', sel: [], cam: [0.3, 0.1, 2.0], hero: ['lung'],
-    text: 'In the finest vessels of the lungs the blood lets go of carbon dioxide and picks up oxygen. Watch the fourth dot fly in: the cell leaves fully loaded and bright red.' },
+    text: 'In the finest vessels of the lungs the blood lets go of carbon dioxide and picks up oxygen. Watch the oxygen fly in: the cell turns bright red.' },
   { title: 'Back to the heart', sel: [P.PV, P.LA], cam: [0.7, 0.15, 1.5], hero: ['L', 'start', 'av'],
     text: 'Four pulmonary veins bring the fresh blood into the left atrium.' },
   { title: 'Mitral valve', sel: [P.MV], cam: [0.6, 0.05, 0.72], hero: ['L', 'ra', 'low'],
@@ -104,8 +104,8 @@ const QUIZ_LEN = 8;
 // ------------------------------------------------------------------ state
 const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const S = {
-  mode: 'explore', view: 'whole', cutZ: 0.3, cutNow: 6, labels: true, oxy: true,
-  playing: !reduced, bpm: 70, slow: false, sound: false, phase: 0.62, body: false, o2: true,
+  mode: 'explore', view: 'glass', cutZ: 0.3, cutNow: 6, labels: true, oxy: true,
+  playing: !reduced, bpm: 70, slow: false, sound: false, phase: 0.62, body: false,
   sel: 0, sel2: 0, hover: 0, tour: 0, quiz: null, touched: false
 };
 const B = { sV: 0, sA: 0, oAV: 1, oSL: 0 };
@@ -159,7 +159,7 @@ const COL = {
 };
 const LINING = { 1: ['#74262a', '#27489c'], 2: ['#8c2a26', '#9c2723'] };
 const BLOOD = { R: ['#7d1f25', '#2f62cc'], L: ['#d63a2f', '#d6453d'] };
-const CELL = { R: ['#a23a44', '#5f8ff2'], L: ['#f25545', '#f0604f'] };   // strong colours, so the pale oxygen dots stand out on them
+const CELL = { R: ['#b8454c', '#9dbcff'], L: ['#ff6a58', '#ffa493'] };
 
 const V_PARS = `
 attribute vec3 aW; attribute float aDepth; attribute float aPart; attribute vec3 aColA; attribute vec3 aColB;
@@ -318,7 +318,7 @@ function init3D() {
   bindDock();
   new ResizeObserver(resize).observe($('#stage'));
   resize();
-  applyView(); applyOxy(); renderInfo();
+  setView(S.view); setBody(true); cam.zoom = cam.tzoom; applyOxy(); renderInfo();
   beatAt(S.phase);
   requestAnimationFrame(tick);
 }
@@ -420,33 +420,51 @@ function flowSpeed(pa, u) {
   }
   return 0.35 + 2.0 * B.oSL;
 }
-// ---- oxygen: small bright dots riding on every blood cell. A cell holds four; it comes back from the body with about three.
-const DOT = [0, 1, 2, 3].map(j => new THREE.Vector3(Math.cos(j * 1.5708 + 0.6) * 0.105, j % 2 ? 0.06 : -0.06, Math.sin(j * 1.5708 + 0.6) * 0.105));
-const _dot = new THREE.Vector3();
-const venous = () => (driver && driver.venous ? driver.venous() : 3);
-let dotTex = null;
-function makeDots(n, clipped) {
-  if (!dotTex) {
-    const c = document.createElement('canvas'); c.width = c.height = 32;
-    const x = c.getContext('2d');
-    x.fillStyle = '#0b2a4a'; x.beginPath(); x.arc(16, 16, 15, 0, 7); x.fill();
-    x.fillStyle = '#eaffff'; x.beginPath(); x.arc(16, 16, 10.5, 0, 7); x.fill();
-    dotTex = new THREE.CanvasTexture(c);
-  }
-  const pos = new Float32Array(n * 3);
+// ---- oxygen joining the blood in the lungs: small bright specks that fly into each cell, which turns red as they land
+let o2Tex = null;
+function oxygenTexture() {
+  if (o2Tex) return o2Tex;
+  // a small "+O₂" tag: pale pill, dark outline and text, so it reads on dark and light pages
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const x = c.getContext('2d'), w = 112, h = 54, l = 8, t = 37, r = h / 2;
+  x.beginPath(); x.moveTo(l + r, t); x.arcTo(l + w, t, l + w, t + h, r); x.arcTo(l + w, t + h, l, t + h, r); x.arcTo(l, t + h, l, t, r); x.arcTo(l, t, l + w, t, r); x.closePath();
+  x.fillStyle = '#e9fbff'; x.fill(); x.lineWidth = 4; x.strokeStyle = '#0b2a4a'; x.stroke();
+  x.fillStyle = '#0b2a4a'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = '700 38px system-ui, -apple-system, sans-serif'; x.fillText('+O', 56, 65);
+  x.font = '700 24px system-ui, -apple-system, sans-serif'; x.fillText('2', 92, 76);
+  return (o2Tex = new THREE.CanvasTexture(c));
+}
+const O2_MAX = 80, O2_PER_CELL = 1, O2_FLIGHT = 0.6;   // flight time in beats
+function makeOxygen(parent) {
+  const pos = new Float32Array(O2_MAX * 3);
   for (let i = 1; i < pos.length; i += 3) pos[i] = -9999;
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.085 / Math.tan((camera.fov * Math.PI) / 360), map: dotTex, alphaTest: 0.5, sizeAttenuation: true, clippingPlanes: clipped ? [clip] : [] }));
-  pts.frustumCulled = false;
-  return { pos, geo, pts };
-}
-// place the dots of one cell: n of its four places are filled
-function putDots(buf, slot, n, obj, s) {
-  for (let j = 0; j < 4; j++) {
-    const o = (slot * 4 + j) * 3;
-    if (j < n && s > 0.3) { _dot.copy(DOT[j]).multiplyScalar(s).applyQuaternion(obj.quaternion).add(obj.position); buf[o] = _dot.x; buf[o + 1] = _dot.y; buf[o + 2] = _dot.z; }
-    else { buf[o] = 0; buf[o + 1] = -9999; buf[o + 2] = 0; }
-  }
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: 28 * renderer.getPixelRatio(), map: oxygenTexture(), transparent: true, depthWrite: false, sizeAttenuation: false }));
+  pts.frustumCulled = false; pts.renderOrder = 12; parent.add(pts);
+  const fly = [], _p = new THREE.Vector3();
+  return {
+    // n specks start around the cell and land on it; land(cell) runs as each one arrives. false when the pool is full.
+    send(cell, n, land) {
+      if (fly.length + n > O2_MAX) return false;
+      for (let j = 0; j < n; j++) {
+        const dir = new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize().multiplyScalar(1.2 + Math.random() * 0.8);
+        fly.push({ t: -j * 0.12, from: cell.pos.clone().add(dir), cell, land });
+      }
+      return true;
+    },
+    clear() { fly.length = 0; },
+    update(dBeats) {
+      for (let i = fly.length - 1; i >= 0; i--) { const f = fly[i]; f.t += dBeats; if (f.t >= O2_FLIGHT) { fly.splice(i, 1); f.land(f.cell); } }
+      for (let i = 0; i < O2_MAX; i++) {
+        const o = i * 3, f = fly[i];
+        if (!f || f.t < 0) { pos[o + 1] = -9999; continue; }
+        const q = f.t / O2_FLIGHT;
+        _p.copy(f.from).lerp(f.cell.pos, q * q);                 // drift, then dart in
+        pos[o] = _p.x; pos[o + 1] = _p.y; pos[o + 2] = _p.z;
+      }
+      geo.attributes.position.needsUpdate = true;
+    }
+  };
 }
 
 const NCELL = 540;
@@ -463,16 +481,14 @@ function makeCells() {
       ax: new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize(), ph: Math.random() * 6.28, sp: 0.6 + Math.random() * 1.4 });
   }
   scene.add(mesh);
-  const dots = makeDots(NCELL * 4, true); scene.add(dots.pts);
   const dummy = new THREE.Object3D(), col = new THREE.Color();
   cells = {
-    mesh, list, dots,
+    mesh, list,
     recolor() {
       for (let i = 0; i < NCELL; i++) { col.copy(lin(CELL[list[i].right ? 'R' : 'L'][S.oxy ? 1 : 0])); mesh.setColorAt(i, col); }
       mesh.instanceColor.needsUpdate = true;
     },
     update(dBeats, time) {
-      const ven = venous();
       for (let i = 0; i < NCELL; i++) {
         const c = list[i], pa = paths[c.p];
         c.u += flowSpeed(pa, c.u) * 2.9 * dBeats / pa.L;
@@ -483,10 +499,8 @@ function makeCells() {
         dummy.scale.setScalar(Math.max(0.001, fade));
         dummy.updateMatrix();
         mesh.setMatrixAt(i, dummy.matrix);
-        putDots(dots.pos, i, S.o2 ? (c.right ? ven : 4) : 0, dummy, fade);
       }
       mesh.instanceMatrix.needsUpdate = true;
-      dots.geo.attributes.position.needsUpdate = true;
     }
   };
   cells.recolor();
@@ -497,14 +511,19 @@ function makeHero() {
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.3, 20, 14), new THREE.MeshBasicMaterial({ depthTest: false, transparent: true }));
   const halo = new THREE.Mesh(new THREE.SphereGeometry(0.52, 20, 14), new THREE.MeshBasicMaterial({ depthTest: false, transparent: true, opacity: 0.28 }));
   mesh.renderOrder = 20; halo.renderOrder = 19; mesh.add(halo); mesh.visible = false; scene.add(mesh);
-  const o2 = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 8), new THREE.MeshBasicMaterial({ color: 0xeaffff, depthTest: false, transparent: true })); m.renderOrder = 21; mesh.add(m); return m; });
-  let spin = 0;
+  // in the lungs, oxygen specks fly in from around the cell while it turns red
+  const specks = [0, 1, 2].map(j => {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: oxygenTexture(), depthTest: false, transparent: true }));
+    s.renderOrder = 21; s.visible = false; scene.add(s);
+    return { s, a: j * 2.094 + 0.4, y: (j - 1) * 0.5, at: j / 2 };
+  });
+  const _from = new THREE.Vector3();
   const lung = new THREE.CatmullRomCurve3([[5.0, 5.05, -1.1], [6.6, 5.2, -1.2], [7.6, 4.3, -1.3], [6.6, 3.5, -1.5], [5.1, 3.5, -1.5]].map(p => new THREE.Vector3(...p)));
   const cPoor = () => lin(S.oxy ? '#2f62cc' : '#7d1f25'), cRich = () => lin(S.oxy ? '#e0453c' : '#e23a2e');
   hero = {
     mesh, t: 0,
     update(dt) {
-      if (S.mode !== 'tour') { mesh.visible = false; return; }
+      if (S.mode !== 'tour') { mesh.visible = false; for (const p of specks) p.s.visible = false; return; }
       const step = TOUR[S.tour], h = step.hero;
       mesh.visible = true;
       this.t = (this.t + dt / 3.4) % 1;
@@ -518,18 +537,26 @@ function makeHero() {
         pathPoint(pa, a + (b - a) * k, 0, 0, mesh.position);
         c = h[0] === 'R' ? cPoor() : cRich();
       }
+      const big = Math.max(1, camera.position.distanceTo(mesh.position) / 24);
+      mesh.scale.setScalar(big);
       mesh.material.color.copy(c); halo.material.color.copy(c);
       const fade = Math.min(1, this.t / 0.06, (1 - this.t) / 0.1);
       mesh.material.opacity = fade; halo.material.opacity = 0.28 * fade;
-      // three dots on the way back from the body, four after the lungs; in the lungs the fourth one flies in
-      spin += dt * 1.6;
-      const ll2 = bodyLoops.find(l => l.def.name === 'lungL1'), uT = ll2 ? ll2.uT : 0.5;
-      const fourth = h[0] === 'L' ? 1 : h[0] === 'lung' ? ss(uT - 0.14, uT, k) : 0;
-      for (let j = 0; j < 4; j++) {
-        const on = S.o2 ? (j < 3 ? 1 : fourth) : 0, r = j < 3 ? 0.46 : 0.46 + 1.5 * (1 - fourth), a = spin + j * 1.5708;
-        o2[j].visible = on > 0.02; o2[j].material.opacity = fade * Math.min(1, on * 1.5);
-        o2[j].position.set(Math.cos(a) * r, Math.sin(a * 0.7 + j) * 0.2, Math.sin(a) * r);
+      // specks: each one flies for a short stretch of the loop, the last lands as the colour change ends
+      const uT = h[0] === 'lung' ? (ll ? ll.uT : 0.5) : -1;
+      let glow = 0;
+      for (const p of specks) {
+        const t0 = uT - 0.22 + p.at * 0.18, q = uT < 0 ? -1 : (k - t0) / 0.14;
+        p.s.visible = q > 0 && q < 1;
+        if (!p.s.visible) { if (q >= 1 && q < 1.25) glow = Math.max(glow, 1 - (q - 1) / 0.25); continue; }
+        const r = 2.2 * (1 - q * q), a = p.a + q * 1.2;
+        _from.set(Math.cos(a) * r, p.y * (1 - q), Math.sin(a) * r);
+        p.s.position.copy(mesh.position).addScaledVector(_from, big);
+        p.s.scale.setScalar(1.15 * big * (1 - 0.3 * q));
+        p.s.material.opacity = Math.min(1, q * 6) * fade;
       }
+      halo.material.opacity = (0.28 + 0.35 * glow) * fade;
+      halo.scale.setScalar(1 + 0.25 * glow);
     }
   };
 }
@@ -589,13 +616,12 @@ function buildBody() {
   const total = bodyLoops.reduce((a, l) => a + l.L, 0), NB = 420, list = [];
   for (const [k, lp] of bodyLoops.entries()) {
     const n = Math.max(10, Math.round(NB * lp.L / total));
-    for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, r = Math.sqrt(Math.random()), u = Math.random(); list.push({ k, u, ox: Math.cos(a) * r, oy: Math.sin(a) * r, ph: Math.random() * 6.28, was: -1, o2: (u < lp.uT) === lp.lung ? 3 : 4, pos: new THREE.Vector3() }); }
+    for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, r = Math.sqrt(Math.random()); list.push({ i: list.length, k, u: Math.random(), ox: Math.cos(a) * r, oy: Math.sin(a) * r, ph: Math.random() * 6.28, was: -1, pend: 0, pos: new THREE.Vector3() }); }
   }
   const geo = new THREE.SphereGeometry(0.12, 8, 6); geo.scale(1, 0.45, 1);
   const mesh = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ roughness: 0.4 }), list.length);
   mesh.frustumCulled = false; bodyGroup.add(mesh);
-  const dots = makeDots(list.length * 4 + XF_MAX, false); bodyGroup.add(dots.pts);
-  bodyCells = { mesh, list, dots, dummy: new THREE.Object3D(), ax: new THREE.Vector3(0.3, 0.8, 0.5).normalize() };
+  bodyCells = { mesh, list, dummy: new THREE.Object3D(), ax: new THREE.Vector3(0.3, 0.8, 0.5).normalize(), o2: makeOxygen(bodyGroup) };
   const box = $('#labels');
   bodyTags = D.tags.map(([text, p]) => { const el = document.createElement('span'); el.className = 'tag pill'; el.textContent = text; el.hidden = true; box.appendChild(el); return { el, p: new THREE.Vector3(...p) }; });
   recolorBody();
@@ -611,54 +637,32 @@ function recolorBody() {
     }
     lp.mesh.geometry.attributes.color.needsUpdate = true;
   }
-  for (const cell of bodyCells.list) cell.was = -1;
-}
-// oxygen leaving a cell in the body, or joining one in the lungs
-const XF = [], XF_MAX = 120, _xf = new THREE.Vector3();
-function handover(cell, lung, n) {
-  for (let j = 0; j < n && XF.length < XF_MAX; j++) {
-    const dir = new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize().multiplyScalar(1.5);
-    if (lung) XF.push({ t: 0, dur: 0.4, from: cell.pos.clone().add(dir), cell });
-    else XF.push({ t: 0, dur: 1.2, from: cell.pos.clone(), to: cell.pos.clone().add(dir), cell: null });
-  }
+  for (const cell of bodyCells.list) { cell.was = -1; cell.pend = 0; }
+  bodyCells.o2.clear();
 }
 function updateBody(dBeats, time) {
-  const bc = bodyCells, d = bc.dummy, k = S.oxy ? 1 : 0, col = new THREE.Color(), ven = venous(), buf = bc.dots.pos;
+  const bc = bodyCells, d = bc.dummy, k = S.oxy ? 1 : 0, col = new THREE.Color();
   const rich = lin(CELL.L[k]), poor = lin(CELL.R[k]);
   let dirty = false;
+  const landed = cell => { if (--cell.pend === 0 && cell.was === 1) { bc.mesh.setColorAt(cell.i, col.copy(rich)); bc.mesh.instanceColor.needsUpdate = true; } };
   for (let i = 0; i < bc.list.length; i++) {
     const c = bc.list[i], lp = bodyLoops[c.k];
     // a pulse on the artery side, a steady stream coming back
-    const u0 = c.u;
     c.u += (c.u < lp.uT ? 3 + 9 * B.oSL : 5) * dBeats * 0.9 / lp.L;
-    if (c.u >= 1) { c.u -= 1; c.o2 = lp.lung ? ven : 4; }
+    if (c.u >= 1) c.u -= 1;
     const side = c.u < lp.uT ? 0 : 1;
-    if (side !== c.was) { c.was = side; col.copy((side === 0) === lp.lung ? poor : rich); bc.mesh.setColorAt(i, col); dirty = true; }
     loopPoint(lp, c.u, c.ox, c.oy, d.position); c.pos.copy(d.position);
-    if (u0 < lp.uT && c.u >= lp.uT && S.o2) {
-      if (lp.lung) handover(c, true, 4 - c.o2);                  // the missing dots fly in; the cell is full when they land
-      else { handover(c, false, Math.max(0, c.o2 - ven)); c.o2 = Math.min(c.o2, ven); }
+    if (side !== c.was) {
+      const fresh = lp.lung && side === 1 && c.was === 0;      // just reached the finest lung vessels
+      c.was = side; c.pend = 0;
+      if (fresh && bc.o2.send(c, O2_PER_CELL, landed)) c.pend = O2_PER_CELL;
+      else { col.copy((side === 0) === lp.lung ? poor : rich); bc.mesh.setColorAt(i, col); dirty = true; }
     }
     d.quaternion.setFromAxisAngle(bc.ax, c.ph + time);
-    const sc = Math.min(1, c.u / 0.02, (1 - c.u) / 0.02, 0.45 + lp.rad(c.u) * 1.6);
-    d.scale.setScalar(sc);
+    d.scale.setScalar(Math.min(1, c.u / 0.02, (1 - c.u) / 0.02, 0.45 + lp.rad(c.u) * 1.6));
     d.updateMatrix(); bc.mesh.setMatrixAt(i, d.matrix);
-    putDots(buf, i, S.o2 ? c.o2 : 0, d, sc);
   }
-  // dots in flight
-  const base = bc.list.length * 4 * 3, step = dBeats * 0.86;
-  for (let i = XF.length - 1; i >= 0; i--) {
-    const x = XF[i]; x.t += step;
-    if (x.t >= x.dur) { if (x.cell) x.cell.o2 = Math.min(4, x.cell.o2 + 1); XF.splice(i, 1); }
-  }
-  for (let i = 0; i < XF_MAX; i++) {
-    const o = base + i * 3, x = XF[i];
-    if (!x || !S.o2) { buf[o + 1] = -9999; continue; }
-    const q = x.t / x.dur;
-    _xf.copy(x.from).lerp(x.cell ? x.cell.pos : x.to, x.cell ? q * q : 1 - (1 - q) * (1 - q));
-    buf[o] = _xf.x; buf[o + 1] = _xf.y; buf[o + 2] = _xf.z;
-  }
-  bc.dots.geo.attributes.position.needsUpdate = true;
+  bc.o2.update(dBeats);
   bc.mesh.instanceMatrix.needsUpdate = true;
   if (dirty && bc.mesh.instanceColor) bc.mesh.instanceColor.needsUpdate = true;
   if (++ghostTick % 90 === 1) ghostMat.uniforms.uCol.value.set(getComputedStyle(document.documentElement).getPropertyValue('--ink-2').trim() || '#607585');
@@ -683,7 +687,7 @@ function setBody(on, zoom) {
   if (zoom !== false) cam.tzoom = S.body ? (zoom || 2.4) : Math.min(cam.tzoom, 1);
   if (S.body && !bodyTold && S.mode === 'explore') {
     bodyTold = true;
-    toast('Red vessels carry oxygen-rich blood out to the body. In the finest vessels a dot of oxygen leaves each cell, and the blood comes back blue. In the lungs the dot is replaced. Zoom in on a loop to watch it, zoom out to see it all.', 10000);
+    toast('Red vessels carry oxygen-rich blood out to the body. In the finest vessels the oxygen is handed over, and the blood comes back blue. In the lungs fresh oxygen flies into every cell and it turns red again. Zoom in on a lung to watch it, zoom out to see it all.', 9000);
   }
 }
 
@@ -995,7 +999,6 @@ function bindDock() {
   const tog = (id, fn) => $(id).addEventListener('click', e => { const b = e.currentTarget, on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); fn(on, b); });
   tog('#tLabels', on => { S.labels = on; });
   $('#tBody').addEventListener('click', () => setBody(!S.body));
-  tog('#tO2', on => { S.o2 = on; $('#o2key').hidden = !on; });
   tog('#tOxy', on => {
     S.oxy = on; applyOxy();
     if (!on) toast('Real colours. Blood is never blue: oxygen-poor blood is dark red. Books use blue so you can tell the two apart.', 6000);
@@ -1033,7 +1036,7 @@ function renderInfo() {
   if (!p || S.mode !== 'explore') {
     card.innerHTML = `<p class="kicker">Start here</p><h2>Pick any part of the heart</h2>
       <p>Click it on the model or choose a name below.</p>
-      <ul class="try"><li>Cut the heart open and drag the depth slider.</li><li>Push the heartbeat up to a sprint, or switch on slow motion.</li><li>Switch on Body to see where every vessel leads, then zoom out.</li><li>Zoom in on the blood cells and count their oxygen dots on each side of the heart.</li><li>Turn off textbook colours to see what a heart really looks like.</li></ul>
+      <ul class="try"><li>Cut the heart open and drag the depth slider.</li><li>Push the heartbeat up to a sprint, or switch on slow motion.</li><li>Switch on Body to see where every vessel leads, then zoom out.</li><li>Turn off textbook colours to see what a heart really looks like.</li></ul>
       <div class="row"><button type="button" class="btn primary" id="goPlay">Play: Be the Heart</button></div>`;
     $('#goPlay').addEventListener('click', () => setMode('play'));
     return;
@@ -1073,10 +1076,10 @@ function setMode(mode) {
   $('#modeExplore').hidden = mode !== 'explore'; $('#modeTour').hidden = mode !== 'tour'; $('#modeQuiz').hidden = mode !== 'quiz'; $('#modePlay').hidden = mode !== 'play';
   U.uHiCol.value.copy(lin('#ffc233'));
   setSel(0);
-  if (mode === 'explore') { setBody(false); setView('whole'); flyTo(-0.3, 0.08, 1); renderInfo(); }
+  if (mode === 'explore') { setView('glass'); setBody(true); flyTo(-0.3, 0.08, 2.4); renderInfo(); }
   if (mode === 'tour') { setView('glass'); setBody(true, false); tourGo(0); }
   if (mode === 'quiz') { S.quiz = null; setBody(false); setView('whole'); flyTo(-0.2, 0.08, 1); renderQuiz(); }
-  if (mode === 'play') { setBody(false); setView('cut'); flyTo(0, 0.06, 0.92); if (window.heartGame) window.heartGame.enter(); }
+  if (mode === 'play') { setView('glass'); setBody(true, false); flyTo(0, 0.06, 1.8); if (window.heartGame) window.heartGame.enter(); }
 }
 
 // ---- tour
@@ -1160,5 +1163,5 @@ function enableSound() {
   try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) { S.sound = false; }
   $('#tSound').setAttribute('aria-pressed', String(S.sound));
 }
-window.heartLab = { S, B, pick, setMode, setView, onPick, cam, setBody, relabel: () => measureLabels(), get body() { return { cells: bodyCells, loops: bodyLoops, flying: XF }; }, flyTo, toast, thump, enableSound, setDriver: d => { driver = d; }, step: () => { const n = performance.now(); last = n - 16; const raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; try { tick(n); } finally { window.requestAnimationFrame = raf; } }, get M() { return M; }, get anchors() { return anchors; } };
+window.heartLab = { S, B, pick, setMode, setView, onPick, cam, setBody, relabel: () => measureLabels(), flyTo, toast, thump, enableSound, setDriver: d => { driver = d; }, step: () => { const n = performance.now(); last = n - 16; const raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; try { tick(n); } finally { window.requestAnimationFrame = raf; } }, get M() { return M; }, get anchors() { return anchors; } };
 })();

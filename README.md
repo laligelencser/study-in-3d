@@ -10,7 +10,7 @@ Files:
 - `src/lang.js` is the language layer: the page is written in English and shown in Hungarian by default (Magyar / English switch). Add or fix translations there; texts with numbers inside go in `RULES`.
 - `src/shell.js` switches between subjects (`#heart`, `#seasons` in the address).
 - `src/geo.js` builds the heart in code (signed-distance shapes meshed with surface nets); `src/app.js` is the heart scene, tour and quiz.
-- `src/seasons.js` is the Earth and Sun model; `src/land.js` holds simplified Natural Earth coastlines (made by `tools/make-land.js`).
+- `src/seasons.js` is the Earth and Sun model, the warmth layer (a simple sunshine-based temperature model, same for every longitude) and the Tilt the Earth game (Game tab: only the tilt is yours, the year runs by itself); `src/land.js` holds simplified Natural Earth coastlines (made by `tools/make-land.js`).
 - `node build.js` joins `src/` into `index.html` (standalone) and `dist/artifact.html` (for publishing). three.js r128 comes from cdnjs.
 - `src/pump.js` is the blood-flow model behind the heart game (Be the Heart, the Play tab); `src/game.js` is its levels, HUD and controls.
 - `node tools/test-pump.js` runs scripted players through the four game levels, to balance star thresholds without playing.

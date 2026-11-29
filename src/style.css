@@ -275,13 +275,24 @@ kbd { display: inline-block; min-width: 1.3em; padding: 0 6px; border: 1px solid
 }
 .hud-small, .hud-time .hud-small { line-height: 1.35; height: 1.35em; min-height: 0; }
 
-/* ---- oxygen key */
-.o2key { position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); margin: 0; width: max-content; max-width: calc(100% - 24px); box-sizing: border-box; padding: 3px 12px; border-radius: 999px; background: color-mix(in srgb, var(--card) 82%, transparent); color: var(--ink-2); font-size: 12.5px; text-align: center; pointer-events: none; }
-.o2key i { display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 50%; background: #eaffff; border: 2px solid #0b2a4a; vertical-align: -1px; }
-.playing .o2key { display: none; }
-@media (max-width: 900px) { .o2key { font-size: 11.5px; bottom: 28px; } }
-
 /* ---- language switch */
 .lang { margin-left: auto; display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--card); }
 .lang button { border: 0; background: transparent; padding: 5px 10px; font-size: 13px; color: var(--ink-2); }
 .lang button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+
+/* ---- seasons: warmth layer and game */
+.heatbar { display: inline-block; flex: 1; min-width: 90px; height: 9px; border-radius: 5px; background: linear-gradient(90deg, rgb(70,40,150), rgb(45,105,215) 22%, rgb(140,205,240) 39%, rgb(225,240,225) 50%, rgb(242,214,74) 61%, rgb(240,138,44) 72%, rgb(212,42,30) 83%, rgb(122,12,28)); }
+.elegend { position: absolute; left: 12px; bottom: 30px; display: flex; align-items: center; gap: 7px; width: 230px; padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--card) 85%, transparent); color: var(--ink-2); font-size: 11.5px; pointer-events: none; }
+.legendcard { display: flex; align-items: center; gap: 8px; color: var(--ink-2); font-size: 13px; padding: 0 4px; }
+.targets { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.targets li.ok { border-color: var(--good); background: color-mix(in srgb, var(--good) 12%, var(--card)); }
+.targets li { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "place ok" "year ok"; gap: 4px 10px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); transition: border-color .2s, background .2s; }
+.targets .tplace { grid-area: place; font-weight: 700; }
+.targets .tyear { grid-area: year; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--ink-2); }
+.targets .tcell { display: inline-flex; gap: 5px; align-items: baseline; }
+.targets .tcell i { font-style: normal; }
+.targets .tcell b { color: var(--ink); font-size: 15px; font-variant-numeric: tabular-nums; }
+.targets .tok { grid-area: ok; align-self: center; font-size: 22px; font-weight: 700; color: var(--good); min-width: 1em; text-align: center; }
+.card.gs.won { border-color: var(--good); }
+.tag.goal { font-weight: 700; }
+@media (max-width: 900px) { .elegend { bottom: 28px; width: 190px; } }

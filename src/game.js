@@ -89,7 +89,7 @@ const held = { v: false, i: false, o: false };
 function start(i) {
   stop();
   const L = HP.LEVELS[i], api = lab();
-  api.enableSound(); api.setView('cut'); api.flyTo(0, 0.06, 0.9);
+  api.enableSound(); api.setView('glass'); api.setBody(true, false); api.flyTo(0, 0.06, 1.8);
   root.classList.add('playing');
   held.v = held.i = held.o = false;
   G = { i, L, sim: HP.create(i), state: 'count', count: 3, combo: 0, flow: L.D, taps: [], lane: null };
@@ -134,8 +134,6 @@ const driver = {
     hud(s);
     if (done) finish();
   },
-  // how many of its four oxygen dots a cell still carries when it comes back from the body
-  venous() { const p = G && G.sim.phase; return p === 'sprinting' ? 1 : p === 'running' ? 2 : 3; },
   // speed of a blood cell at position u on its path (mL/s turned into model speed), backwards when a door leaks
   flow(pa, u) {
     if (!G || G.state !== 'run') return 0;

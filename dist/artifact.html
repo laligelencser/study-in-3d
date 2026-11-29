@@ -279,16 +279,27 @@ kbd { display: inline-block; min-width: 1.3em; padding: 0 6px; border: 1px solid
 }
 .hud-small, .hud-time .hud-small { line-height: 1.35; height: 1.35em; min-height: 0; }
 
-/* ---- oxygen key */
-.o2key { position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); margin: 0; width: max-content; max-width: calc(100% - 24px); box-sizing: border-box; padding: 3px 12px; border-radius: 999px; background: color-mix(in srgb, var(--card) 82%, transparent); color: var(--ink-2); font-size: 12.5px; text-align: center; pointer-events: none; }
-.o2key i { display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 50%; background: #eaffff; border: 2px solid #0b2a4a; vertical-align: -1px; }
-.playing .o2key { display: none; }
-@media (max-width: 900px) { .o2key { font-size: 11.5px; bottom: 28px; } }
-
 /* ---- language switch */
 .lang { margin-left: auto; display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--card); }
 .lang button { border: 0; background: transparent; padding: 5px 10px; font-size: 13px; color: var(--ink-2); }
 .lang button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+
+/* ---- seasons: warmth layer and game */
+.heatbar { display: inline-block; flex: 1; min-width: 90px; height: 9px; border-radius: 5px; background: linear-gradient(90deg, rgb(70,40,150), rgb(45,105,215) 22%, rgb(140,205,240) 39%, rgb(225,240,225) 50%, rgb(242,214,74) 61%, rgb(240,138,44) 72%, rgb(212,42,30) 83%, rgb(122,12,28)); }
+.elegend { position: absolute; left: 12px; bottom: 30px; display: flex; align-items: center; gap: 7px; width: 230px; padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--card) 85%, transparent); color: var(--ink-2); font-size: 11.5px; pointer-events: none; }
+.legendcard { display: flex; align-items: center; gap: 8px; color: var(--ink-2); font-size: 13px; padding: 0 4px; }
+.targets { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.targets li.ok { border-color: var(--good); background: color-mix(in srgb, var(--good) 12%, var(--card)); }
+.targets li { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "place ok" "year ok"; gap: 4px 10px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); transition: border-color .2s, background .2s; }
+.targets .tplace { grid-area: place; font-weight: 700; }
+.targets .tyear { grid-area: year; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--ink-2); }
+.targets .tcell { display: inline-flex; gap: 5px; align-items: baseline; }
+.targets .tcell i { font-style: normal; }
+.targets .tcell b { color: var(--ink); font-size: 15px; font-variant-numeric: tabular-nums; }
+.targets .tok { grid-area: ok; align-self: center; font-size: 22px; font-weight: 700; color: var(--good); min-width: 1em; text-align: center; }
+.card.gs.won { border-color: var(--good); }
+.tag.goal { font-weight: 700; }
+@media (max-width: 900px) { .elegend { bottom: 28px; width: 190px; } }
 
 </style>
 <div class="shell">
@@ -309,7 +320,6 @@ kbd { display: inline-block; min-width: 1.3em; padding: 0 6px; border: 1px solid
     <svg class="leaders" id="leaders" aria-hidden="true"></svg>
     <div class="labels" id="labels"></div>
     <div class="orient" aria-hidden="true"><span>&larr; the owner's right</span><span>the owner's left &rarr;</span></div>
-    <p class="o2key" id="o2key"><i></i>Each dot is oxygen. A cell leaves the lungs with 4 and comes back with about 3.</p>
     <p class="hint" id="hint">Drag to turn &middot; scroll or pinch to zoom &middot; click a part</p>
     <div class="toast" id="toast" role="status" hidden></div>
     <div class="hud" id="hud" hidden>
@@ -351,9 +361,9 @@ kbd { display: inline-block; min-width: 1.3em; padding: 0 6px; border: 1px solid
       <span class="glabel">View</span>
       <div class="ctl">
         <div class="seg" id="viewSeg" role="group" aria-label="View">
-          <button type="button" id="vWhole" data-view="whole" aria-pressed="true">Whole</button>
+          <button type="button" id="vWhole" data-view="whole" aria-pressed="false">Whole</button>
           <button type="button" id="vCut" data-view="cut" aria-pressed="false">Cut open</button>
-          <button type="button" id="vGlass" data-view="glass" aria-pressed="false">See-through</button>
+          <button type="button" id="vGlass" data-view="glass" aria-pressed="true">See-through</button>
         </div>
         <label class="slider off" id="cutWrap"><span>Cut depth</span><input type="range" id="cutDepth" min="0" max="100" value="52" disabled></label>
       </div>
@@ -363,8 +373,7 @@ kbd { display: inline-block; min-width: 1.3em; padding: 0 6px; border: 1px solid
       <div class="ctl">
         <button type="button" class="tog" id="tLabels" aria-pressed="true">Names</button>
         <button type="button" class="tog" id="tOxy" aria-pressed="true">Textbook colours</button>
-        <button type="button" class="tog" id="tBody" aria-pressed="false">Body</button>
-        <button type="button" class="tog" id="tO2" aria-pressed="true">Oxygen</button>
+        <button type="button" class="tog" id="tBody" aria-pressed="true">Body</button>
       </div>
     </div>
     <div class="group monitor">
@@ -411,6 +420,7 @@ kbd { display: inline-block; min-width: 1.3em; padding: 0 6px; border: 1px solid
     <div class="orient" aria-hidden="true"><span>Not to scale: sizes, distances and spin speed</span><span></span></div>
     <p class="hint" id="eHint">Drag to turn &middot; scroll or pinch to zoom &middot; click the Earth to move your pin</p>
     <div class="toast" id="eToast" role="status" hidden></div>
+    <div class="elegend" id="eLegend" hidden><span>&minus;40 &deg;C</span><i class="heatbar"></i><span>+50 &deg;C</span></div>
   </section>
 
   <section class="dock" aria-label="Model controls">
@@ -423,6 +433,7 @@ kbd { display: inline-block; min-width: 1.3em; padding: 0 6px; border: 1px solid
         </div>
         <button type="button" class="tog" id="eSpin" aria-pressed="true">Spin</button>
         <button type="button" class="tog" id="eNames" aria-pressed="true">Names</button>
+        <button type="button" class="tog" id="eHeat" aria-pressed="false">Warmth</button>
       </div>
     </div>
     <div class="group">
@@ -454,6 +465,7 @@ kbd { display: inline-block; min-width: 1.3em; padding: 0 6px; border: 1px solid
         <button type="button" role="tab" id="eTabExplore" data-mode="explore" aria-selected="true">Explore</button>
         <button type="button" role="tab" id="eTabTour" data-mode="tour" aria-selected="false">Why seasons?</button>
         <button type="button" role="tab" id="eTabQuiz" data-mode="quiz" aria-selected="false">Challenges</button>
+        <button type="button" role="tab" id="eTabPlay" data-mode="play" aria-selected="false">Game</button>
       </nav>
     </header>
     <div class="mode" id="eExplore">
@@ -462,6 +474,7 @@ kbd { display: inline-block; min-width: 1.3em; padding: 0 6px; border: 1px solid
     </div>
     <div class="mode" id="eTour" hidden></div>
     <div class="mode" id="eQuiz" hidden></div>
+    <div class="mode" id="ePlay" hidden></div>
   </aside>
 </div>
 </div>
@@ -483,7 +496,6 @@ const HU = {
   // ---- heart: stage and controls
   "3D model of the human heart": "Az emberi szív 3D modellje",
   "← the owner's right": "← a test jobb oldala", "the owner's left →": "a test bal oldala →",
-  "Each dot is oxygen. A cell leaves the lungs with 4 and comes back with about 3.": "Minden pötty oxigén. Egy vörösvértest 4-gyel indul a tüdőből, és nagyjából 3-mal tér vissza.",
   "Drag to turn · scroll or pinch to zoom · click a part": "Húzd a forgatáshoz · görgess vagy csippents a nagyításhoz · kattints egy részre",
   "Oxygen in the body": "Oxigén a testben", "Heart muscle energy": "A szívizom energiája",
   "Atria": "Pitvarok", "Ventricles": "Kamrák",
@@ -493,7 +505,7 @@ const HU = {
   "The 3D library did not load. Check your connection and reload.": "A 3D könyvtár nem töltődött be. Ellenőrizd a kapcsolatot, és töltsd újra az oldalt.",
   "This browser could not start 3D graphics.": "Ez a böngésző nem tudta elindítani a 3D grafikát.",
   "View": "Nézet", "Whole": "Egész", "Cut open": "Felvágva", "See-through": "Átlátszó", "Cut depth": "Vágás mélysége",
-  "Show": "Megjelenítés", "Names": "Nevek", "Textbook colours": "Tankönyvi színek", "Body": "Test", "Oxygen": "Oxigén",
+  "Show": "Megjelenítés", "Names": "Nevek", "Textbook colours": "Tankönyvi színek", "Body": "Test",
   "One heartbeat": "Egy szívverés", "Heartbeat": "Szívverés", "Pause": "Szünet", "Play": "Indítás",
   "beats a minute ·": "ütés percenként ·", "resting": "nyugalom", "Slow motion": "Lassítás", "Sound": "Hang",
   "The atria squeeze and top up the ventricles.": "A pitvarok összehúzódnak, és teletöltik a kamrákat.",
@@ -505,7 +517,7 @@ const HU = {
   "Real colours. Blood is never blue: oxygen-poor blood is dark red. Books use blue so you can tell the two apart.": "Valódi színek. A vér sosem kék: az oxigénszegény vér sötétvörös. A könyvek azért használnak kéket, hogy meg tudd különböztetni a kettőt.",
   "Switched to see-through so the valve shows.": "Átlátszó nézetre váltottam, hogy látszódjon a billentyű.",
   "Opened the heart so you can see the septum.": "Felvágtam a szívet, hogy lásd a szívsövényt.",
-  "Red vessels carry oxygen-rich blood out to the body. In the finest vessels a dot of oxygen leaves each cell, and the blood comes back blue. In the lungs the dot is replaced. Zoom in on a loop to watch it, zoom out to see it all.": "A piros erek oxigéndús vért visznek a testbe. A legvékonyabb erekben minden vörösvértestről leválik egy pötty oxigén, és a vér kéken tér vissza. A tüdőben a pötty pótlódik. Nagyíts rá egy hurokra, hogy megfigyeld, vagy távolíts, hogy az egészet lásd.",
+  "Red vessels carry oxygen-rich blood out to the body. In the finest vessels the oxygen is handed over, and the blood comes back blue. In the lungs fresh oxygen flies into every cell and it turns red again. Zoom in on a lung to watch it, zoom out to see it all.": "A piros erek oxigéndús vért visznek a testbe. A legvékonyabb erekben a vér leadja az oxigént, és kéken tér vissza. A tüdőben friss oxigén repül minden vörösvértestbe, és az újra pirosra vált. Nagyíts rá egy tüdőre, hogy megfigyeld, vagy távolíts, hogy az egészet lásd.",
   "Head and brain": "Fej és agy", "Right arm": "Jobb kar", "Left arm": "Bal kar", "Right lung": "Jobb tüdő", "Left lung": "Bal tüdő", "Belly and legs": "Has és lábak",
 
   // ---- heart: explore
@@ -514,7 +526,6 @@ const HU = {
   "Cut the heart open and drag the depth slider.": "Vágd fel a szívet, és húzd a mélység csúszkáját.",
   "Push the heartbeat up to a sprint, or switch on slow motion.": "Pörgesd fel a szívverést sprintre, vagy kapcsold be a lassítást.",
   "Switch on Body to see where every vessel leads, then zoom out.": "Kapcsold be a Test nézetet, hogy lásd, hová vezet minden ér, aztán távolíts.",
-  "Zoom in on the blood cells and count their oxygen dots on each side of the heart.": "Nagyíts rá a vörösvértestekre, és számold meg az oxigénpöttyeiket a szív két oldalán.",
   "Turn off textbook colours to see what a heart really looks like.": "Kapcsold ki a tankönyvi színeket, hogy lásd, milyen egy szív valójában.",
   "Play: Be the Heart": "Játék: Légy te a szív!",
   "Chambers": "Szívüregek", "Blood vessels": "Erek", "Valves and wall": "Billentyűk és fal",
@@ -566,14 +577,14 @@ const HU = {
 
   // ---- heart: tour
   "Back from the body": "Vissza a testből",
-  "This blood has been around the body and handed over some of its oxygen. Each cell left the heart carrying four dots of oxygen and comes back with about three. It returns through the two largest veins, one from above and one from below.": "Ez a vér körbejárta a testet, és leadta az oxigénje egy részét. Minden vörösvértest négy pötty oxigénnel indult a szívből, és nagyjából hárommal tér vissza. A két legnagyobb vénán érkezik: az egyiken felülről, a másikon alulról.",
+  "This drop of blood has been around the body and given away most of its oxygen. It returns through the two largest veins, one from above and one from below.": "Ez a vércsepp körbejárta a testet, és leadta az oxigénje nagy részét. A két legnagyobb vénán érkezik vissza: az egyiken felülről, a másikon alulról.",
   "Both veins empty into the right atrium. Blood gathers here while the door below is shut.": "Mindkét véna a jobb pitvarba ömlik. Itt gyűlik a vér, amíg az alatta lévő ajtó zárva van.",
   "The atrium squeezes and the tricuspid valve opens. Watch its three flaps. They only swing one way.": "A pitvar összehúzódik, és kinyílik a háromhegyű billentyű. Figyeld a három vitorláját: csak egy irányba nyílnak.",
   "Now the right ventricle squeezes. The tricuspid valve snaps shut behind the blood, so the only way out is up.": "Most a jobb kamra húzódik össze. A háromhegyű billentyű becsapódik a vér mögött, így az csak felfelé távozhat.",
   "Off to the lungs": "Irány a tüdő",
   "Out through the pulmonary valve and into the pulmonary artery, which splits toward the two lungs.": "Ki a tüdőartéria-billentyűn át a tüdőartériába, amely a két tüdőfél felé ágazik.",
   "In the lungs": "A tüdőben",
-  "In the finest vessels of the lungs the blood lets go of carbon dioxide and picks up oxygen. Watch the fourth dot fly in: the cell leaves fully loaded and bright red.": "A tüdő legvékonyabb ereiben a vér leadja a szén-dioxidot, és oxigént vesz fel. Figyeld, ahogy megérkezik a negyedik pötty: a vörösvértest teljesen feltöltve, élénkpirosan távozik.",
+  "In the finest vessels of the lungs the blood lets go of carbon dioxide and picks up oxygen. Watch the oxygen fly in: the cell turns bright red.": "A tüdő legvékonyabb ereiben a vér leadja a szén-dioxidot, és oxigént vesz fel. Figyeld, ahogy berepül az oxigén: a vörösvértest élénkpirosra vált.",
   "Back to the heart": "Vissza a szívbe",
   "Four pulmonary veins bring the fresh blood into the left atrium.": "A négy tüdővéna a bal pitvarba vezeti a friss vért.",
   "Down through the mitral valve, the only heart valve with two flaps instead of three.": "Le a kéthegyű billentyűn át: ez az egyetlen szívbillentyű, amelynek három helyett két vitorlája van.",
@@ -698,6 +709,35 @@ const HU = {
   "Nearly all first time. One more round should do it.": "Majdnem mind elsőre sikerült. Még egy kör, és megvan.",
   "A good start. Walk through Why seasons? again, then have another go.": "Jó kezdet. Nézd végig újra a Miért? fület, aztán próbáld meg még egyszer.",
   "That does it.": "Sikerült!", "Next challenge": "Következő feladat", "Check": "Ellenőrzés",
+  // ---- seasons game
+  "Warmth": "Hőtérkép",
+  "Warmth there (model)": "Hőmérséklet ott (modell)",
+  "cold": "hideg",
+  "hot": "forró",
+  "Tilt the Earth": "Dönts a Földön!",
+  "The colours on the globe show how warm each part of the Earth is. The year runs by itself. Your only control is the tilt: change it and watch the warmth move around the Earth.": "A földgömb színei megmutatják, mennyire meleg van a Föld egyes részein. Az év magától telik. Csak a dőlést irányítod: változtasd meg, és figyeld, hogyan vándorol a meleg a Földön.",
+  "Make the seasons disappear.": "Tüntesd el az évszakokat!",
+  "Summer and winter in Budapest should be the same temperature.": "Budapesten a nyár és a tél legyen ugyanolyan meleg.",
+  "With no tilt the Sun stands over the equator all year. Neither half of the Earth ever leans toward it, so every day is as warm as any other.": "Dőlés nélkül a Nap egész évben az Egyenlítő fölött áll. A Föld egyik fele sem hajlik felé soha, ezért minden nap ugyanolyan meleg, mint a többi.",
+  "Make the North Pole hotter than the equator.": "Legyen az Északi-sark forróbb, mint az Egyenlítő!",
+  "Look at the warmest day of the year at each place.": "Mindkét helyen az év legmelegebb napját figyeld.",
+  "With a big tilt the pole faces the Sun all day in summer, and the Sun does not set for months. All that sunshine heats it up even more than the equator.": "Nagy dőlésnél nyáron a sark egész nap a Nap felé fordul, és a Nap hónapokig nem nyugszik le. Ez a rengeteg napfény még az Egyenlítőnél is jobban felmelegíti.",
+  "Give Budapest a winter without frost.": "Legyen Budapesten fagymentes a tél!",
+  "Its coldest day should stay above 0 °C, but it should still have seasons.": "A leghidegebb napon is maradjon 0 °C fölött, de azért legyenek évszakok.",
+  "With less tilt the winter half turns away from the Sun less: shorter nights and a higher Sun, so the winter is milder. The summer gets cooler too.": "Kisebb dőlésnél a téli félteke kevésbé fordul el a Naptól: rövidebbek az éjszakák, magasabban jár a Nap, így enyhébb a tél. A nyár viszont hűvösebb lesz.",
+  "Make summer in Tromsø hotter than in Budapest.": "Legyen Tromsøban forróbb a nyár, mint Budapesten!",
+  "Tromsø is far up in the north, inside the Arctic Circle.": "Tromsø messze északon, a sarkkörön túl van.",
+  "The bigger the tilt, the further summer sunshine reaches toward the poles. In the far north the Sun then shines day and night, so it can get warmer than further south.": "Minél nagyobb a dőlés, annál messzebbre ér el a nyári napfény a sarkok felé. A messzi északon ilyenkor éjjel-nappal süt a Nap, ezért melegebb lehet, mint délebbre.",
+  "Find the real Earth again.": "Találd meg újra a valódi Földet!",
+  "Budapest: about −4 °C on its coldest days and about 20 °C on its warmest.": "Budapest: a leghidegebb napokon kb. −4 °C, a legmelegebbeken kb. 20 °C.",
+  "You found the real tilt of the Earth, about 23.4 degrees. That lean gives Budapest its cold winters and warm summers.": "Megtaláltad a Föld valódi dőlését: kb. 23,4 fok. Ettől a dőléstől hideg a tél és meleg a nyár Budapesten.",
+  "Next goal": "Következő cél",
+  "See the end": "A végére",
+  "Move the tilt slider under the Earth. The places are marked on the globe.": "Mozgasd a Föld alatti dőléscsúszkát. A helyek meg vannak jelölve a földgömbön.",
+  "coldest": "leghidegebb",
+  "warmest": "legmelegebb",
+  "now": "most",
+  "The tilt decides how strong the seasons are. No tilt, no seasons. A small tilt gives mild winters and cool summers. A big tilt gives hot summers even at the poles and harsh winters everywhere else.": "A dőlés dönti el, mennyire erősek az évszakok. Dőlés nélkül nincsenek évszakok. Kis dőlésnél enyhe a tél és hűvös a nyár. Nagy dőlésnél még a sarkokon is forró a nyár, máshol pedig kemény a tél.",
   "Set the date to Amsterdam's longest day of the year.": "Állítsd a dátumot Amszterdam leghosszabb nappalára!",
   "Around 21 June the north leans furthest toward the Sun, so Amsterdam gets its longest day.": "Június 21. körül dől észak a legjobban a Nap felé, ezért ekkor a leghosszabb a nappal Amszterdamban.",
   "Make it summer in Sydney.": "Legyen nyár Sydney-ben!",
@@ -742,6 +782,8 @@ const RULES = [
   [/^Level (\d+) of (\d+)$/, m => 'Szint: ' + m[1] + ' / ' + m[2]],
   [/^Level (\d+) · playing$/, m => m[1] + '. szint · játék'],
   [/^Level (\d+) · result$/, m => m[1] + '. szint · eredmény'],
+  [/^All (\d+) goals done$/, m => 'Mind a ' + m[1] + ' cél kész'],
+  [/^(\d+) goals\. Each one can be reached with the tilt slider alone\.$/, m => m[1] + ' cél. Mindegyik elérhető pusztán a dőléscsúszkával.'],
   [/^(\d+) questions\. Answer by clicking the right part on the model\. The names are hidden, but you can still turn the heart and change the view\.$/, m => m[1] + ' kérdés. A modell megfelelő részére kattintva válaszolj. A nevek el vannak rejtve, de a szívet forgathatod, és nézetet is válthatsz.'],
   [/^It is the (.+), now glowing on the model\.$/, m => { const p = part(m[1]); return 'Ez ' + az(p) + ' ' + p + ': most világít a modellen.'; }],
   [/^That is the (.+)\. Try again\.$/, m => { const p = part(m[1]); return 'Ez ' + az(p) + ' ' + p + '. Próbáld újra!'; }],
@@ -1634,7 +1676,7 @@ const isValve = p => p >= P.TV;
 
 const TOUR = [
   { title: 'Back from the body', sel: [P.SVC, P.IVC], cam: [-0.2, 0.1, 2.3], hero: ['R', 'start', 'ra'],
-    text: 'This blood has been around the body and handed over some of its oxygen. Each cell left the heart carrying four dots of oxygen and comes back with about three. It returns through the two largest veins, one from above and one from below.' },
+    text: 'This drop of blood has been around the body and given away most of its oxygen. It returns through the two largest veins, one from above and one from below.' },
   { title: 'Right atrium', sel: [P.RA], cam: [-0.5, 0.1, 0.82], hero: ['R', 'vein', 'av'],
     text: 'Both veins empty into the right atrium. Blood gathers here while the door below is shut.' },
   { title: 'Tricuspid valve', sel: [P.TV], cam: [-0.3, 0.05, 0.7], hero: ['R', 'ra', 'low'],
@@ -1644,7 +1686,7 @@ const TOUR = [
   { title: 'Off to the lungs', sel: [P.PUV, P.PA], cam: [0.2, 0.15, 1.7], hero: ['R', 'sl', 'end'],
     text: 'Out through the pulmonary valve and into the pulmonary artery, which splits toward the two lungs.' },
   { title: 'In the lungs', sel: [], cam: [0.3, 0.1, 2.0], hero: ['lung'],
-    text: 'In the finest vessels of the lungs the blood lets go of carbon dioxide and picks up oxygen. Watch the fourth dot fly in: the cell leaves fully loaded and bright red.' },
+    text: 'In the finest vessels of the lungs the blood lets go of carbon dioxide and picks up oxygen. Watch the oxygen fly in: the cell turns bright red.' },
   { title: 'Back to the heart', sel: [P.PV, P.LA], cam: [0.7, 0.15, 1.5], hero: ['L', 'start', 'av'],
     text: 'Four pulmonary veins bring the fresh blood into the left atrium.' },
   { title: 'Mitral valve', sel: [P.MV], cam: [0.6, 0.05, 0.72], hero: ['L', 'ra', 'low'],
@@ -1676,8 +1718,8 @@ const QUIZ_LEN = 8;
 // ------------------------------------------------------------------ state
 const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const S = {
-  mode: 'explore', view: 'whole', cutZ: 0.3, cutNow: 6, labels: true, oxy: true,
-  playing: !reduced, bpm: 70, slow: false, sound: false, phase: 0.62, body: false, o2: true,
+  mode: 'explore', view: 'glass', cutZ: 0.3, cutNow: 6, labels: true, oxy: true,
+  playing: !reduced, bpm: 70, slow: false, sound: false, phase: 0.62, body: false,
   sel: 0, sel2: 0, hover: 0, tour: 0, quiz: null, touched: false
 };
 const B = { sV: 0, sA: 0, oAV: 1, oSL: 0 };
@@ -1731,7 +1773,7 @@ const COL = {
 };
 const LINING = { 1: ['#74262a', '#27489c'], 2: ['#8c2a26', '#9c2723'] };
 const BLOOD = { R: ['#7d1f25', '#2f62cc'], L: ['#d63a2f', '#d6453d'] };
-const CELL = { R: ['#a23a44', '#5f8ff2'], L: ['#f25545', '#f0604f'] };   // strong colours, so the pale oxygen dots stand out on them
+const CELL = { R: ['#b8454c', '#9dbcff'], L: ['#ff6a58', '#ffa493'] };
 
 const V_PARS = `
 attribute vec3 aW; attribute float aDepth; attribute float aPart; attribute vec3 aColA; attribute vec3 aColB;
@@ -1890,7 +1932,7 @@ function init3D() {
   bindDock();
   new ResizeObserver(resize).observe($('#stage'));
   resize();
-  applyView(); applyOxy(); renderInfo();
+  setView(S.view); setBody(true); cam.zoom = cam.tzoom; applyOxy(); renderInfo();
   beatAt(S.phase);
   requestAnimationFrame(tick);
 }
@@ -1992,33 +2034,51 @@ function flowSpeed(pa, u) {
   }
   return 0.35 + 2.0 * B.oSL;
 }
-// ---- oxygen: small bright dots riding on every blood cell. A cell holds four; it comes back from the body with about three.
-const DOT = [0, 1, 2, 3].map(j => new THREE.Vector3(Math.cos(j * 1.5708 + 0.6) * 0.105, j % 2 ? 0.06 : -0.06, Math.sin(j * 1.5708 + 0.6) * 0.105));
-const _dot = new THREE.Vector3();
-const venous = () => (driver && driver.venous ? driver.venous() : 3);
-let dotTex = null;
-function makeDots(n, clipped) {
-  if (!dotTex) {
-    const c = document.createElement('canvas'); c.width = c.height = 32;
-    const x = c.getContext('2d');
-    x.fillStyle = '#0b2a4a'; x.beginPath(); x.arc(16, 16, 15, 0, 7); x.fill();
-    x.fillStyle = '#eaffff'; x.beginPath(); x.arc(16, 16, 10.5, 0, 7); x.fill();
-    dotTex = new THREE.CanvasTexture(c);
-  }
-  const pos = new Float32Array(n * 3);
+// ---- oxygen joining the blood in the lungs: small bright specks that fly into each cell, which turns red as they land
+let o2Tex = null;
+function oxygenTexture() {
+  if (o2Tex) return o2Tex;
+  // a small "+O₂" tag: pale pill, dark outline and text, so it reads on dark and light pages
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const x = c.getContext('2d'), w = 112, h = 54, l = 8, t = 37, r = h / 2;
+  x.beginPath(); x.moveTo(l + r, t); x.arcTo(l + w, t, l + w, t + h, r); x.arcTo(l + w, t + h, l, t + h, r); x.arcTo(l, t + h, l, t, r); x.arcTo(l, t, l + w, t, r); x.closePath();
+  x.fillStyle = '#e9fbff'; x.fill(); x.lineWidth = 4; x.strokeStyle = '#0b2a4a'; x.stroke();
+  x.fillStyle = '#0b2a4a'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = '700 38px system-ui, -apple-system, sans-serif'; x.fillText('+O', 56, 65);
+  x.font = '700 24px system-ui, -apple-system, sans-serif'; x.fillText('2', 92, 76);
+  return (o2Tex = new THREE.CanvasTexture(c));
+}
+const O2_MAX = 80, O2_PER_CELL = 1, O2_FLIGHT = 0.6;   // flight time in beats
+function makeOxygen(parent) {
+  const pos = new Float32Array(O2_MAX * 3);
   for (let i = 1; i < pos.length; i += 3) pos[i] = -9999;
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.085 / Math.tan((camera.fov * Math.PI) / 360), map: dotTex, alphaTest: 0.5, sizeAttenuation: true, clippingPlanes: clipped ? [clip] : [] }));
-  pts.frustumCulled = false;
-  return { pos, geo, pts };
-}
-// place the dots of one cell: n of its four places are filled
-function putDots(buf, slot, n, obj, s) {
-  for (let j = 0; j < 4; j++) {
-    const o = (slot * 4 + j) * 3;
-    if (j < n && s > 0.3) { _dot.copy(DOT[j]).multiplyScalar(s).applyQuaternion(obj.quaternion).add(obj.position); buf[o] = _dot.x; buf[o + 1] = _dot.y; buf[o + 2] = _dot.z; }
-    else { buf[o] = 0; buf[o + 1] = -9999; buf[o + 2] = 0; }
-  }
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: 28 * renderer.getPixelRatio(), map: oxygenTexture(), transparent: true, depthWrite: false, sizeAttenuation: false }));
+  pts.frustumCulled = false; pts.renderOrder = 12; parent.add(pts);
+  const fly = [], _p = new THREE.Vector3();
+  return {
+    // n specks start around the cell and land on it; land(cell) runs as each one arrives. false when the pool is full.
+    send(cell, n, land) {
+      if (fly.length + n > O2_MAX) return false;
+      for (let j = 0; j < n; j++) {
+        const dir = new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize().multiplyScalar(1.2 + Math.random() * 0.8);
+        fly.push({ t: -j * 0.12, from: cell.pos.clone().add(dir), cell, land });
+      }
+      return true;
+    },
+    clear() { fly.length = 0; },
+    update(dBeats) {
+      for (let i = fly.length - 1; i >= 0; i--) { const f = fly[i]; f.t += dBeats; if (f.t >= O2_FLIGHT) { fly.splice(i, 1); f.land(f.cell); } }
+      for (let i = 0; i < O2_MAX; i++) {
+        const o = i * 3, f = fly[i];
+        if (!f || f.t < 0) { pos[o + 1] = -9999; continue; }
+        const q = f.t / O2_FLIGHT;
+        _p.copy(f.from).lerp(f.cell.pos, q * q);                 // drift, then dart in
+        pos[o] = _p.x; pos[o + 1] = _p.y; pos[o + 2] = _p.z;
+      }
+      geo.attributes.position.needsUpdate = true;
+    }
+  };
 }
 
 const NCELL = 540;
@@ -2035,16 +2095,14 @@ function makeCells() {
       ax: new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize(), ph: Math.random() * 6.28, sp: 0.6 + Math.random() * 1.4 });
   }
   scene.add(mesh);
-  const dots = makeDots(NCELL * 4, true); scene.add(dots.pts);
   const dummy = new THREE.Object3D(), col = new THREE.Color();
   cells = {
-    mesh, list, dots,
+    mesh, list,
     recolor() {
       for (let i = 0; i < NCELL; i++) { col.copy(lin(CELL[list[i].right ? 'R' : 'L'][S.oxy ? 1 : 0])); mesh.setColorAt(i, col); }
       mesh.instanceColor.needsUpdate = true;
     },
     update(dBeats, time) {
-      const ven = venous();
       for (let i = 0; i < NCELL; i++) {
         const c = list[i], pa = paths[c.p];
         c.u += flowSpeed(pa, c.u) * 2.9 * dBeats / pa.L;
@@ -2055,10 +2113,8 @@ function makeCells() {
         dummy.scale.setScalar(Math.max(0.001, fade));
         dummy.updateMatrix();
         mesh.setMatrixAt(i, dummy.matrix);
-        putDots(dots.pos, i, S.o2 ? (c.right ? ven : 4) : 0, dummy, fade);
       }
       mesh.instanceMatrix.needsUpdate = true;
-      dots.geo.attributes.position.needsUpdate = true;
     }
   };
   cells.recolor();
@@ -2069,14 +2125,19 @@ function makeHero() {
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.3, 20, 14), new THREE.MeshBasicMaterial({ depthTest: false, transparent: true }));
   const halo = new THREE.Mesh(new THREE.SphereGeometry(0.52, 20, 14), new THREE.MeshBasicMaterial({ depthTest: false, transparent: true, opacity: 0.28 }));
   mesh.renderOrder = 20; halo.renderOrder = 19; mesh.add(halo); mesh.visible = false; scene.add(mesh);
-  const o2 = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 8), new THREE.MeshBasicMaterial({ color: 0xeaffff, depthTest: false, transparent: true })); m.renderOrder = 21; mesh.add(m); return m; });
-  let spin = 0;
+  // in the lungs, oxygen specks fly in from around the cell while it turns red
+  const specks = [0, 1, 2].map(j => {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: oxygenTexture(), depthTest: false, transparent: true }));
+    s.renderOrder = 21; s.visible = false; scene.add(s);
+    return { s, a: j * 2.094 + 0.4, y: (j - 1) * 0.5, at: j / 2 };
+  });
+  const _from = new THREE.Vector3();
   const lung = new THREE.CatmullRomCurve3([[5.0, 5.05, -1.1], [6.6, 5.2, -1.2], [7.6, 4.3, -1.3], [6.6, 3.5, -1.5], [5.1, 3.5, -1.5]].map(p => new THREE.Vector3(...p)));
   const cPoor = () => lin(S.oxy ? '#2f62cc' : '#7d1f25'), cRich = () => lin(S.oxy ? '#e0453c' : '#e23a2e');
   hero = {
     mesh, t: 0,
     update(dt) {
-      if (S.mode !== 'tour') { mesh.visible = false; return; }
+      if (S.mode !== 'tour') { mesh.visible = false; for (const p of specks) p.s.visible = false; return; }
       const step = TOUR[S.tour], h = step.hero;
       mesh.visible = true;
       this.t = (this.t + dt / 3.4) % 1;
@@ -2090,18 +2151,26 @@ function makeHero() {
         pathPoint(pa, a + (b - a) * k, 0, 0, mesh.position);
         c = h[0] === 'R' ? cPoor() : cRich();
       }
+      const big = Math.max(1, camera.position.distanceTo(mesh.position) / 24);
+      mesh.scale.setScalar(big);
       mesh.material.color.copy(c); halo.material.color.copy(c);
       const fade = Math.min(1, this.t / 0.06, (1 - this.t) / 0.1);
       mesh.material.opacity = fade; halo.material.opacity = 0.28 * fade;
-      // three dots on the way back from the body, four after the lungs; in the lungs the fourth one flies in
-      spin += dt * 1.6;
-      const ll2 = bodyLoops.find(l => l.def.name === 'lungL1'), uT = ll2 ? ll2.uT : 0.5;
-      const fourth = h[0] === 'L' ? 1 : h[0] === 'lung' ? ss(uT - 0.14, uT, k) : 0;
-      for (let j = 0; j < 4; j++) {
-        const on = S.o2 ? (j < 3 ? 1 : fourth) : 0, r = j < 3 ? 0.46 : 0.46 + 1.5 * (1 - fourth), a = spin + j * 1.5708;
-        o2[j].visible = on > 0.02; o2[j].material.opacity = fade * Math.min(1, on * 1.5);
-        o2[j].position.set(Math.cos(a) * r, Math.sin(a * 0.7 + j) * 0.2, Math.sin(a) * r);
+      // specks: each one flies for a short stretch of the loop, the last lands as the colour change ends
+      const uT = h[0] === 'lung' ? (ll ? ll.uT : 0.5) : -1;
+      let glow = 0;
+      for (const p of specks) {
+        const t0 = uT - 0.22 + p.at * 0.18, q = uT < 0 ? -1 : (k - t0) / 0.14;
+        p.s.visible = q > 0 && q < 1;
+        if (!p.s.visible) { if (q >= 1 && q < 1.25) glow = Math.max(glow, 1 - (q - 1) / 0.25); continue; }
+        const r = 2.2 * (1 - q * q), a = p.a + q * 1.2;
+        _from.set(Math.cos(a) * r, p.y * (1 - q), Math.sin(a) * r);
+        p.s.position.copy(mesh.position).addScaledVector(_from, big);
+        p.s.scale.setScalar(1.15 * big * (1 - 0.3 * q));
+        p.s.material.opacity = Math.min(1, q * 6) * fade;
       }
+      halo.material.opacity = (0.28 + 0.35 * glow) * fade;
+      halo.scale.setScalar(1 + 0.25 * glow);
     }
   };
 }
@@ -2161,13 +2230,12 @@ function buildBody() {
   const total = bodyLoops.reduce((a, l) => a + l.L, 0), NB = 420, list = [];
   for (const [k, lp] of bodyLoops.entries()) {
     const n = Math.max(10, Math.round(NB * lp.L / total));
-    for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, r = Math.sqrt(Math.random()), u = Math.random(); list.push({ k, u, ox: Math.cos(a) * r, oy: Math.sin(a) * r, ph: Math.random() * 6.28, was: -1, o2: (u < lp.uT) === lp.lung ? 3 : 4, pos: new THREE.Vector3() }); }
+    for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, r = Math.sqrt(Math.random()); list.push({ i: list.length, k, u: Math.random(), ox: Math.cos(a) * r, oy: Math.sin(a) * r, ph: Math.random() * 6.28, was: -1, pend: 0, pos: new THREE.Vector3() }); }
   }
   const geo = new THREE.SphereGeometry(0.12, 8, 6); geo.scale(1, 0.45, 1);
   const mesh = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ roughness: 0.4 }), list.length);
   mesh.frustumCulled = false; bodyGroup.add(mesh);
-  const dots = makeDots(list.length * 4 + XF_MAX, false); bodyGroup.add(dots.pts);
-  bodyCells = { mesh, list, dots, dummy: new THREE.Object3D(), ax: new THREE.Vector3(0.3, 0.8, 0.5).normalize() };
+  bodyCells = { mesh, list, dummy: new THREE.Object3D(), ax: new THREE.Vector3(0.3, 0.8, 0.5).normalize(), o2: makeOxygen(bodyGroup) };
   const box = $('#labels');
   bodyTags = D.tags.map(([text, p]) => { const el = document.createElement('span'); el.className = 'tag pill'; el.textContent = text; el.hidden = true; box.appendChild(el); return { el, p: new THREE.Vector3(...p) }; });
   recolorBody();
@@ -2183,54 +2251,32 @@ function recolorBody() {
     }
     lp.mesh.geometry.attributes.color.needsUpdate = true;
   }
-  for (const cell of bodyCells.list) cell.was = -1;
-}
-// oxygen leaving a cell in the body, or joining one in the lungs
-const XF = [], XF_MAX = 120, _xf = new THREE.Vector3();
-function handover(cell, lung, n) {
-  for (let j = 0; j < n && XF.length < XF_MAX; j++) {
-    const dir = new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize().multiplyScalar(1.5);
-    if (lung) XF.push({ t: 0, dur: 0.4, from: cell.pos.clone().add(dir), cell });
-    else XF.push({ t: 0, dur: 1.2, from: cell.pos.clone(), to: cell.pos.clone().add(dir), cell: null });
-  }
+  for (const cell of bodyCells.list) { cell.was = -1; cell.pend = 0; }
+  bodyCells.o2.clear();
 }
 function updateBody(dBeats, time) {
-  const bc = bodyCells, d = bc.dummy, k = S.oxy ? 1 : 0, col = new THREE.Color(), ven = venous(), buf = bc.dots.pos;
+  const bc = bodyCells, d = bc.dummy, k = S.oxy ? 1 : 0, col = new THREE.Color();
   const rich = lin(CELL.L[k]), poor = lin(CELL.R[k]);
   let dirty = false;
+  const landed = cell => { if (--cell.pend === 0 && cell.was === 1) { bc.mesh.setColorAt(cell.i, col.copy(rich)); bc.mesh.instanceColor.needsUpdate = true; } };
   for (let i = 0; i < bc.list.length; i++) {
     const c = bc.list[i], lp = bodyLoops[c.k];
     // a pulse on the artery side, a steady stream coming back
-    const u0 = c.u;
     c.u += (c.u < lp.uT ? 3 + 9 * B.oSL : 5) * dBeats * 0.9 / lp.L;
-    if (c.u >= 1) { c.u -= 1; c.o2 = lp.lung ? ven : 4; }
+    if (c.u >= 1) c.u -= 1;
     const side = c.u < lp.uT ? 0 : 1;
-    if (side !== c.was) { c.was = side; col.copy((side === 0) === lp.lung ? poor : rich); bc.mesh.setColorAt(i, col); dirty = true; }
     loopPoint(lp, c.u, c.ox, c.oy, d.position); c.pos.copy(d.position);
-    if (u0 < lp.uT && c.u >= lp.uT && S.o2) {
-      if (lp.lung) handover(c, true, 4 - c.o2);                  // the missing dots fly in; the cell is full when they land
-      else { handover(c, false, Math.max(0, c.o2 - ven)); c.o2 = Math.min(c.o2, ven); }
+    if (side !== c.was) {
+      const fresh = lp.lung && side === 1 && c.was === 0;      // just reached the finest lung vessels
+      c.was = side; c.pend = 0;
+      if (fresh && bc.o2.send(c, O2_PER_CELL, landed)) c.pend = O2_PER_CELL;
+      else { col.copy((side === 0) === lp.lung ? poor : rich); bc.mesh.setColorAt(i, col); dirty = true; }
     }
     d.quaternion.setFromAxisAngle(bc.ax, c.ph + time);
-    const sc = Math.min(1, c.u / 0.02, (1 - c.u) / 0.02, 0.45 + lp.rad(c.u) * 1.6);
-    d.scale.setScalar(sc);
+    d.scale.setScalar(Math.min(1, c.u / 0.02, (1 - c.u) / 0.02, 0.45 + lp.rad(c.u) * 1.6));
     d.updateMatrix(); bc.mesh.setMatrixAt(i, d.matrix);
-    putDots(buf, i, S.o2 ? c.o2 : 0, d, sc);
   }
-  // dots in flight
-  const base = bc.list.length * 4 * 3, step = dBeats * 0.86;
-  for (let i = XF.length - 1; i >= 0; i--) {
-    const x = XF[i]; x.t += step;
-    if (x.t >= x.dur) { if (x.cell) x.cell.o2 = Math.min(4, x.cell.o2 + 1); XF.splice(i, 1); }
-  }
-  for (let i = 0; i < XF_MAX; i++) {
-    const o = base + i * 3, x = XF[i];
-    if (!x || !S.o2) { buf[o + 1] = -9999; continue; }
-    const q = x.t / x.dur;
-    _xf.copy(x.from).lerp(x.cell ? x.cell.pos : x.to, x.cell ? q * q : 1 - (1 - q) * (1 - q));
-    buf[o] = _xf.x; buf[o + 1] = _xf.y; buf[o + 2] = _xf.z;
-  }
-  bc.dots.geo.attributes.position.needsUpdate = true;
+  bc.o2.update(dBeats);
   bc.mesh.instanceMatrix.needsUpdate = true;
   if (dirty && bc.mesh.instanceColor) bc.mesh.instanceColor.needsUpdate = true;
   if (++ghostTick % 90 === 1) ghostMat.uniforms.uCol.value.set(getComputedStyle(document.documentElement).getPropertyValue('--ink-2').trim() || '#607585');
@@ -2255,7 +2301,7 @@ function setBody(on, zoom) {
   if (zoom !== false) cam.tzoom = S.body ? (zoom || 2.4) : Math.min(cam.tzoom, 1);
   if (S.body && !bodyTold && S.mode === 'explore') {
     bodyTold = true;
-    toast('Red vessels carry oxygen-rich blood out to the body. In the finest vessels a dot of oxygen leaves each cell, and the blood comes back blue. In the lungs the dot is replaced. Zoom in on a loop to watch it, zoom out to see it all.', 10000);
+    toast('Red vessels carry oxygen-rich blood out to the body. In the finest vessels the oxygen is handed over, and the blood comes back blue. In the lungs fresh oxygen flies into every cell and it turns red again. Zoom in on a lung to watch it, zoom out to see it all.', 9000);
   }
 }
 
@@ -2567,7 +2613,6 @@ function bindDock() {
   const tog = (id, fn) => $(id).addEventListener('click', e => { const b = e.currentTarget, on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); fn(on, b); });
   tog('#tLabels', on => { S.labels = on; });
   $('#tBody').addEventListener('click', () => setBody(!S.body));
-  tog('#tO2', on => { S.o2 = on; $('#o2key').hidden = !on; });
   tog('#tOxy', on => {
     S.oxy = on; applyOxy();
     if (!on) toast('Real colours. Blood is never blue: oxygen-poor blood is dark red. Books use blue so you can tell the two apart.', 6000);
@@ -2605,7 +2650,7 @@ function renderInfo() {
   if (!p || S.mode !== 'explore') {
     card.innerHTML = `<p class="kicker">Start here</p><h2>Pick any part of the heart</h2>
       <p>Click it on the model or choose a name below.</p>
-      <ul class="try"><li>Cut the heart open and drag the depth slider.</li><li>Push the heartbeat up to a sprint, or switch on slow motion.</li><li>Switch on Body to see where every vessel leads, then zoom out.</li><li>Zoom in on the blood cells and count their oxygen dots on each side of the heart.</li><li>Turn off textbook colours to see what a heart really looks like.</li></ul>
+      <ul class="try"><li>Cut the heart open and drag the depth slider.</li><li>Push the heartbeat up to a sprint, or switch on slow motion.</li><li>Switch on Body to see where every vessel leads, then zoom out.</li><li>Turn off textbook colours to see what a heart really looks like.</li></ul>
       <div class="row"><button type="button" class="btn primary" id="goPlay">Play: Be the Heart</button></div>`;
     $('#goPlay').addEventListener('click', () => setMode('play'));
     return;
@@ -2645,10 +2690,10 @@ function setMode(mode) {
   $('#modeExplore').hidden = mode !== 'explore'; $('#modeTour').hidden = mode !== 'tour'; $('#modeQuiz').hidden = mode !== 'quiz'; $('#modePlay').hidden = mode !== 'play';
   U.uHiCol.value.copy(lin('#ffc233'));
   setSel(0);
-  if (mode === 'explore') { setBody(false); setView('whole'); flyTo(-0.3, 0.08, 1); renderInfo(); }
+  if (mode === 'explore') { setView('glass'); setBody(true); flyTo(-0.3, 0.08, 2.4); renderInfo(); }
   if (mode === 'tour') { setView('glass'); setBody(true, false); tourGo(0); }
   if (mode === 'quiz') { S.quiz = null; setBody(false); setView('whole'); flyTo(-0.2, 0.08, 1); renderQuiz(); }
-  if (mode === 'play') { setBody(false); setView('cut'); flyTo(0, 0.06, 0.92); if (window.heartGame) window.heartGame.enter(); }
+  if (mode === 'play') { setView('glass'); setBody(true, false); flyTo(0, 0.06, 1.8); if (window.heartGame) window.heartGame.enter(); }
 }
 
 // ---- tour
@@ -2732,7 +2777,7 @@ function enableSound() {
   try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) { S.sound = false; }
   $('#tSound').setAttribute('aria-pressed', String(S.sound));
 }
-window.heartLab = { S, B, pick, setMode, setView, onPick, cam, setBody, relabel: () => measureLabels(), get body() { return { cells: bodyCells, loops: bodyLoops, flying: XF }; }, flyTo, toast, thump, enableSound, setDriver: d => { driver = d; }, step: () => { const n = performance.now(); last = n - 16; const raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; try { tick(n); } finally { window.requestAnimationFrame = raf; } }, get M() { return M; }, get anchors() { return anchors; } };
+window.heartLab = { S, B, pick, setMode, setView, onPick, cam, setBody, relabel: () => measureLabels(), flyTo, toast, thump, enableSound, setDriver: d => { driver = d; }, step: () => { const n = performance.now(); last = n - 16; const raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; try { tick(n); } finally { window.requestAnimationFrame = raf; } }, get M() { return M; }, get anchors() { return anchors; } };
 })();
 
 </script>
@@ -2828,7 +2873,7 @@ const held = { v: false, i: false, o: false };
 function start(i) {
   stop();
   const L = HP.LEVELS[i], api = lab();
-  api.enableSound(); api.setView('cut'); api.flyTo(0, 0.06, 0.9);
+  api.enableSound(); api.setView('glass'); api.setBody(true, false); api.flyTo(0, 0.06, 1.8);
   root.classList.add('playing');
   held.v = held.i = held.o = false;
   G = { i, L, sim: HP.create(i), state: 'count', count: 3, combo: 0, flow: L.D, taps: [], lane: null };
@@ -2873,8 +2918,6 @@ const driver = {
     hud(s);
     if (done) finish();
   },
-  // how many of its four oxygen dots a cell still carries when it comes back from the body
-  venous() { const p = G && G.sim.phase; return p === 'sprinting' ? 1 : p === 'running' ? 2 : 3; },
   // speed of a blood cell at position u on its path (mL/s turned into model speed), backwards when a door leaks
   flow(pa, u) {
     if (!G || G.state !== 'run') return 0;
@@ -3042,6 +3085,41 @@ function seasons(lam, tilt) {
   return [['spring', 'summer', 'autumn', 'winter'][q], ['autumn', 'winter', 'spring', 'summer'][q]];
 }
 
+// ------------------------------------------------------------------ warmth: a simple model of how warm each latitude is
+// Sunshine reaching flat ground over a whole day, mixed with the yearly average (land and sea warm up and cool down slowly)
+// and read a month late, because the warmest weeks come after the longest day. Same for every longitude: no land or sea.
+const LAG = 30;
+function sunshine(lat, A) {
+  const p = clamp(lat, -89.9, 89.9) * DEG, d = A.dec, x = -Math.tan(p) * Math.tan(d);
+  const h0 = x >= 1 ? 0 : x <= -1 ? Math.PI : Math.acos(x);
+  return 1361 / (A.r * A.r) / Math.PI * (h0 * Math.sin(p) * Math.sin(d) + Math.cos(p) * Math.cos(d) * Math.sin(h0));
+}
+const warmth = (mean, now) => -45 + 0.18 * (0.65 * mean + 0.35 * now);
+const yearCache = new Map();
+function yearOf(lat, tilt) {                                    // yearly mean sunshine, and the coldest and warmest of the year
+  const key = lat.toFixed(2) + '|' + tilt.toFixed(1);
+  let y = yearCache.get(key);
+  if (y) return y;
+  const q = [];
+  for (let d = 1; d <= 365; d += 3) q.push(sunshine(lat, sunAt(d, tilt)));
+  const mean = q.reduce((a, b) => a + b, 0) / q.length;
+  y = { mean, min: warmth(mean, Math.min(...q)), max: warmth(mean, Math.max(...q)) };
+  if (yearCache.size > 6000) yearCache.clear();
+  yearCache.set(key, y);
+  return y;
+}
+const tempAt = (lat, doy, tilt) => warmth(yearOf(lat, tilt).mean, sunshine(lat, sunAt(doy - LAG, tilt)));
+// cold purple and blue through pale to yellow, orange and red
+const HEAT = [[-40, [70, 40, 150]], [-20, [45, 105, 215]], [-5, [140, 205, 240]], [5, [225, 240, 225]], [15, [242, 214, 74]], [25, [240, 138, 44]], [35, [212, 42, 30]], [50, [122, 12, 28]]];
+function heatColor(t) {
+  if (t <= HEAT[0][0]) return HEAT[0][1];
+  for (let i = 1; i < HEAT.length; i++) if (t <= HEAT[i][0]) {
+    const [t0, a] = HEAT[i - 1], [t1, b] = HEAT[i], k = (t - t0) / (t1 - t0);
+    return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+  }
+  return HEAT[HEAT.length - 1][1];
+}
+
 // ------------------------------------------------------------------ content
 const PLACES = [['Tromsø', 69.65, 18.96], ['Amsterdam', 52.37, 4.9], ['Budapest', 47.5, 19.04], ['Singapore', 1.35, 103.82], ['Sydney', -33.87, 151.21], ['Ushuaia', -54.8, -68.3]];
 const TOUR = [
@@ -3093,13 +3171,13 @@ const now0 = new Date();
 const S = {
   mode: 'explore', view: 'close', doy: doyOf(now0.getMonth(), now0.getDate()), tilt: REAL_TILT,
   lat: PLACES[1][1], lon: PLACES[1][2], place: 1, spin: 0, spinning: true, running: false, names: true,
-  hour: 12, lit: true, tour: 0, quiz: null, touched: false
+  hour: 12, lit: true, tour: 0, quiz: null, touched: false, heat: false
 };
 const pinName = () => (S.place >= 0 ? PLACES[S.place][0] : 'Your pin');
 const pinWhere = () => Math.abs(S.lat).toFixed(0) + '°' + (S.lat >= 0 ? 'N' : 'S') + ', ' + Math.abs(S.lon).toFixed(0) + '°' + (S.lon >= 0 ? 'E' : 'W');
 
 // ------------------------------------------------------------------ 3D
-let renderer, scene, camera, earth, tiltG, spinG, globe, ring, pin, rays, beads, started = false;
+let renderer, scene, camera, earth, tiltG, spinG, globe, ring, pin, rays, beads, heatTex, started = false;
 let V, cam;                                       // scratch vectors and camera state, created once THREE is known to exist
 const tags = {};
 
@@ -3162,14 +3240,18 @@ function init() {
   tag('sun', 'Sun').p.set(0, 2.3, 0);
   tag('pole', 'North Pole');
   tag('pin', '', 'pill pin');
+  tag('g0', '', 'pill goal'); tag('g1', '', 'pill goal');
 
   // the Earth: position on the orbit -> lean of the axis -> daily spin
   earth = new THREE.Group(); tiltG = new THREE.Group(); spinG = new THREE.Group();
   scene.add(earth); earth.add(tiltG); tiltG.add(spinG);
+  // one column of colours, south pole at the bottom: how warm each latitude is today
+  heatTex = new THREE.DataTexture(new Uint8Array(256 * 4), 1, 256, THREE.RGBAFormat);
+  heatTex.magFilter = heatTex.minFilter = THREE.LinearFilter;
   globe = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), new THREE.ShaderMaterial({
-    uniforms: { map: { value: earthTexture() }, sunDir: { value: V.sun } },
+    uniforms: { map: { value: earthTexture() }, sunDir: { value: V.sun }, heatMap: { value: heatTex }, heat: { value: 0 } },
     vertexShader: 'varying vec2 vUv; varying vec3 vN; void main(){ vUv = uv; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: 'uniform sampler2D map; uniform vec3 sunDir; varying vec2 vUv; varying vec3 vN; void main(){ float d = dot(normalize(vN), sunDir); float day = smoothstep(-0.05, 0.08, d); vec3 tex = texture2D(map, vUv).rgb; gl_FragColor = vec4(mix(tex * vec3(0.13, 0.16, 0.28), tex * (0.6 + 0.55 * clamp(d, 0.0, 1.0)), day), 1.0); }'
+    fragmentShader: 'uniform sampler2D map; uniform sampler2D heatMap; uniform float heat; uniform vec3 sunDir; varying vec2 vUv; varying vec3 vN; void main(){ float d = dot(normalize(vN), sunDir); float day = smoothstep(-0.05, 0.08, d); vec3 tex = texture2D(map, vUv).rgb; vec3 hc = texture2D(heatMap, vec2(0.5, vUv.y)).rgb; float lum = dot(tex, vec3(0.3, 0.5, 0.2)); vec3 base = mix(tex, hc * (0.72 + 0.4 * lum), 0.82 * heat); vec3 night = base * mix(vec3(0.13, 0.16, 0.28), vec3(0.5), heat); gl_FragColor = vec4(mix(night, base * (0.6 + 0.55 * clamp(d, 0.0, 1.0)), day), 1.0); }'
   }));
   spinG.add(globe);
   // the circle your pin travels in one day: yellow where it is in sunlight, dark blue where it is night
@@ -3240,6 +3322,22 @@ function apply() {
   return A;
 }
 
+let heatKey = '';
+function paintHeat() {
+  globe.material.uniforms.heat.value = S.heat ? 1 : 0;
+  $('#eLegend').hidden = !S.heat;
+  if (!S.heat) return;
+  const key = Math.round(S.doy) + '|' + S.tilt.toFixed(1);
+  if (key === heatKey) return;
+  heatKey = key;
+  const px = heatTex.image.data;
+  for (let i = 0; i < 256; i++) {
+    const c = heatColor(tempAt(-90 + (180 * (i + 0.5)) / 256, Math.round(S.doy), S.tilt));
+    px[i * 4] = c[0]; px[i * 4 + 1] = c[1]; px[i * 4 + 2] = c[2]; px[i * 4 + 3] = 255;
+  }
+  heatTex.needsUpdate = true;
+}
+
 let last = 0, dirty = true, shown = '';
 function tick(now) {
   if (LAB.active !== 'seasons') { last = now; requestAnimationFrame(tick); return; }
@@ -3247,6 +3345,8 @@ function tick(now) {
   if (S.running) { S.doy += dt * 12; if (S.doy >= 366) S.doy -= 365; $('#eDate').value = Math.round(S.doy); dirty = true; }
   if (S.spinning) S.spin = (S.spin + dt * Math.PI * 2 / 10) % (Math.PI * 2);
   const A = apply();
+  paintHeat();
+  if (G) gameStep(dt);
   placeCamera(dt);
   renderer.render(scene, camera);
   updateTags();
@@ -3284,7 +3384,18 @@ function updateTags() {
   const hh = Math.floor(S.hour), mm = Math.floor((S.hour - hh) * 60);
   const text = pinName() + (far ? '' : ' · ' + String(hh).padStart(2, '0') + ':' + String(mm - (mm % 10)).padStart(2, '0') + (S.lit ? ' · day' : ' · night'));
   if (text !== shown) { shown = text; tags.pin.el.textContent = text; }
-  put(tags.pin, facing, far ? -16 : -22);
+  put(tags.pin, facing && !G, far ? -16 : -22);
+  // the places the current goal is about, with how warm they are right now
+  for (let i = 0; i < 2; i++) {
+    const t = tags['g' + i], pl = G && G.g.places[i];
+    if (!pl) { put(t, false, 0); continue; }
+    const c = Math.cos(pl.lat * DEG);
+    t.p.set(c * Math.cos(pl.lon * DEG), Math.sin(pl.lat * DEG), -c * Math.sin(pl.lon * DEG)).multiplyScalar(1.012).applyMatrix4(spinG.matrixWorld);
+    const deg = Math.round(tempAt(pl.lat, Math.round(S.doy), S.tilt)) + ' °C', key = pl.name + deg;
+    if (t.el._t !== key) { t.el._t = key; t.el.innerHTML = `<span>${esc(pl.name)}</span> <b>${deg}</b>`; }
+    const face = V.b.copy(t.p).sub(earth.position).normalize().dot(V.a.copy(camera.position).sub(earth.position).normalize()) > 0.1;
+    put(t, face, 0);
+  }
 }
 
 // ------------------------------------------------------------------ readouts
@@ -3306,6 +3417,7 @@ function readouts(A) {
   set('#eDay', hours <= 0 ? 'none' : hours >= 24 ? '24 hours' : 'about ' + hm(hours));
   set('#eNoon', hours <= 0 ? 'below the horizon' : Math.round(alt) + '° high');
   set('#eDist', (A.r * 149.6).toFixed(1) + ' million km');
+  set('#eTemp', '≈ ' + Math.round(tempAt(S.lat, Math.round(S.doy), S.tilt)) + ' °C');
   set('#eNotice', notice(A));
   set('#eChartText', pinName() + (S.place < 0 ? ' (' + pinWhere() + ')' : '') + ' on ' + dateOf(S.doy) + ': ' + (hours <= 0 ? 'the Sun does not rise.' : hours >= 24 ? 'the Sun does not set.' : 'about ' + hm(hours) + ' of daylight.'));
   drawChart();
@@ -3386,13 +3498,14 @@ function bindStage(canvas) {
 // ------------------------------------------------------------------ interface
 function syncControls() {
   $('#eDate').value = Math.round(S.doy); $('#eTilt').value = S.tilt;
-  $('#eRun').setAttribute('aria-pressed', String(S.running)); $('#eSpin').setAttribute('aria-pressed', String(S.spinning)); $('#eNames').setAttribute('aria-pressed', String(S.names));
+  $('#eRun').setAttribute('aria-pressed', String(S.running)); $('#eSpin').setAttribute('aria-pressed', String(S.spinning)); $('#eNames').setAttribute('aria-pressed', String(S.names)); $('#eHeat').setAttribute('aria-pressed', String(S.heat));
   dirty = true;
 }
 function bindDock() {
   for (const b of root.querySelectorAll('#eViewSeg button')) b.addEventListener('click', () => setView(b.dataset.view));
   $('#eSpin').addEventListener('click', () => { S.spinning = !S.spinning; syncControls(); });
   $('#eNames').addEventListener('click', () => { S.names = !S.names; syncControls(); });
+  $('#eHeat').addEventListener('click', () => { S.heat = !S.heat; syncControls(); });
   $('#eRun').addEventListener('click', () => { S.running = !S.running; syncControls(); });
   $('#eDate').addEventListener('input', e => { S.doy = +e.target.value; S.running = false; $('#eRun').setAttribute('aria-pressed', 'false'); dirty = true; });
   $('#eTilt').addEventListener('input', e => { S.tilt = +e.target.value; dirty = true; });
@@ -3406,6 +3519,7 @@ function buildPanel() {
       <div><dt>Southern half</dt><dd id="eSouth"></dd></div>
       <div><dt id="ePinName">Daylight at your pin</dt><dd id="eDay"></dd></div>
       <div><dt>Sun at midday there</dt><dd id="eNoon"></dd></div>
+      <div><dt>Warmth there (model)</dt><dd id="eTemp"></dd></div>
       <div><dt>Distance to the Sun</dt><dd id="eDist"></dd></div>
     </dl>
     <p class="fact plain"><b>Notice:</b> <span id="eNotice"></span></p>`;
@@ -3416,9 +3530,11 @@ function buildPanel() {
   $('#ePlaces').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) setPlace(+b.dataset.place); });
 }
 function setMode(mode) {
+  if (S.mode === 'play' && mode !== 'play') leaveGame();
   S.mode = mode;
   for (const t of root.querySelectorAll('#eTabs button')) t.setAttribute('aria-selected', String(t.dataset.mode === mode));
-  $('#eExplore').hidden = mode !== 'explore'; $('#eTour').hidden = mode !== 'tour'; $('#eQuiz').hidden = mode !== 'quiz';
+  $('#eExplore').hidden = mode !== 'explore'; $('#eTour').hidden = mode !== 'tour'; $('#eQuiz').hidden = mode !== 'quiz'; $('#ePlay').hidden = mode !== 'play';
+  if (mode === 'play') enterGame();
   if (mode === 'tour') tourGo(0);
   if (mode === 'quiz') { S.quiz = null; renderQuiz(); }
   if (mode === 'explore') { S.running = false; syncControls(); }
@@ -3475,6 +3591,97 @@ function quizAsk() {
   TASKS[Q.i].setup(); setView('close'); syncControls(); renderQuiz();
 }
 
+// ------------------------------------------------------------------ game: only the tilt is yours, the year runs by itself
+const BUD = { name: 'Budapest', lat: 47.5, lon: 19.04 }, TRO = { name: 'Tromsø', lat: 69.65, lon: 18.96 };
+const NPOLE = { name: 'North Pole', lat: 89, lon: 0 }, EQ = { name: 'Singapore', lat: 1.35, lon: 103.82 };
+const yr = pl => yearOf(pl.lat, S.tilt);
+const GOALS = [
+  { task: 'Make the seasons disappear.', goal: 'Summer and winter in Budapest should be the same temperature.', start: REAL_TILT, places: [BUD],
+    check: () => yr(BUD).max - yr(BUD).min < 3,
+    why: 'With no tilt the Sun stands over the equator all year. Neither half of the Earth ever leans toward it, so every day is as warm as any other.' },
+  { task: 'Make the North Pole hotter than the equator.', goal: 'Look at the warmest day of the year at each place.', start: 0, places: [NPOLE, EQ],
+    check: () => yr(NPOLE).max > yr(EQ).max,
+    why: 'With a big tilt the pole faces the Sun all day in summer, and the Sun does not set for months. All that sunshine heats it up even more than the equator.' },
+  { task: 'Give Budapest a winter without frost.', goal: 'Its coldest day should stay above 0 °C, but it should still have seasons.', start: 45, places: [BUD],
+    check: () => yr(BUD).min > 0 && yr(BUD).max - yr(BUD).min >= 5,
+    why: 'With less tilt the winter half turns away from the Sun less: shorter nights and a higher Sun, so the winter is milder. The summer gets cooler too.' },
+  { task: 'Make summer in Tromsø hotter than in Budapest.', goal: 'Tromsø is far up in the north, inside the Arctic Circle.', start: 10, places: [TRO, BUD],
+    check: () => yr(TRO).max > yr(BUD).max,
+    why: 'The bigger the tilt, the further summer sunshine reaches toward the poles. In the far north the Sun then shines day and night, so it can get warmer than further south.' },
+  { task: 'Find the real Earth again.', goal: 'Budapest: about −4 °C on its coldest days and about 20 °C on its warmest.', start: 45, places: [BUD],
+    check: () => Math.abs(yr(BUD).min + 4) <= 1.5 && Math.abs(yr(BUD).max - 20) <= 1.5,
+    why: 'You found the real tilt of the Earth, about 23.4 degrees. That lean gives Budapest its cold winters and warm summers.' }
+];
+let G = null, gBefore = null;
+
+function gpanel(html) { $('#ePlay').innerHTML = html; }
+function lockDock(on) {
+  $('#eRun').disabled = on; $('#eDate').disabled = on; $('#eTiltReset').disabled = on; $('#eTilt').disabled = false;
+}
+function enterGame() {
+  gBefore = { heat: S.heat, running: S.running, tilt: S.tilt };
+  S.heat = true; G = null; setView('close'); syncControls(); gIntro();
+}
+function leaveGame() {
+  G = null; lockDock(false);
+  if (gBefore) { S.heat = gBefore.heat; S.running = gBefore.running; S.tilt = gBefore.tilt; }
+  syncControls();
+}
+function gIntro() {
+  G = null; lockDock(false);
+  gpanel(`<article class="card"><p class="kicker">Game</p><h2>Tilt the Earth</h2>
+      <p>The colours on the globe show how warm each part of the Earth is. The year runs by itself. Your only control is the tilt: change it and watch the warmth move around the Earth.</p>
+      <p class="note">${GOALS.length} goals. Each one can be reached with the tilt slider alone.</p>
+      <div class="row"><button type="button" class="btn primary" id="gsStart">Start</button></div></article>
+    <div class="legendcard"><span>cold</span><i class="heatbar"></i><span>hot</span></div>`);
+  $('#gsStart').addEventListener('click', () => gStart(0));
+}
+function gStart(k) {
+  const g = GOALS[k];
+  G = { k, g, state: 'run', hold: 0, rowKey: '' };
+  S.tilt = g.start; S.running = true; S.spinning = true;
+  lockDock(true); syncControls();
+  gpanel(`<article class="card gs" aria-live="polite"><p class="kicker">Challenge ${k + 1} of ${GOALS.length}</p>
+      <h2>${esc(g.task)}</h2><p class="note">${esc(g.goal)}</p>
+      <ul class="targets" id="gsTargets"></ul>
+      <div id="gsWin" hidden><p class="verdict good">That does it.</p><p>${esc(g.why)}</p>
+        <div class="row"><button type="button" class="btn primary" id="gsNext">${k + 1 < GOALS.length ? 'Next goal' : 'See the end'}</button></div></div>
+      <div class="row" id="gsRun"><button type="button" class="btn" id="gsQuit">Stop</button></div></article>
+    <p class="note">Move the tilt slider under the Earth. The places are marked on the globe.</p>`);
+  $('#gsQuit').addEventListener('click', gIntro);
+  $('#gsNext').addEventListener('click', () => (k + 1 < GOALS.length ? gStart(k + 1) : gEnd()));
+  gRows(true);
+}
+function gRows(force) {
+  const doy = Math.round(S.doy);
+  const rows = G.g.places.map(pl => { const y = yr(pl); return { pl, lo: Math.round(y.min), hi: Math.round(y.max), now: Math.round(tempAt(pl.lat, doy, S.tilt)) }; });
+  const key = rows.map(r => r.lo + ',' + r.hi + ',' + r.now).join('|') + G.state;
+  if (!force && key === G.rowKey) return;
+  G.rowKey = key;
+  $('#gsTargets').innerHTML = rows.map(r => `<li class="${G.state === 'won' ? 'ok' : ''}"><span class="tplace">${esc(r.pl.name)}</span>
+      <span class="tyear"><span class="tcell"><i aria-hidden="true">❄️</i><span>coldest</span> <b>${r.lo} °C</b></span><span class="tcell"><i aria-hidden="true">☀️</i><span>warmest</span> <b>${r.hi} °C</b></span><span class="tcell"><span>now</span> <b>${r.now} °C</b></span></span>
+      <span class="tok">${G.state === 'won' ? '✓' : ''}</span></li>`).join('');
+}
+function gameStep(dt) {
+  if (!G || !$('#gsTargets')) return;
+  if (G.state === 'run') {
+    G.hold = G.g.check() ? G.hold + dt : 0;
+    if (G.hold > 0.6) {
+      G.state = 'won'; S.running = false; syncControls();
+      $('#gsWin').hidden = false; $('#gsRun').hidden = true; $('.card.gs').classList.add('won');
+    }
+  }
+  gRows(false);
+}
+function gEnd() {
+  G = null; lockDock(false); S.tilt = REAL_TILT; S.running = true; syncControls();
+  gpanel(`<article class="card" aria-live="polite"><p class="kicker">Game</p><h2>All ${GOALS.length} goals done</h2>
+      <p>The tilt decides how strong the seasons are. No tilt, no seasons. A small tilt gives mild winters and cool summers. A big tilt gives hot summers even at the poles and harsh winters everywhere else.</p>
+      <div class="row"><button type="button" class="btn primary" id="gsAgain">Play again</button><button type="button" class="btn" id="gsExplore">Back to exploring</button></div></article>`);
+  $('#gsAgain').addEventListener('click', () => gStart(0));
+  $('#gsExplore').addEventListener('click', () => setMode('explore'));
+}
+
 // ------------------------------------------------------------------ start when first shown
 LAB.on.seasons = () => {
   if (!window.THREE) { $('#eHint').textContent = 'The 3D library did not load. Check your connection and reload.'; return; }
@@ -3484,7 +3691,7 @@ LAB.on.seasons = () => {
 if (LAB.active === 'seasons') LAB.on.seasons();
 
 // test hooks
-window.earthLab = { S, sunAt, dayHours, setMode, setView, setPlace, setDate, pickGlobe, TASKS, redraw: () => { dirty = true; },
+window.earthLab = { S, sunAt, dayHours, tempAt, yearOf, GOALS, get G() { return G; }, get heatTex() { return heatTex; }, get globe() { return globe; }, setMode, setView, setPlace, setDate, pickGlobe, TASKS, redraw: () => { dirty = true; },
   step: () => { const n = performance.now(); last = n - 16; const raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; try { tick(n); } finally { window.requestAnimationFrame = raf; } } };
 })();
 

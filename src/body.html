@@ -16,7 +16,6 @@
     <svg class="leaders" id="leaders" aria-hidden="true"></svg>
     <div class="labels" id="labels"></div>
     <div class="orient" aria-hidden="true"><span>&larr; the owner's right</span><span>the owner's left &rarr;</span></div>
-    <p class="o2key" id="o2key"><i></i>Each dot is oxygen. A cell leaves the lungs with 4 and comes back with about 3.</p>
     <p class="hint" id="hint">Drag to turn &middot; scroll or pinch to zoom &middot; click a part</p>
     <div class="toast" id="toast" role="status" hidden></div>
     <div class="hud" id="hud" hidden>
@@ -58,9 +57,9 @@
       <span class="glabel">View</span>
       <div class="ctl">
         <div class="seg" id="viewSeg" role="group" aria-label="View">
-          <button type="button" id="vWhole" data-view="whole" aria-pressed="true">Whole</button>
+          <button type="button" id="vWhole" data-view="whole" aria-pressed="false">Whole</button>
           <button type="button" id="vCut" data-view="cut" aria-pressed="false">Cut open</button>
-          <button type="button" id="vGlass" data-view="glass" aria-pressed="false">See-through</button>
+          <button type="button" id="vGlass" data-view="glass" aria-pressed="true">See-through</button>
         </div>
         <label class="slider off" id="cutWrap"><span>Cut depth</span><input type="range" id="cutDepth" min="0" max="100" value="52" disabled></label>
       </div>
@@ -70,8 +69,7 @@
       <div class="ctl">
         <button type="button" class="tog" id="tLabels" aria-pressed="true">Names</button>
         <button type="button" class="tog" id="tOxy" aria-pressed="true">Textbook colours</button>
-        <button type="button" class="tog" id="tBody" aria-pressed="false">Body</button>
-        <button type="button" class="tog" id="tO2" aria-pressed="true">Oxygen</button>
+        <button type="button" class="tog" id="tBody" aria-pressed="true">Body</button>
       </div>
     </div>
     <div class="group monitor">
@@ -118,6 +116,7 @@
     <div class="orient" aria-hidden="true"><span>Not to scale: sizes, distances and spin speed</span><span></span></div>
     <p class="hint" id="eHint">Drag to turn &middot; scroll or pinch to zoom &middot; click the Earth to move your pin</p>
     <div class="toast" id="eToast" role="status" hidden></div>
+    <div class="elegend" id="eLegend" hidden><span>&minus;40 &deg;C</span><i class="heatbar"></i><span>+50 &deg;C</span></div>
   </section>
 
   <section class="dock" aria-label="Model controls">
@@ -130,6 +129,7 @@
         </div>
         <button type="button" class="tog" id="eSpin" aria-pressed="true">Spin</button>
         <button type="button" class="tog" id="eNames" aria-pressed="true">Names</button>
+        <button type="button" class="tog" id="eHeat" aria-pressed="false">Warmth</button>
       </div>
     </div>
     <div class="group">
@@ -161,6 +161,7 @@
         <button type="button" role="tab" id="eTabExplore" data-mode="explore" aria-selected="true">Explore</button>
         <button type="button" role="tab" id="eTabTour" data-mode="tour" aria-selected="false">Why seasons?</button>
         <button type="button" role="tab" id="eTabQuiz" data-mode="quiz" aria-selected="false">Challenges</button>
+        <button type="button" role="tab" id="eTabPlay" data-mode="play" aria-selected="false">Game</button>
       </nav>
     </header>
     <div class="mode" id="eExplore">
@@ -169,6 +170,7 @@
     </div>
     <div class="mode" id="eTour" hidden></div>
     <div class="mode" id="eQuiz" hidden></div>
+    <div class="mode" id="ePlay" hidden></div>
   </aside>
 </div>
 </div>

@@ -38,6 +38,41 @@ function seasons(lam, tilt) {
   return [['spring', 'summer', 'autumn', 'winter'][q], ['autumn', 'winter', 'spring', 'summer'][q]];
 }
 
+// ------------------------------------------------------------------ warmth: a simple model of how warm each latitude is
+// Sunshine reaching flat ground over a whole day, mixed with the yearly average (land and sea warm up and cool down slowly)
+// and read a month late, because the warmest weeks come after the longest day. Same for every longitude: no land or sea.
+const LAG = 30;
+function sunshine(lat, A) {
+  const p = clamp(lat, -89.9, 89.9) * DEG, d = A.dec, x = -Math.tan(p) * Math.tan(d);
+  const h0 = x >= 1 ? 0 : x <= -1 ? Math.PI : Math.acos(x);
+  return 1361 / (A.r * A.r) / Math.PI * (h0 * Math.sin(p) * Math.sin(d) + Math.cos(p) * Math.cos(d) * Math.sin(h0));
+}
+const warmth = (mean, now) => -45 + 0.18 * (0.65 * mean + 0.35 * now);
+const yearCache = new Map();
+function yearOf(lat, tilt) {                                    // yearly mean sunshine, and the coldest and warmest of the year
+  const key = lat.toFixed(2) + '|' + tilt.toFixed(1);
+  let y = yearCache.get(key);
+  if (y) return y;
+  const q = [];
+  for (let d = 1; d <= 365; d += 3) q.push(sunshine(lat, sunAt(d, tilt)));
+  const mean = q.reduce((a, b) => a + b, 0) / q.length;
+  y = { mean, min: warmth(mean, Math.min(...q)), max: warmth(mean, Math.max(...q)) };
+  if (yearCache.size > 6000) yearCache.clear();
+  yearCache.set(key, y);
+  return y;
+}
+const tempAt = (lat, doy, tilt) => warmth(yearOf(lat, tilt).mean, sunshine(lat, sunAt(doy - LAG, tilt)));
+// cold purple and blue through pale to yellow, orange and red
+const HEAT = [[-40, [70, 40, 150]], [-20, [45, 105, 215]], [-5, [140, 205, 240]], [5, [225, 240, 225]], [15, [242, 214, 74]], [25, [240, 138, 44]], [35, [212, 42, 30]], [50, [122, 12, 28]]];
+function heatColor(t) {
+  if (t <= HEAT[0][0]) return HEAT[0][1];
+  for (let i = 1; i < HEAT.length; i++) if (t <= HEAT[i][0]) {
+    const [t0, a] = HEAT[i - 1], [t1, b] = HEAT[i], k = (t - t0) / (t1 - t0);
+    return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+  }
+  return HEAT[HEAT.length - 1][1];
+}
+
 // ------------------------------------------------------------------ content
 const PLACES = [['Tromsø', 69.65, 18.96], ['Amsterdam', 52.37, 4.9], ['Budapest', 47.5, 19.04], ['Singapore', 1.35, 103.82], ['Sydney', -33.87, 151.21], ['Ushuaia', -54.8, -68.3]];
 const TOUR = [
@@ -89,13 +124,13 @@ const now0 = new Date();
 const S = {
   mode: 'explore', view: 'close', doy: doyOf(now0.getMonth(), now0.getDate()), tilt: REAL_TILT,
   lat: PLACES[1][1], lon: PLACES[1][2], place: 1, spin: 0, spinning: true, running: false, names: true,
-  hour: 12, lit: true, tour: 0, quiz: null, touched: false
+  hour: 12, lit: true, tour: 0, quiz: null, touched: false, heat: false
 };
 const pinName = () => (S.place >= 0 ? PLACES[S.place][0] : 'Your pin');
 const pinWhere = () => Math.abs(S.lat).toFixed(0) + '°' + (S.lat >= 0 ? 'N' : 'S') + ', ' + Math.abs(S.lon).toFixed(0) + '°' + (S.lon >= 0 ? 'E' : 'W');
 
 // ------------------------------------------------------------------ 3D
-let renderer, scene, camera, earth, tiltG, spinG, globe, ring, pin, rays, beads, started = false;
+let renderer, scene, camera, earth, tiltG, spinG, globe, ring, pin, rays, beads, heatTex, started = false;
 let V, cam;                                       // scratch vectors and camera state, created once THREE is known to exist
 const tags = {};
 
@@ -158,14 +193,18 @@ function init() {
   tag('sun', 'Sun').p.set(0, 2.3, 0);
   tag('pole', 'North Pole');
   tag('pin', '', 'pill pin');
+  tag('g0', '', 'pill goal'); tag('g1', '', 'pill goal');
 
   // the Earth: position on the orbit -> lean of the axis -> daily spin
   earth = new THREE.Group(); tiltG = new THREE.Group(); spinG = new THREE.Group();
   scene.add(earth); earth.add(tiltG); tiltG.add(spinG);
+  // one column of colours, south pole at the bottom: how warm each latitude is today
+  heatTex = new THREE.DataTexture(new Uint8Array(256 * 4), 1, 256, THREE.RGBAFormat);
+  heatTex.magFilter = heatTex.minFilter = THREE.LinearFilter;
   globe = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), new THREE.ShaderMaterial({
-    uniforms: { map: { value: earthTexture() }, sunDir: { value: V.sun } },
+    uniforms: { map: { value: earthTexture() }, sunDir: { value: V.sun }, heatMap: { value: heatTex }, heat: { value: 0 } },
     vertexShader: 'varying vec2 vUv; varying vec3 vN; void main(){ vUv = uv; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: 'uniform sampler2D map; uniform vec3 sunDir; varying vec2 vUv; varying vec3 vN; void main(){ float d = dot(normalize(vN), sunDir); float day = smoothstep(-0.05, 0.08, d); vec3 tex = texture2D(map, vUv).rgb; gl_FragColor = vec4(mix(tex * vec3(0.13, 0.16, 0.28), tex * (0.6 + 0.55 * clamp(d, 0.0, 1.0)), day), 1.0); }'
+    fragmentShader: 'uniform sampler2D map; uniform sampler2D heatMap; uniform float heat; uniform vec3 sunDir; varying vec2 vUv; varying vec3 vN; void main(){ float d = dot(normalize(vN), sunDir); float day = smoothstep(-0.05, 0.08, d); vec3 tex = texture2D(map, vUv).rgb; vec3 hc = texture2D(heatMap, vec2(0.5, vUv.y)).rgb; float lum = dot(tex, vec3(0.3, 0.5, 0.2)); vec3 base = mix(tex, hc * (0.72 + 0.4 * lum), 0.82 * heat); vec3 night = base * mix(vec3(0.13, 0.16, 0.28), vec3(0.5), heat); gl_FragColor = vec4(mix(night, base * (0.6 + 0.55 * clamp(d, 0.0, 1.0)), day), 1.0); }'
   }));
   spinG.add(globe);
   // the circle your pin travels in one day: yellow where it is in sunlight, dark blue where it is night
@@ -236,6 +275,22 @@ function apply() {
   return A;
 }
 
+let heatKey = '';
+function paintHeat() {
+  globe.material.uniforms.heat.value = S.heat ? 1 : 0;
+  $('#eLegend').hidden = !S.heat;
+  if (!S.heat) return;
+  const key = Math.round(S.doy) + '|' + S.tilt.toFixed(1);
+  if (key === heatKey) return;
+  heatKey = key;
+  const px = heatTex.image.data;
+  for (let i = 0; i < 256; i++) {
+    const c = heatColor(tempAt(-90 + (180 * (i + 0.5)) / 256, Math.round(S.doy), S.tilt));
+    px[i * 4] = c[0]; px[i * 4 + 1] = c[1]; px[i * 4 + 2] = c[2]; px[i * 4 + 3] = 255;
+  }
+  heatTex.needsUpdate = true;
+}
+
 let last = 0, dirty = true, shown = '';
 function tick(now) {
   if (LAB.active !== 'seasons') { last = now; requestAnimationFrame(tick); return; }
@@ -243,6 +298,8 @@ function tick(now) {
   if (S.running) { S.doy += dt * 12; if (S.doy >= 366) S.doy -= 365; $('#eDate').value = Math.round(S.doy); dirty = true; }
   if (S.spinning) S.spin = (S.spin + dt * Math.PI * 2 / 10) % (Math.PI * 2);
   const A = apply();
+  paintHeat();
+  if (G) gameStep(dt);
   placeCamera(dt);
   renderer.render(scene, camera);
   updateTags();
@@ -280,7 +337,18 @@ function updateTags() {
   const hh = Math.floor(S.hour), mm = Math.floor((S.hour - hh) * 60);
   const text = pinName() + (far ? '' : ' · ' + String(hh).padStart(2, '0') + ':' + String(mm - (mm % 10)).padStart(2, '0') + (S.lit ? ' · day' : ' · night'));
   if (text !== shown) { shown = text; tags.pin.el.textContent = text; }
-  put(tags.pin, facing, far ? -16 : -22);
+  put(tags.pin, facing && !G, far ? -16 : -22);
+  // the places the current goal is about, with how warm they are right now
+  for (let i = 0; i < 2; i++) {
+    const t = tags['g' + i], pl = G && G.g.places[i];
+    if (!pl) { put(t, false, 0); continue; }
+    const c = Math.cos(pl.lat * DEG);
+    t.p.set(c * Math.cos(pl.lon * DEG), Math.sin(pl.lat * DEG), -c * Math.sin(pl.lon * DEG)).multiplyScalar(1.012).applyMatrix4(spinG.matrixWorld);
+    const deg = Math.round(tempAt(pl.lat, Math.round(S.doy), S.tilt)) + ' °C', key = pl.name + deg;
+    if (t.el._t !== key) { t.el._t = key; t.el.innerHTML = `<span>${esc(pl.name)}</span> <b>${deg}</b>`; }
+    const face = V.b.copy(t.p).sub(earth.position).normalize().dot(V.a.copy(camera.position).sub(earth.position).normalize()) > 0.1;
+    put(t, face, 0);
+  }
 }
 
 // ------------------------------------------------------------------ readouts
@@ -302,6 +370,7 @@ function readouts(A) {
   set('#eDay', hours <= 0 ? 'none' : hours >= 24 ? '24 hours' : 'about ' + hm(hours));
   set('#eNoon', hours <= 0 ? 'below the horizon' : Math.round(alt) + '° high');
   set('#eDist', (A.r * 149.6).toFixed(1) + ' million km');
+  set('#eTemp', '≈ ' + Math.round(tempAt(S.lat, Math.round(S.doy), S.tilt)) + ' °C');
   set('#eNotice', notice(A));
   set('#eChartText', pinName() + (S.place < 0 ? ' (' + pinWhere() + ')' : '') + ' on ' + dateOf(S.doy) + ': ' + (hours <= 0 ? 'the Sun does not rise.' : hours >= 24 ? 'the Sun does not set.' : 'about ' + hm(hours) + ' of daylight.'));
   drawChart();
@@ -382,13 +451,14 @@ function bindStage(canvas) {
 // ------------------------------------------------------------------ interface
 function syncControls() {
   $('#eDate').value = Math.round(S.doy); $('#eTilt').value = S.tilt;
-  $('#eRun').setAttribute('aria-pressed', String(S.running)); $('#eSpin').setAttribute('aria-pressed', String(S.spinning)); $('#eNames').setAttribute('aria-pressed', String(S.names));
+  $('#eRun').setAttribute('aria-pressed', String(S.running)); $('#eSpin').setAttribute('aria-pressed', String(S.spinning)); $('#eNames').setAttribute('aria-pressed', String(S.names)); $('#eHeat').setAttribute('aria-pressed', String(S.heat));
   dirty = true;
 }
 function bindDock() {
   for (const b of root.querySelectorAll('#eViewSeg button')) b.addEventListener('click', () => setView(b.dataset.view));
   $('#eSpin').addEventListener('click', () => { S.spinning = !S.spinning; syncControls(); });
   $('#eNames').addEventListener('click', () => { S.names = !S.names; syncControls(); });
+  $('#eHeat').addEventListener('click', () => { S.heat = !S.heat; syncControls(); });
   $('#eRun').addEventListener('click', () => { S.running = !S.running; syncControls(); });
   $('#eDate').addEventListener('input', e => { S.doy = +e.target.value; S.running = false; $('#eRun').setAttribute('aria-pressed', 'false'); dirty = true; });
   $('#eTilt').addEventListener('input', e => { S.tilt = +e.target.value; dirty = true; });
@@ -402,6 +472,7 @@ function buildPanel() {
       <div><dt>Southern half</dt><dd id="eSouth"></dd></div>
       <div><dt id="ePinName">Daylight at your pin</dt><dd id="eDay"></dd></div>
       <div><dt>Sun at midday there</dt><dd id="eNoon"></dd></div>
+      <div><dt>Warmth there (model)</dt><dd id="eTemp"></dd></div>
       <div><dt>Distance to the Sun</dt><dd id="eDist"></dd></div>
     </dl>
     <p class="fact plain"><b>Notice:</b> <span id="eNotice"></span></p>`;
@@ -412,9 +483,11 @@ function buildPanel() {
   $('#ePlaces').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) setPlace(+b.dataset.place); });
 }
 function setMode(mode) {
+  if (S.mode === 'play' && mode !== 'play') leaveGame();
   S.mode = mode;
   for (const t of root.querySelectorAll('#eTabs button')) t.setAttribute('aria-selected', String(t.dataset.mode === mode));
-  $('#eExplore').hidden = mode !== 'explore'; $('#eTour').hidden = mode !== 'tour'; $('#eQuiz').hidden = mode !== 'quiz';
+  $('#eExplore').hidden = mode !== 'explore'; $('#eTour').hidden = mode !== 'tour'; $('#eQuiz').hidden = mode !== 'quiz'; $('#ePlay').hidden = mode !== 'play';
+  if (mode === 'play') enterGame();
   if (mode === 'tour') tourGo(0);
   if (mode === 'quiz') { S.quiz = null; renderQuiz(); }
   if (mode === 'explore') { S.running = false; syncControls(); }
@@ -471,6 +544,97 @@ function quizAsk() {
   TASKS[Q.i].setup(); setView('close'); syncControls(); renderQuiz();
 }
 
+// ------------------------------------------------------------------ game: only the tilt is yours, the year runs by itself
+const BUD = { name: 'Budapest', lat: 47.5, lon: 19.04 }, TRO = { name: 'Tromsø', lat: 69.65, lon: 18.96 };
+const NPOLE = { name: 'North Pole', lat: 89, lon: 0 }, EQ = { name: 'Singapore', lat: 1.35, lon: 103.82 };
+const yr = pl => yearOf(pl.lat, S.tilt);
+const GOALS = [
+  { task: 'Make the seasons disappear.', goal: 'Summer and winter in Budapest should be the same temperature.', start: REAL_TILT, places: [BUD],
+    check: () => yr(BUD).max - yr(BUD).min < 3,
+    why: 'With no tilt the Sun stands over the equator all year. Neither half of the Earth ever leans toward it, so every day is as warm as any other.' },
+  { task: 'Make the North Pole hotter than the equator.', goal: 'Look at the warmest day of the year at each place.', start: 0, places: [NPOLE, EQ],
+    check: () => yr(NPOLE).max > yr(EQ).max,
+    why: 'With a big tilt the pole faces the Sun all day in summer, and the Sun does not set for months. All that sunshine heats it up even more than the equator.' },
+  { task: 'Give Budapest a winter without frost.', goal: 'Its coldest day should stay above 0 °C, but it should still have seasons.', start: 45, places: [BUD],
+    check: () => yr(BUD).min > 0 && yr(BUD).max - yr(BUD).min >= 5,
+    why: 'With less tilt the winter half turns away from the Sun less: shorter nights and a higher Sun, so the winter is milder. The summer gets cooler too.' },
+  { task: 'Make summer in Tromsø hotter than in Budapest.', goal: 'Tromsø is far up in the north, inside the Arctic Circle.', start: 10, places: [TRO, BUD],
+    check: () => yr(TRO).max > yr(BUD).max,
+    why: 'The bigger the tilt, the further summer sunshine reaches toward the poles. In the far north the Sun then shines day and night, so it can get warmer than further south.' },
+  { task: 'Find the real Earth again.', goal: 'Budapest: about −4 °C on its coldest days and about 20 °C on its warmest.', start: 45, places: [BUD],
+    check: () => Math.abs(yr(BUD).min + 4) <= 1.5 && Math.abs(yr(BUD).max - 20) <= 1.5,
+    why: 'You found the real tilt of the Earth, about 23.4 degrees. That lean gives Budapest its cold winters and warm summers.' }
+];
+let G = null, gBefore = null;
+
+function gpanel(html) { $('#ePlay').innerHTML = html; }
+function lockDock(on) {
+  $('#eRun').disabled = on; $('#eDate').disabled = on; $('#eTiltReset').disabled = on; $('#eTilt').disabled = false;
+}
+function enterGame() {
+  gBefore = { heat: S.heat, running: S.running, tilt: S.tilt };
+  S.heat = true; G = null; setView('close'); syncControls(); gIntro();
+}
+function leaveGame() {
+  G = null; lockDock(false);
+  if (gBefore) { S.heat = gBefore.heat; S.running = gBefore.running; S.tilt = gBefore.tilt; }
+  syncControls();
+}
+function gIntro() {
+  G = null; lockDock(false);
+  gpanel(`<article class="card"><p class="kicker">Game</p><h2>Tilt the Earth</h2>
+      <p>The colours on the globe show how warm each part of the Earth is. The year runs by itself. Your only control is the tilt: change it and watch the warmth move around the Earth.</p>
+      <p class="note">${GOALS.length} goals. Each one can be reached with the tilt slider alone.</p>
+      <div class="row"><button type="button" class="btn primary" id="gsStart">Start</button></div></article>
+    <div class="legendcard"><span>cold</span><i class="heatbar"></i><span>hot</span></div>`);
+  $('#gsStart').addEventListener('click', () => gStart(0));
+}
+function gStart(k) {
+  const g = GOALS[k];
+  G = { k, g, state: 'run', hold: 0, rowKey: '' };
+  S.tilt = g.start; S.running = true; S.spinning = true;
+  lockDock(true); syncControls();
+  gpanel(`<article class="card gs" aria-live="polite"><p class="kicker">Challenge ${k + 1} of ${GOALS.length}</p>
+      <h2>${esc(g.task)}</h2><p class="note">${esc(g.goal)}</p>
+      <ul class="targets" id="gsTargets"></ul>
+      <div id="gsWin" hidden><p class="verdict good">That does it.</p><p>${esc(g.why)}</p>
+        <div class="row"><button type="button" class="btn primary" id="gsNext">${k + 1 < GOALS.length ? 'Next goal' : 'See the end'}</button></div></div>
+      <div class="row" id="gsRun"><button type="button" class="btn" id="gsQuit">Stop</button></div></article>
+    <p class="note">Move the tilt slider under the Earth. The places are marked on the globe.</p>`);
+  $('#gsQuit').addEventListener('click', gIntro);
+  $('#gsNext').addEventListener('click', () => (k + 1 < GOALS.length ? gStart(k + 1) : gEnd()));
+  gRows(true);
+}
+function gRows(force) {
+  const doy = Math.round(S.doy);
+  const rows = G.g.places.map(pl => { const y = yr(pl); return { pl, lo: Math.round(y.min), hi: Math.round(y.max), now: Math.round(tempAt(pl.lat, doy, S.tilt)) }; });
+  const key = rows.map(r => r.lo + ',' + r.hi + ',' + r.now).join('|') + G.state;
+  if (!force && key === G.rowKey) return;
+  G.rowKey = key;
+  $('#gsTargets').innerHTML = rows.map(r => `<li class="${G.state === 'won' ? 'ok' : ''}"><span class="tplace">${esc(r.pl.name)}</span>
+      <span class="tyear"><span class="tcell"><i aria-hidden="true">❄️</i><span>coldest</span> <b>${r.lo} °C</b></span><span class="tcell"><i aria-hidden="true">☀️</i><span>warmest</span> <b>${r.hi} °C</b></span><span class="tcell"><span>now</span> <b>${r.now} °C</b></span></span>
+      <span class="tok">${G.state === 'won' ? '✓' : ''}</span></li>`).join('');
+}
+function gameStep(dt) {
+  if (!G || !$('#gsTargets')) return;
+  if (G.state === 'run') {
+    G.hold = G.g.check() ? G.hold + dt : 0;
+    if (G.hold > 0.6) {
+      G.state = 'won'; S.running = false; syncControls();
+      $('#gsWin').hidden = false; $('#gsRun').hidden = true; $('.card.gs').classList.add('won');
+    }
+  }
+  gRows(false);
+}
+function gEnd() {
+  G = null; lockDock(false); S.tilt = REAL_TILT; S.running = true; syncControls();
+  gpanel(`<article class="card" aria-live="polite"><p class="kicker">Game</p><h2>All ${GOALS.length} goals done</h2>
+      <p>The tilt decides how strong the seasons are. No tilt, no seasons. A small tilt gives mild winters and cool summers. A big tilt gives hot summers even at the poles and harsh winters everywhere else.</p>
+      <div class="row"><button type="button" class="btn primary" id="gsAgain">Play again</button><button type="button" class="btn" id="gsExplore">Back to exploring</button></div></article>`);
+  $('#gsAgain').addEventListener('click', () => gStart(0));
+  $('#gsExplore').addEventListener('click', () => setMode('explore'));
+}
+
 // ------------------------------------------------------------------ start when first shown
 LAB.on.seasons = () => {
   if (!window.THREE) { $('#eHint').textContent = 'The 3D library did not load. Check your connection and reload.'; return; }
@@ -480,6 +644,6 @@ LAB.on.seasons = () => {
 if (LAB.active === 'seasons') LAB.on.seasons();
 
 // test hooks
-window.earthLab = { S, sunAt, dayHours, setMode, setView, setPlace, setDate, pickGlobe, TASKS, redraw: () => { dirty = true; },
+window.earthLab = { S, sunAt, dayHours, tempAt, yearOf, GOALS, get G() { return G; }, get heatTex() { return heatTex; }, get globe() { return globe; }, setMode, setView, setPlace, setDate, pickGlobe, TASKS, redraw: () => { dirty = true; },
   step: () => { const n = performance.now(); last = n - 16; const raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; try { tick(n); } finally { window.requestAnimationFrame = raf; } } };
 })();
