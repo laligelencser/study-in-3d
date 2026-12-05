@@ -28,6 +28,7 @@ const page = [
   '<script>', r('matter.js'), '</script>', ...lookJs('matter'),
   '<script>', r('plates.js'), '</script>', ...lookJs('plates'),
   '<script>', r('immune-sim.js'), '</script>',
+  '<script>', r('immune-body.js'), '</script>',
   '<script>', r('immune.js'), '</script>', ...lookJs('immune'), ''
 ].join('\n');
 fs.mkdirSync(path.join(__dirname, 'dist'), { recursive: true });

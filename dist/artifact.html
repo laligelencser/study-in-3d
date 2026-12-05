@@ -574,6 +574,9 @@ kbd { display: inline-block; min-width: 1.3em; padding: 0 6px; border: 1px solid
 /* the two germs: a green rod and a purple ball, as on the model */
 .im-sw { display: inline-block; width: 20px; height: 11px; border-radius: 6px; background: #6cb043; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.18); }
 .im-sw.t1 { width: 14px; height: 14px; border-radius: 50%; background: #9a63d6; }
+/* the two that are breathed in: a pink pair of balls, and a virus with knobs all over it */
+.im-sw.t2 { width: 22px; height: 12px; border-radius: 0; box-shadow: none; background: radial-gradient(circle at 27% 50%, #e0489a 5.4px, transparent 6px), radial-gradient(circle at 73% 50%, #e0489a 5.4px, transparent 6px); }
+.im-sw.t3 { width: 11px; height: 11px; margin: 0 4px; border-radius: 50%; box-shadow: none; background: #e8502a; outline: 2.5px dotted #e8502a; outline-offset: 1px; }
 
 /* germs in (above the wound) and the vaccine (on the skin) */
 .im-chip { position: absolute; top: 0; left: 0; display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 10px; white-space: nowrap; border: 1px solid var(--line); border-radius: 999px;
@@ -583,6 +586,11 @@ kbd { display: inline-block; min-width: 1.3em; padding: 0 6px; border: 1px solid
 .im-chip button { display: inline-grid; place-items: center; width: 36px; height: 34px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); touch-action: manipulation; }
 .im-chip button:hover { border-color: var(--ink); background: var(--line-2); }
 .im-chip button:active { transform: scale(0.94); }
+/* the other place is busy: these germs have to wait */
+.im-chip.off button[data-t] { opacity: 0.35; }
+/* the magnifier: from the whole body to the close-up of this place */
+.im-chip .im-lens { display: none; border-color: transparent; background: transparent; }
+.fx[data-scale="body"] .im-chip .im-lens { display: inline-grid; }
 .im-in.im-new { border-color: var(--hi); box-shadow: 0 0 0 0 color-mix(in srgb, var(--hi) 60%, transparent); animation: im-new 1.8s ease-out infinite; }
 @keyframes im-new { to { box-shadow: 0 0 0 12px transparent; } }
 @media (prefers-reduced-motion: reduce) { .im-in.im-new { animation: none; } }
@@ -598,6 +606,8 @@ kbd { display: inline-block; min-width: 1.3em; padding: 0 6px; border: 1px solid
 .im-thermo em { grid-column: 1 / -1; display: flex; align-items: center; gap: 5px; font-style: normal; font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .im-thermo em u { text-decoration: none; min-width: 22px; }
 .im-thermo .im-sw { transform: scale(0.72); }
+.im-thermo em small { display: inline-flex; align-items: center; gap: 3px; font-size: inherit; }
+.im-thermo em small[hidden] { display: none; }
 
 /* time, under the picture */
 .im-time { position: absolute; top: 0; left: 0; display: inline-flex; align-items: center; gap: 6px; padding: 3px; white-space: nowrap; border: 1px solid var(--line); border-radius: 999px;
@@ -609,9 +619,9 @@ kbd { display: inline-block; min-width: 1.3em; padding: 0 6px; border: 1px solid
 .im-play i { display: block; box-sizing: border-box; width: 0; height: 0; margin-left: 3px; border-left: 12px solid currentColor; border-top: 8px solid transparent; border-bottom: 8px solid transparent; }
 .im-play.on i { width: 12px; height: 14px; margin-left: 0; border: 0; border-left: 4px solid currentColor; border-right: 4px solid currentColor; }
 
-/* a phone shows one end of the picture at a time */
-.im-view { position: absolute; left: 10px; top: 10px; display: none; padding: 3px; gap: 2px; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--card) 94%, transparent); }
-.fx.narrow .im-view { display: inline-flex; }
+/* the whole body or the close-up; a phone shows one end of the close-up at a time */
+.im-view { position: absolute; left: 10px; top: 10px; display: inline-flex; padding: 3px; gap: 2px; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--card) 94%, transparent); }
+.fx:not(.narrow) .im-view [data-view="node"], .fx.task .im-view [data-view="body"], .fx.task:not(.narrow) .im-view, .fx.task[data-scale="body"] .im-view { display: none; }
 .im-view button { border: 0; border-radius: 999px; background: transparent; padding: 6px 12px; font-size: 13.5px; touch-action: manipulation; }
 .im-view button[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 700; }
 
@@ -621,6 +631,11 @@ kbd { display: inline-block; min-width: 1.3em; padding: 0 6px; border: 1px solid
 .im-tag.place { border-style: dashed; color: var(--ink-2); }
 .im-tag:hover { border-color: var(--hi); border-style: solid; color: var(--ink); }
 .fx.busy .im-tag.cell { opacity: 0.55; }
+/* on the whole body a name stands beside its organ, at the end of a short line */
+.im-tag.side::before { content: ""; position: absolute; top: 50%; right: 100%; width: var(--lead, 30px); border-top: 1px solid var(--ink-2); opacity: 0.55; }
+.im-tag.side::after { content: ""; position: absolute; top: 50%; right: calc(100% + var(--lead, 30px) - 3px); width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%; background: var(--ink-2); }
+.im-tag.side.left::before { right: auto; left: 100%; }
+.im-tag.side.left::after { right: auto; left: calc(100% + var(--lead, 30px) - 3px); }
 
 /* narrow stages: icons only, smaller tags */
 .fx.narrow .im-chip { padding-left: 4px; }
@@ -631,7 +646,9 @@ kbd { display: inline-block; min-width: 1.3em; padding: 0 6px; border: 1px solid
 .fx.narrow .im-thermo b { font-size: 16px; }
 /* the thermometer and the time: a second row at the top, under the view switch and the menu */
 .fx.narrow .im-thermo { top: 56px; left: 10px; transform: none !important; }
-.fx.narrow .im-time { top: 58px; left: auto; right: 10px; transform: none !important; opacity: 1; }
+.fx.narrow .im-time { top: 58px; left: auto; right: 10px; transform: none !important; opacity: 1; gap: 2px; }
+.fx.narrow .im-time button { min-width: 30px; }
+.fx.narrow .im-day { min-width: 62px; font-size: 14px; }
 
 /* during a task only what that task needs stays on the model; in "What happens?" the picture runs by itself */
 .fx.task .im-chip, .fx.im-story .im-chip, .fx.task .im-time button, .fx.im-story .im-time button, .fx.im-story .im-view { display: none; }
@@ -947,9 +964,9 @@ kbd { display: inline-block; min-width: 1.3em; padding: 0 6px; border: 1px solid
 </div>
 
 <div class="app" id="immuneApp" hidden>
-  <section class="stage" id="iStage" aria-label="A piece of skin with a wound, the tissue under it, a blood vessel and a lymph node">
+  <section class="stage" id="iStage" aria-label="The human body with the organs of its defence; from close up, a wound or the lining of the airways with the cells at work">
     <canvas class="gl" id="iGl"></canvas>
-    <p class="hint" id="iHint">Drag to turn &middot; scroll or pinch to zoom &middot; tap a cell to follow it</p>
+    <p class="hint" id="iHint">Let a germ in at the hand or at the nose &middot; tap an organ to see what it does</p>
   </section>
 </div>
 </div>
@@ -8239,7 +8256,13 @@ window.platesFocus = { K, R, TASKS, tap, whatAt, flip, setMove: m => setMove(m, 
      3. a dendritic cell carries a piece of the germ to the lymph node, the one B cell whose catcher fits it wakes up, copies
         itself for days and its copies make antibodies. Antibodies stick to the germs: a coated germ cannot divide and is eaten
         at once. A few copies stay as memory cells, so the same germ is answered in a day or two the next time.
-   A vaccine is pieces of a germ without the germ: the third line learns it, and nothing has to be fought. */
+   A vaccine is pieces of a germ without the germ: the third line learns it, and nothing has to be fought.
+
+   The same tissue stands for one of two places (S.site): the skin with a wound, or the lining of the airways. Germs 0 and 1 are
+   bacteria that get in through the wound, germ 2 is a bacterium that is breathed in, and germ 3 is a virus that is breathed in.
+   A virus cannot divide by itself: it gets into a cell of the lining (S.epi), and that cell makes new viruses. Antibodies catch
+   the viruses that are loose, but not the ones inside a cell. For those the lymph node sends killer T cells (S.kts), which
+   destroy the cells that have been taken over. One place is fought in at a time (see canEnter). */
 (function (G) {
 'use strict';
 const GEO = {
@@ -8250,14 +8273,18 @@ const GEO = {
   NODE: { x: 5.5, y: 0.6, z: 0 }, NR: { x: 1.6, y: 1.35, z: 1.1 },
   DOCK: { x: 4.45, y: 0.6, z: 0.25 }, NEXIT: { x: 5.5, y: -0.95, z: 0 }
 };
-const ILL = 60, CAP = 150;
+const ILL = 60, CAP = 150, NT = 4, VIRUS = 3, SITE = ['skin', 'skin', 'airway', 'airway'];
 const P = {
   enter: 10, divide: 0.5, germSpeed: 1.1,                          // germs let in, days between two divisions (when not crowded)
   macSpeed: 4.2, macSense: 2.6, macEat: 0.4,
   neuRate: 0.8, neuMaxRate: 6, neuMax: 22, neuSpeed: 6, neuEat: 0.2, neuMeals: 2, neuLife: 2.5, alarmHalf: 0.8,
   dcSpeed: 4, dcCarry: 7, dcSense: 4.5,
   find: 0.5, findFast: 0.12, grow: 3.4, growFast: 0.6, clones: 12, abRate: 100, abFast: 120, abMax: 160, patrol: 18, calm: 1,
-  abFlow: 30, abSpeed: 9, abLife: 1, pieceLife: 3
+  abFlow: 30, abSpeed: 9, abLife: 1, pieceLife: 3,
+  // the virus: how many get in, how long a loose one lasts, days before a cell that was taken over lets new ones go and how many a day,
+  // how long such a cell lasts, how long a new cell takes to grow, and what one such cell counts for in how ill the body is
+  virIn: 10, virLife: 2.2, virSpeed: 2.4, virFind: 8, virLat: 0.45, virRate: 5, virCell: 7, regrow: 1.5, virMax: 80, cellW: 5,
+  ktMax: 6, ktRate: 2.5, ktSpeed: 14, ktKill: 0.2, ktLife: 1.2
 };
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 
@@ -8266,13 +8293,31 @@ function create(seed) {
   const rnd = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const rs = a => (rnd() * 2 - 1) * a;
   let uid = 1;
-  const S = { day: 0, alarm: 0, calling: false, credit: 0, waitPick: false, germs: [], pieces: [], macs: [], neus: [], dcs: [], abs: [], lyms: [], resp: [], ep: [], events: [] };
+  const S = { day: 0, alarm: 0, calling: false, credit: 0, waitPick: false, site: 'skin', germs: [], pieces: [], macs: [], neus: [], dcs: [], abs: [], lyms: [], kts: [], epi: [], resp: [], ep: [], events: [] };
   const emit = (ev, o) => { S.events.push(Object.assign({ ev, day: S.day }, o)); if (S.events.length > 60) S.events.shift(); };
   const count = t => { let n = 0; for (const g of S.germs) if (g.type === t) n++; return n; };
+  const infected = () => { let n = 0; for (const c of S.epi) if (c.state === 'inf') n++; return n; };
+  const load = () => S.germs.length + P.cellW * infected();              // how much the body has to deal with: this is what makes it ill
+  const left = t => count(t) + (t === VIRUS ? P.cellW * infected() : 0);
+  const busy = () => S.germs.length > 0 || S.pieces.length > 0 || infected() > 0;
+  // one place at a time: germs for the other place have to wait until this fight is over
+  const canEnter = type => SITE[type] === S.site || !busy();
+  const canVaccinate = () => S.site === 'skin' || !busy();
+  function setSite(site) {
+    if (S.site === site) return;
+    S.site = site; S.neus = []; S.kts = []; S.alarm = 0; S.calling = false; S.credit = 0;
+    S.abs = S.abs.filter(a => a.state === 'out' || a.state === 'down');
+    for (const m of S.macs) { m.x = m.hx; m.y = m.hy; m.z = m.hz; m.target = null; m.meal = null; }
+    for (const d of S.dcs) if (d.state === 'idle' || d.state === 'fetch') { d.state = 'idle'; d.target = null; d.want = -1; d.x = d.hx; d.y = d.hy; d.z = d.hz; }
+    for (const c of S.epi) { c.state = 'ok'; c.t = 0; c.hunter = null; }
+    emit('site', { site });
+  }
 
   function reset() {
-    S.day = 0; S.alarm = 0; S.calling = false; S.credit = 0;
-    S.germs = []; S.pieces = []; S.neus = []; S.abs = []; S.events = []; S.ep = [null, null];
+    S.day = 0; S.alarm = 0; S.calling = false; S.credit = 0; S.site = 'skin';
+    S.germs = []; S.pieces = []; S.neus = []; S.abs = []; S.kts = []; S.events = []; S.ep = [null, null, null, null];
+    // the cells of the lining of the airways, side by side under the mucus
+    S.epi = Array.from({ length: 16 }, (_, i) => ({ id: uid++, kind: 'epi', x: GEO.X0 + 0.42 + i * 0.61, y: GEO.Y1 + 0.31, z: 1, state: 'ok', t: 0, credit: 0, hunter: null }));
     S.macs = [[-4.6, 0.9, 0.5], [-2.0, 0.5, -0.6], [-5.4, -0.8, -0.3], [-0.7, -0.6, 0.6], [-3.3, -1.0, 0.2]].map(h => ({ id: uid++, kind: 'mac', x: h[0], y: h[1], z: h[2], hx: h[0], hy: h[1], hz: h[2], target: null, meal: null, eat: 0, ate: 0 }));
     S.dcs = [[-1.5, 1.2, 0.4], [-5.1, 0.3, -0.5]].map(h => ({ id: uid++, kind: 'dc', x: h[0], y: h[1], z: h[2], hx: h[0], hy: h[1], hz: h[2], state: 'idle', load: -1, t: 0, target: null }));
     // the lymph node: B cells with four kinds of catcher (only kinds 0 and 1 fit a germ of this model) and a few helper T cells
@@ -8281,7 +8326,9 @@ function create(seed) {
     S.lyms = [];
     [2, 0, 3, 1, 2, 3].forEach((type, i) => { const p = at(0.55 + i * 1.047, 0.62, i % 2 ? 0.25 : -0.2); S.lyms.push({ id: uid++, kind: 'B', type, x: p.x, y: p.y, z: p.z, hx: p.x, hy: p.y, hz: p.z, state: 'rest', clone: false }); });
     [0, 1, 2].forEach(i => { const p = at(0.2 + i * 2.09, 0.2, 0.1); S.lyms.push({ id: uid++, kind: 'T', type: -1, x: p.x, y: p.y, z: p.z, hx: p.x, hy: p.y, hz: p.z, state: 'rest', clone: false }); });
-    S.resp = [0, 1].map(() => ({ phase: 'idle', t: 0, memory: false, picked: false, calm: 0, credit: 0, patrol: 0, fast: false }));
+    // killer T cells: they have catchers of one shape too. Two of these three fit the virus (germ 3)
+    [3, 2, 3].forEach((type, i) => { const p = at(1.1 + i * 2.09, 0.42, 0.3); S.lyms.push({ id: uid++, kind: 'K', type, x: p.x, y: p.y, z: p.z, hx: p.x, hy: p.y, hz: p.z, state: 'rest', clone: false }); });
+    S.resp = [0, 1, 2, 3].map(() => ({ phase: 'idle', t: 0, memory: false, picked: false, calm: 0, credit: 0, patrol: 0, fast: false }));
   }
 
   // ---- moving
@@ -8298,9 +8345,9 @@ function create(seed) {
   // things of one kind do not sit inside each other: each pair closer than d moves apart a little
   function apart(list, d, k, pad) {
     for (let i = 0; i < list.length; i++) {
-      const a = list[i]; if (a.held) continue;
+      const a = list[i]; if (a.held || a.type === VIRUS) continue;         // viruses are too small to be in each other's way
       for (let j = i + 1; j < list.length; j++) {
-        const b = list[j]; if (b.held) continue;
+        const b = list[j]; if (b.held || b.type === VIRUS) continue;
         const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, q = dx * dx + dy * dy + dz * dz;
         if (q >= d * d) continue;
         const r = Math.sqrt(q) || 1e-3, m = Math.min(1, k) * (d - r) * 0.5 / r;
@@ -8319,27 +8366,77 @@ function create(seed) {
   function centroid(t) {
     let x = 0, n = 0;
     for (const g of S.germs) if (g.type === t || t < 0) { x += g.x; n++; }
+    if (t < 0 || t === VIRUS) for (const c of S.epi) if (c.state === 'inf') { x += c.x; n++; }
     return n ? x / n : GEO.WOUND.x;
   }
 
   // ---- germs
-  function germ(type, x, y, z) { return { id: uid++, kind: 'germ', type, x, y, z, coat: 0, inc: 0, div: P.divide * (0.5 + rnd() * 0.7), held: null, hunter: null, dead: false }; }
+  function germ(type, x, y, z) { return { id: uid++, kind: 'germ', type, x, y, z, coat: 0, inc: 0, div: P.divide * (0.5 + rnd() * 0.7), life: P.virLife * (0.7 + rnd() * 0.6), cell: null, held: null, hunter: null, dead: false }; }
   function infect(type, n) {
-    const W = GEO.WOUND, had = S.resp[type].memory;
-    for (let i = 0; i < (n || P.enter); i++) { const g = germ(type, W.x + rs(0.35), W.y - 0.15 - rnd() * 0.5, W.z + rs(0.5)); g.wx = rs(0.6); g.wy = -1; g.wz = rs(0.4); S.germs.push(g); }
-    if (!S.ep[type]) S.ep[type] = { t0: S.day, peak: 0, ill: false, fast: had, ate: false, sample: false, coat: false };
+    if (!canEnter(type)) return false;
+    setSite(SITE[type]);
+    const W = GEO.WOUND, had = S.resp[type].memory, v = type === VIRUS;
+    for (let i = 0; i < (n || (v ? P.virIn : P.enter)); i++) { const g = germ(type, W.x + rs(v ? 1.1 : 0.35), W.y - 0.15 - rnd() * 0.5, W.z + rs(0.5)); g.wx = rs(0.6); g.wy = -1; g.wz = rs(0.4); S.germs.push(g);
+      if (v && had && i % 3) g.coat = 1; }                                 // antibodies from last time wait in the mucus: two viruses in three are caught at the door
+    if (!S.ep[type]) S.ep[type] = { t0: S.day, peak: 0, ill: false, fast: had, ate: false, sample: false, coat: false, inside: false, kill: false };
     emit('enter', { type });
+    return true;
   }
   function vaccinate(type) {
+    if (!canVaccinate()) return false;
+    setSite('skin');
     const V = GEO.VACC;
     for (let i = 0; i < 9; i++) S.pieces.push({ id: uid++, kind: 'piece', type, x: V.x + rs(0.5), y: V.y - 0.5 - rnd() * 0.9, z: V.z + rs(0.6), life: P.pieceLife * (0.8 + rnd() * 0.4) });
     emit('vaccine', { type });
+    return true;
+  }
+  // a loose virus looks for a cell of the lining to get into. With antibodies on it, it cannot get in any more
+  function virions(dt) {
+    for (let i = S.germs.length - 1; i >= 0; i--) {
+      const g = S.germs[i];
+      if (g.type !== VIRUS || g.held) continue;
+      g.life -= dt;
+      if (g.life <= 0) { g.dead = true; S.germs.splice(i, 1); continue; }
+      if (g.coat) { wander(g, P.germSpeed * 0.3, dt, 0.45); keep(g, 0.2); continue; }
+      let c = g.cell;
+      if (c && c.state !== 'ok') c = g.cell = null;
+      if (!c && rnd() < dt * P.virFind) {
+        let bd = 4.5;
+        for (const e of S.epi) { if (e.state !== 'ok') continue; const d = Math.abs(e.x - g.x) + rnd() * 0.6; if (d < bd) { bd = d; c = e; } }
+        g.cell = c;
+      }
+      if (!c) { wander(g, P.germSpeed * 0.7, dt, 0.45); keep(g, 0.2); continue; }
+      if (go(g, c.x, GEO.Y1 - 0.22, g.z, P.virSpeed, dt) < 0.06) {
+        c.state = 'inf'; c.t = 0; c.credit = 0; g.dead = true; S.germs.splice(i, 1);
+        S.alarm = Math.min(14, S.alarm + 0.5);                              // a cell that is taken over calls for help too
+        mark('inside', 'inside', { cell: c.id }, VIRUS);
+        // killer T cells that remember this virus still patrol in the blood: they are there within hours
+        const ep = S.ep[VIRUS];
+        if (S.resp[VIRUS].memory && ep && !ep.ksent) {
+          ep.ksent = true;
+          for (let k = 0; k < 3; k++) S.kts.push({ id: uid++, kind: 'kt', type: VIRUS, x: GEO.VX1 - 0.4 - k * 0.6, y: GEO.VY, z: rs(0.2), state: 'flow', t: 0, cell: null, exitX: clamp(c.x + rs(1.2), GEO.X0 + 0.5, GEO.X1 - 0.5), life: P.ktLife * 2 });
+          emit('killers', { type: VIRUS, fast: true });
+        }
+      }
+    }
+  }
+  // a cell that was taken over makes new viruses until a killer T cell destroys it (or the virus has used it up); a new cell grows in its place
+  function cells(dt) {
+    if (S.site !== 'airway') return;
+    let free = count(VIRUS);
+    for (const c of S.epi) {
+      if (c.state === 'inf') {
+        c.t += dt;
+        if (c.t > P.virLat) { c.credit += P.virRate * dt; while (c.credit >= 1) { c.credit--; if (free < P.virMax) { free++; const g = germ(VIRUS, c.x + rs(0.2), GEO.Y1 - 0.3, rs(0.7)); g.wx = rs(0.5); g.wy = -0.8; g.wz = rs(0.4); S.germs.push(g); } } }
+        if (c.t > P.virCell) { c.state = 'dead'; c.t = 0; c.hunter = null; }
+      } else if (c.state === 'dead') { c.t += dt; if (c.t > P.regrow) { c.state = 'ok'; c.t = 0; } }
+    }
   }
   function kill(g) { g.dead = true; const i = S.germs.indexOf(g); if (i >= 0) S.germs.splice(i, 1); }
   function germs(dt) {
     const born = [], room = Math.max(0, 1 - S.germs.length / CAP);          // crowded germs divide more slowly: food runs short
     for (const g of S.germs) {
-      if (g.held) continue;
+      if (g.held || g.type === VIRUS) continue;                           // a virus cannot divide by itself (see virions)
       wander(g, g.coat ? P.germSpeed * 0.3 : P.germSpeed, dt, 0.45); keep(g, 0.2);
       if (g.coat) continue;                                              // a coated germ cannot divide
       g.div -= dt * room;
@@ -8369,7 +8466,7 @@ function create(seed) {
       if (best !== t) { if (t && t.hunter === c) t.hunter = null; t = c.target = best; if (t) t.hunter = c; }
     }
     if (!t) return false;
-    if (go(c, t.x, t.y, t.z, sp, dt) < (c.kind === 'mac' ? 0.5 : 0.36)) { c.meal = t; t.held = c; c.target = null; c.easy = t.coat > 0; c.eat = c.easy ? eatT * 0.15 : eatT; }
+    if (go(c, t.x, t.y, t.z, sp, dt) < (c.kind === 'mac' ? 0.5 : 0.36)) { c.meal = t; t.held = c; c.target = null; c.easy = t.coat > 0; c.eat = (c.easy ? eatT * 0.15 : eatT) * (t.type === VIRUS ? 0.5 : 1); }
     return false;
   }
   function eaters(dt) {
@@ -8400,8 +8497,8 @@ function create(seed) {
       if (!n.meal && (n.left <= 0 || n.life <= 0)) { if (n.target && n.target.hunter === n) n.target.hunter = null; n.state = 'dead'; n.t = 0; n.gone = true; }
     }
   }
-  function mark(flag, ev, o) {                                           // the first time something happens in an infection
-    for (let t = 0; t < 2; t++) { const e = S.ep[t]; if (e && !e[flag]) { e[flag] = true; emit(ev, Object.assign({ type: t }, o)); } }
+  function mark(flag, ev, o, only) {                                     // the first time something happens in an infection
+    for (let t = 0; t < NT; t++) { const e = S.ep[t]; if (e && !e[flag] && (only === undefined || only === t)) { e[flag] = true; emit(ev, Object.assign({ type: t }, o)); } }
   }
 
   // ---- the messenger: a dendritic cell takes a piece of what it finds to the lymph node
@@ -8420,7 +8517,8 @@ function create(seed) {
       } else if (d.state === 'fetch') {
         const g = d.target;
         if (!g || g.dead || (g.kind === 'piece' && g.life <= 0)) { d.state = 'idle'; d.target = null; d.want = -1; continue; }
-        if (go(d, g.x, g.y, g.z, P.dcSpeed, dt) < 0.6) { d.load = g.type; d.state = 'carry'; d.leg = 0; d.target = null; d.want = -1; emit('sample', { type: g.type, cell: d.id }); }
+        if (go(d, g.x, g.y, g.z, P.dcSpeed, dt) < 0.6) { d.load = g.type; d.state = 'carry'; d.leg = 0; d.target = null; d.want = -1; emit('sample', { type: g.type, cell: d.id });
+          if (g.kind === 'piece') for (const p of S.pieces) if (p.type === g.type) p.life = Math.min(p.life, 0.6); }   // the sample is taken: the other pieces are cleared away
       } else if (d.state === 'carry') {
         const to = d.leg ? GEO.DOCK : GEO.LS;
         if (go(d, to.x, to.y, to.z, P.dcCarry, dt) < 0.05) {
@@ -8438,17 +8536,19 @@ function create(seed) {
   }
 
   // ---- the lymph node: the B cell that fits wakes up, copies itself, and its copies make antibodies
-  const fitting = t => S.lyms.filter(c => c.kind === 'B' && c.type === t);
+  const of = (kind, t) => S.lyms.filter(c => c.kind === kind && c.type === t);
+  const fitting = t => of('B', t);
   function wake(t) {
     for (const c of fitting(t)) if (c.state === 'rest' || c.state === 'memory') c.state = 'awake';
+    if (t === VIRUS) for (const c of of('K', t)) if (c.state === 'rest' || c.state === 'memory') c.state = 'awake';
     const b = fitting(t)[0];
     let best = null, bd = 1e9;
     for (const c of S.lyms) if (c.kind === 'T' && c.state === 'rest') { const d = dist(c, b); if (d < bd) { bd = d; best = c; } }
     if (best) { best.state = 'awake'; best.buddy = b; best.type = t; }
   }
-  function clone(t) {
-    const all = fitting(t), b = all[(rnd() * all.length) | 0], N = GEO.NODE, R = GEO.NR;
-    const c = { id: uid++, kind: 'B', type: t, x: b.x, y: b.y, z: b.z, state: 'clone', clone: true };
+  function clone(t, kind) {
+    const all = of(kind || 'B', t), b = all[(rnd() * all.length) | 0], N = GEO.NODE, R = GEO.NR;
+    const c = { id: uid++, kind: kind || 'B', type: t, x: b.x, y: b.y, z: b.z, state: 'clone', clone: true };
     // somewhere near its parent, inside the node
     let far = -1;
     for (let k = 0; k < 24; k++) {
@@ -8465,30 +8565,43 @@ function create(seed) {
     const a = { id: uid++, kind: 'ab', type: t, x: from.x, y: from.y, z: from.z, state: state || 'out', target: null, life: P.abLife, exitX: 0 };
     S.abs.push(a);
   }
+  // a killer T cell leaves the lymph node for the place where cells have been taken over
+  function sendKiller(from) { S.kts.push({ id: uid++, kind: 'kt', type: VIRUS, x: from.x, y: from.y, z: from.z, state: 'out', t: 0, cell: null, exitX: 0, life: P.ktLife }); }
   function respond(dt) {
-    for (let t = 0; t < 2; t++) {
-      const r = S.resp[t], n = count(t);
+    for (let t = 0; t < NT; t++) {
+      const r = S.resp[t], n = left(t);
       if (r.phase === 'show') {
         if (S.waitPick && !r.picked) continue;                            // a task: the learner finds the B cell that fits
         r.t += dt;
-        if (r.picked || r.t >= (r.fast ? P.findFast : P.find)) { r.phase = 'expand'; r.t = 0; wake(t); emit('match', { type: t, fast: r.fast }); }
+        if (r.picked || r.t >= (r.fast ? P.findFast : P.find)) {
+          r.phase = 'expand'; r.t = 0; r.sent = false; wake(t); emit('match', { type: t, fast: r.fast });
+          // killer T cells that remember the virus do not have to copy themselves first: they set off at once
+          if (t === VIRUS && r.fast && infected()) { for (const c of of('K', t)) sendKiller(c); r.sent = true; if (!(S.ep[t] && S.ep[t].ksent)) emit('killers', { type: t, fast: true }); }
+        }
       } else if (r.phase === 'expand') {
         r.t += dt;
         const D = r.fast ? P.growFast : P.grow, want = Math.min(P.clones, Math.pow(2, Math.floor((4 * r.t) / D)));
         let have = fitting(t).length;
         while (have < want) { clone(t); have++; }
-        if (r.t >= D) { r.phase = 'plasma'; r.t = 0; r.calm = 0; r.credit = 0; for (const c of fitting(t)) c.state = 'plasma'; emit('antibodies', { type: t, fast: r.fast }); }
+        if (t === VIRUS) { let k = of('K', t).filter(c => c.clone).length; while (k < Math.min(P.ktMax - 1, want / 2)) { clone(t, 'K'); k++; } }
+        if (r.t >= D) {
+          r.phase = 'plasma'; r.t = 0; r.calm = 0; r.credit = 0; r.kc = 0; for (const c of fitting(t)) c.state = 'plasma'; emit('antibodies', { type: t, fast: r.fast });
+          // against a virus the copies of the killer T cells set off as well (only if there is something for them to do)
+          if (t === VIRUS) { const ks = of('K', t).filter(c => c.clone); S.lyms = S.lyms.filter(c => !(c.kind === 'K' && c.clone)); if (infected()) { for (const c of ks) sendKiller(c); if (!r.sent) emit('killers', { type: t, fast: r.fast }); } }
+        }
       } else if (r.phase === 'plasma') {
         r.t += dt; r.calm = n ? 0 : r.calm + dt;
         if (n || r.t < 1) r.credit += (r.fast ? P.abFast : P.abRate) * dt;
         const cells = fitting(t);
         while (r.credit >= 1) { r.credit--; if (S.abs.length < P.abMax) spawnAb(t, cells[(rnd() * cells.length) | 0]); }
+        if (t === VIRUS && infected()) { r.kc += P.ktRate * dt; while (r.kc >= 1) { r.kc--; if (S.kts.filter(k => k.state !== 'dead').length < P.ktMax) sendKiller(of('K', t)[0]); } }
         if (r.calm >= P.calm && r.t >= 1) {
           // it is over: most copies die, a few stay for years as memory cells
           r.phase = 'idle'; r.memory = true;
           let kept = 0;
           S.lyms = S.lyms.filter(c => { if (c.kind !== 'B' || c.type !== t) return true; if (!c.clone) { c.state = 'memory'; return true; } if (kept < 2) { kept++; c.state = 'memory'; return true; } return false; });
           for (const c of S.lyms) if (c.kind === 'T' && c.type === t) { c.state = 'rest'; c.type = -1; c.buddy = null; }
+          if (t === VIRUS) { S.lyms = S.lyms.filter(c => !(c.kind === 'K' && c.clone)); for (const c of of('K', t)) c.state = 'memory'; }
           emit('memory', { type: t });
         }
       }
@@ -8526,14 +8639,36 @@ function create(seed) {
     }
   }
 
+  function killers(dt) {
+    const E = GEO.NEXIT;
+    for (let i = S.kts.length - 1; i >= 0; i--) {
+      const k = S.kts[i];
+      if (k.state === 'dead') { k.t += dt; if (k.t > 0.9) S.kts.splice(i, 1); }
+      else if (k.state === 'out') { if (go(k, E.x, E.y, E.z, 14, dt) < 0.05) k.state = 'down'; }
+      else if (k.state === 'down') { if (go(k, E.x, GEO.VY, 0, 14, dt) < 0.05) { k.state = 'flow'; k.exitX = clamp(centroid(VIRUS) + rs(1.5), GEO.X0 + 0.5, GEO.X1 - 0.5); } }
+      else if (k.state === 'flow') { k.x -= P.abFlow * 1.5 * dt; if (k.x <= k.exitX) { k.x = k.exitX; k.state = 'up'; } }
+      else if (k.state === 'up') { if (go(k, k.exitX, GEO.Y0 + 0.3, k.z, 10, dt) < 0.05) k.state = 'seek'; }
+      else if (k.state === 'kill') {
+        k.t -= dt;
+        if (k.t <= 0) { const c = k.cell; k.cell = null; k.state = 'seek'; if (c && c.state === 'inf') { c.state = 'dead'; c.t = 0; c.hunter = null; mark('kill', 'kill', { cell: c.id, by: k.id }, VIRUS); } }
+      } else {
+        let c = k.cell;
+        if (c && c.state !== 'inf') { c.hunter = null; c = k.cell = null; }
+        if (!c) { let bd = 1e9; for (const e of S.epi) { if (e.state !== 'inf' || e.hunter) continue; const d = Math.abs(e.x - k.x); if (d < bd) { bd = d; c = e; } } if (c) { c.hunter = k; k.cell = c; } }
+        if (c) { if (go(k, c.x, GEO.Y1 - 0.32, 0.35, P.ktSpeed, dt) < 0.1) { k.state = 'kill'; k.t = P.ktKill; } }
+        else { k.life -= dt; wander(k, 1, dt, 0.4); keep(k, 0.3); if (k.life <= 0) { k.state = 'dead'; k.t = 0; } }
+      }
+    }
+  }
+
   // ---- one step of time (days)
   function tick(dt) {
     S.day += dt;
-    germs(dt); eaters(dt); messengers(dt); respond(dt); antibodies(dt);
-    const total = S.germs.length;
-    for (let t = 0; t < 2; t++) {
+    virions(dt); cells(dt); germs(dt); eaters(dt); messengers(dt); respond(dt); antibodies(dt); killers(dt);
+    const total = load();
+    for (let t = 0; t < NT; t++) {
       const e = S.ep[t]; if (!e) continue;
-      const n = count(t);
+      const n = left(t);
       if (n > e.peak) e.peak = n;
       if (!e.ill && total >= ILL) { e.ill = true; emit('ill', { type: t }); }
       if (!n && S.day - e.t0 > 0.15) { S.ep[t] = null; emit('clear', { type: t, days: S.day - e.t0, peak: e.peak, ill: e.ill, fast: e.fast }); }
@@ -8542,7 +8677,7 @@ function create(seed) {
   function step(dt) { let left = dt; while (left > 1e-9) { const h = Math.min(left, 0.02); tick(h); left -= h; } }
   // the learner points at a B cell while the messenger shows its piece: true when its catcher fits
   function choose(cell) {
-    for (let t = 0; t < 2; t++) { const r = S.resp[t]; if (r.phase === 'show' && !r.picked && cell && cell.kind === 'B' && cell.type === t) { r.picked = true; return true; } }
+    for (let t = 0; t < NT; t++) { const r = S.resp[t]; if (r.phase === 'show' && !r.picked && cell && cell.kind === 'B' && cell.type === t) { r.picked = true; return true; } }
     return false;
   }
   // a body that has already met a germ (for the tasks)
@@ -8551,18 +8686,219 @@ function create(seed) {
     S.lyms = S.lyms.filter(c => !(c.kind === 'B' && c.type === t && c.clone));
     for (const c of fitting(t)) c.state = on ? 'memory' : 'rest';
     if (on) { clone(t); clone(t); for (const c of fitting(t)) c.state = 'memory'; }
+    if (t === VIRUS) for (const c of of('K', t)) c.state = on ? 'memory' : 'rest';
   }
   reset();
-  return { S, step, reset, infect, vaccinate, choose, remember, count, centroid, rnd };
+  return { S, step, reset, infect, vaccinate, choose, remember, count, centroid, rnd, load, infected, canEnter, canVaccinate, setSite };
 }
-G.IMM = { create, GEO, P, ILL, CAP };
+G.IMM = { create, GEO, P, ILL, CAP, NT, VIRUS, SITE };
 })(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* The whole body for the immune system (#immune): a see-through figure with the organs that take part in the defence, and what
+   travels between them. It draws the same model as the close-up (immune-sim.js), only from far away: where the germs are, the
+   alarm signals going to the bone marrow and the brain, neutrophils coming back in the blood, the messenger on its way to the
+   nearest lymph node, antibodies and killer T cells spreading with the blood, and the memory cells that stay afterwards.
+   immune.js owns the camera and the frame; this file builds the scene and moves the dots. */
+(function () {
+'use strict';
+function build(o) {
+  const THREE = window.THREE, IMM = window.IMM, sim = o.sim, COL = o.COL, G = IMM.GEO;
+  const scene = new THREE.Scene(), places = [], shell = [], mats = {};
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), rs = a => (Math.random() * 2 - 1) * a;
+  const UPV = new THREE.Vector3(0, 1, 0), SPH = new THREE.SphereGeometry(1, 24, 16);
+  const v3 = p => new THREE.Vector3(p[0], p[1], p[2] || 0);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xa39a96, 0.95));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.5); sun.position.set(2, 6, 9); scene.add(sun);
+  const mat = (place, color, opt) => { const m = new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.65 }, opt)); (mats[place] = mats[place] || []).push(m); return m; };
+  const add = (mesh, place) => { if (place) { mesh.userData.place = place; (place === 'skin' ? shell : places).push(mesh); } scene.add(mesh); return mesh; };
+  const ball = (p, s, m, place) => { const b = new THREE.Mesh(SPH, m); b.position.copy(v3(p)); b.scale.set(s[0], s[1] === undefined ? s[0] : s[1], s[2] === undefined ? s[0] : s[2]); return add(b, place); };
+  const limb = (a, b, r0, r1, m, place) => {
+    const A = v3(a), d = v3(b).sub(A), len = d.length(), c = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, len, 18, 1), m);
+    c.position.copy(A).addScaledVector(d, 0.5); c.quaternion.setFromUnitVectors(UPV, d.normalize()); return add(c, place);
+  };
+  const curve = pts => { const c = new THREE.CatmullRomCurve3(pts.map(v3)); c.len = c.getLength(); return c; };
+  const tube = (c, r, m, place) => add(new THREE.Mesh(new THREE.TubeGeometry(c, 48, r, 8), m), place);
+
+  // ---- the figure: skin you can see through
+  const SKIN = new THREE.Color(0xe8bca3), FEVER = new THREE.Color(0xf0714d);
+  const skin = mat('skin', 0xe8bca3, { transparent: true, opacity: 0.3, depthWrite: false });
+  const bone = mat('marrow', 0xf3ead9);
+  ball([0, 7.36, 0], [0.5, 0.6, 0.55], skin, 'skin'); ball([0, 7.26, 0.55], [0.07, 0.1, 0.08], skin, 'skin');
+  limb([0, 6.4, 0], [0, 6.95, 0], 0.24, 0.2, skin, 'skin');
+  const prof = [[0.02, 3.12], [0.5, 3.18], [0.84, 3.4], [0.9, 3.8], [0.78, 4.3], [0.8, 4.7], [0.92, 5.3], [1.0, 5.9], [0.95, 6.32], [0.5, 6.55], [0.02, 6.6]].map(p => new THREE.Vector2(p[0], p[1]));
+  add(new THREE.Mesh(new THREE.LatheGeometry(prof, 36), skin), 'skin').scale.z = 0.56;
+  for (const s of [-1, 1]) {
+    const sh = [s * 1.02, 6.2, 0], el = [s * 1.42, 4.75, 0], wr = [s * 1.68, 3.5, 0.05], hip = [s * 0.42, 3.5, 0], kn = [s * 0.46, 1.85, 0.02], an = [s * 0.46, 0.3, 0];
+    limb(sh, el, 0.2, 0.16, skin, 'skin'); limb(el, wr, 0.155, 0.11, skin, 'skin'); ball(sh, [0.2], skin, 'skin'); ball([s * 1.76, 3.12, 0.08], [0.13, 0.26, 0.08], skin, 'skin');
+    limb(hip, kn, 0.34, 0.2, skin, 'skin'); limb(kn, an, 0.19, 0.12, skin, 'skin'); ball([s * 0.48, 0.1, 0.2], [0.16, 0.1, 0.34], skin, 'skin');
+    // bones: blood cells are made in the marrow inside them
+    limb(hip, kn, 0.085, 0.07, bone, 'marrow'); limb(kn, an, 0.06, 0.05, bone, 'marrow'); limb(sh, el, 0.06, 0.05, bone, 'marrow'); limb(el, wr, 0.045, 0.035, bone, 'marrow');
+    ball([s * 0.3, 3.86, -0.05], [0.33, 0.25, 0.13], bone, 'marrow');
+  }
+  limb([0, 3.75, -0.2], [0, 6.75, -0.2], 0.075, 0.06, bone, 'marrow');
+  // the ribs and the breastbone are only hinted at, so that what lies behind them can be seen and tapped
+  const ribM = mat('ribs', 0xf3ead9, { transparent: true, opacity: 0.45, depthWrite: false });
+  add(new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.85, 0.05), ribM)).position.set(0, 5.72, 0.37);
+  for (let i = 0; i < 5; i++) { const r = add(new THREE.Mesh(new THREE.TorusGeometry(0.66 + i * 0.02, 0.02, 6, 36), ribM)); r.rotation.x = Math.PI / 2; r.scale.set(1, 0.6, 1); r.position.set(0, 6.08 - i * 0.26, 0); }
+
+  // ---- the organs
+  const H = [0.12, 5.3, 0.12];
+  const air = mat('airway', 0x9fcde8), lung = mat('airway', 0xf2a3b3, { transparent: true, opacity: 0.6, depthWrite: false });
+  tube(curve([[0, 7.22, 0.5], [0, 7.05, 0.3], [0, 6.8, 0.2], [0, 6.4, 0.14], [0, 6.05, 0.12]]), 0.07, air, 'airway');
+  for (const s of [-1, 1]) { tube(curve([[0, 6.05, 0.12], [s * 0.18, 5.9, 0.1], [s * 0.36, 5.7, 0.08]]), 0.05, air, 'airway'); ball([s * 0.43, 5.5, 0.04], [0.33, 0.62, 0.25], lung, 'airway'); }
+  const heart = ball(H, [0.2, 0.24, 0.18], mat('blood', 0xc5383c), 'blood');
+  const thy = mat('thymus', 0xf0b062); ball([-0.07, 5.98, 0.27], [0.09, 0.17, 0.07], thy, 'thymus'); ball([0.07, 5.98, 0.27], [0.09, 0.17, 0.07], thy, 'thymus');
+  ball([0.56, 4.85, -0.02], [0.16, 0.26, 0.13], mat('spleen', 0x8d4a6c), 'spleen').rotation.z = 0.4;
+  const ton = mat('tonsil', 0xd77fa3); ball([-0.11, 6.92, 0.2], [0.055], ton, 'tonsil'); ball([0.11, 6.92, 0.2], [0.055], ton, 'tonsil');
+  ball([0, 7.52, -0.02], [0.4, 0.3, 0.44], mat('brain', 0xe9b3c0, { transparent: true, opacity: 0.55, depthWrite: false }), 'brain');
+  const stat = mat('brain', 0xd9778f); ball([0, 7.4, 0.1], [0.085], stat, 'brain');
+  const NODES = { neckR: [-0.21, 6.6, 0.17], neckL: [0.21, 6.6, 0.17], axR: [-0.8, 5.95, 0.12], axL: [0.8, 5.95, 0.12], ab1: [-0.1, 4.55, 0.12], ab2: [0.12, 4.2, 0.12], grR: [-0.36, 3.62, 0.2], grL: [0.36, 3.62, 0.2] }, nodeMesh = {};
+  for (const k in NODES) nodeMesh[k] = ball(NODES[k], [0.085, 0.07, 0.06], mat('nodes', 0xb49bd6), 'nodes');
+
+  // ---- the roads: blood (red) from the heart to everywhere, lymph (green) from everywhere to the veins near the heart
+  const bloodM = mat('blood', 0xc94f4f, { transparent: true, opacity: 0.8 }), lymphM = mat('lymph', 0xb5c95f);
+  const bHead = curve([H, [0.06, 5.95, 0.08], [0.09, 6.6, 0.1], [0.1, 7.3, 0.1]]), bArm = {}, bLeg = {}, lArmA = {}, lArmB = {}, lLegA = {}, lLegB = {}, lNeckA = {}, lNeckB = {}, jHeart = {};
+  tube(bHead, 0.028, bloodM, 'blood');
+  for (const s of [-1, 1]) {
+    const J = [s * 0.2, 6.3, 0.12], ax = NODES[s < 0 ? 'axR' : 'axL'], gr = NODES[s < 0 ? 'grR' : 'grL'], nk = NODES[s < 0 ? 'neckR' : 'neckL'];
+    bArm[s] = curve([H, [0.05, 5.95, 0.08], [s * 0.55, 6.22, 0.05], [s * 0.93, 6.08, 0.04], [s * 1.31, 4.75, 0.06], [s * 1.58, 3.5, 0.1], [s * 1.72, 3.1, 0.12]]);   // beside the bones, not on them: each can be tapped
+    bLeg[s] = curve([H, [0.02, 4.8, -0.05], [0, 3.95, -0.02], [s * 0.27, 3.5, 0.05], [s * 0.3, 1.85, 0.08], [s * 0.36, 0.35, 0.05]]);
+    lArmA[s] = curve([[s * 1.8, 3.1, 0.02], [s * 1.77, 3.5, 0], [s * 1.53, 4.75, -0.02], [s * 1.13, 5.85, 0.05], ax]);
+    lArmB[s] = curve([ax, [s * 0.6, 6.2, 0.12], J]);
+    lLegA[s] = curve([[s * 0.56, 0.35, 0], [s * 0.6, 1.85, 0], [s * 0.6, 3.0, 0.08], gr]);
+    lLegB[s] = curve([gr, NODES[s < 0 ? 'ab1' : 'ab2'], [0.08, 5.0, -0.08], [0.14, 5.9, 0], [0.2, 6.3, 0.12]]);
+    lNeckA[s] = curve([[s * 0.04, 6.82, 0.2], [s * 0.12, 6.72, 0.19], nk]);
+    lNeckB[s] = curve([nk, [s * 0.23, 6.45, 0.14], J]);
+    jHeart[s] = curve([J, [s * 0.1, 5.9, 0.12], H]);
+    tube(bArm[s], 0.028, bloodM, 'blood'); tube(bLeg[s], 0.028, bloodM, 'blood');
+    for (const c of [lArmA[s], lArmB[s], lLegA[s], lLegB[s], lNeckB[s], jHeart[s]]) tube(c, 0.02, lymphM, 'lymph');
+  }
+  // the two ways in: the wound on the hand, and the nose and mouth
+  const SITE = {
+    skin: { p: [-1.74, 3.1, 0.12], blood: bArm[-1], bu: 1, lymA: lArmA[-1], lymB: lArmB[-1], jh: jHeart[-1], node: 'axR' },
+    airway: { p: [0.02, 6.8, 0.2], blood: bHead, bu: 0.7, lymA: lNeckA[-1], lymB: lNeckB[-1], jh: jHeart[-1], node: 'neckR' }
+  };
+  const ARM = [-1.2, 5.6, 0.18];                                       // where a vaccine is given
+  ball([-1.74, 3.1, 0.17], [0.045], new THREE.MeshBasicMaterial({ color: 0xb84a44 }));
+  const spl = add(new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.3, 0.025), new THREE.MeshBasicMaterial({ color: 0x7a5533 }))); spl.position.set(-1.8, 3.2, 0.22); spl.rotation.z = 0.5;
+  const glow = ball(SITE.skin.p, [0.2], new THREE.MeshBasicMaterial({ color: 0xe0332a, transparent: true, opacity: 0, depthWrite: false }));
+
+  // ---- dots that travel along the roads
+  const parts = [], C = new THREE.Color(), dummy = new THREE.Object3D(), P0 = new THREE.Vector3();
+  const dots = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshBasicMaterial(), 640);
+  dots.frustumCulled = false; dots.setColorAt(0, C.set(0xffffff)); dots.count = 0; scene.add(dots);
+  const rings = [];
+  for (let i = 0; i < 40; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: o.ring, transparent: true, depthTest: false })); s.visible = false; s.scale.set(0.15, 0.15, 1); s.renderOrder = 6; scene.add(s); rings.push(s); }
+  const blood = [];
+  for (let i = 0; i < 30; i++) blood.push({ c: [bHead, bArm[-1], bArm[1], bLeg[-1], bLeg[1]][i % 5], u: Math.random(), d: i % 2 ? 1 : -1 });
+  const leg = (c, a, b) => ({ c, a, b });
+  function send(route, col, size, sp) { if (parts.length < 460) parts.push({ route, k: 0, u: route[0].a, col, size, sp, ox: rs(0.025), oy: rs(0.025), oz: rs(0.02) }); }
+  let n = 0;
+  function dot(p, r, col, dim) { if (n >= 640) return; dummy.position.copy(p); dummy.scale.setScalar(r); dummy.updateMatrix(); dots.setMatrixAt(n, dummy.matrix); C.setHex(col); if (dim) C.lerp(SKIN, 0.6); dots.setColorAt(n, C); n++; }
+  const D1 = Math.hypot(G.LS.x - G.WOUND.x, G.LS.y - 1), D2 = Math.hypot(G.DOCK.x - G.LS.x, G.DOCK.y - G.LS.y);
+  const acc = { sig: 0, neu: 0, ab: 0, kt: 0 };
+  let al = 0, fev = 0, swell = 0, demoU = 0;
+
+  function update(dt, t, L) {
+    const S = sim.S, site = SITE[S.site], load = sim.load(), demo = L.demo || '', live = L.run || !!demo, pdt = live ? dt : 0, k = Math.min(1, dt * 3);
+    const toHeart = leg(site.blood, site.bu, 0), fromHeart = leg(site.blood, 0, site.bu), feverish = load >= IMM.ILL * 0.6 || demo === 'fever';
+    al += (clamp(Math.max(S.alarm / 8, demo === 'marrow' ? 0.8 : 0), 0, 1) - al) * k;
+    fev += (clamp(demo === 'fever' ? 1 : (load / IMM.ILL - 0.55) / 0.7, 0, 1) - fev) * k;
+    const busy = S.resp.some(r => r.phase !== 'idle') || demo === 'travel' || demo === 'spread';
+    swell += ((busy ? 1 : 0) - swell) * k;
+    // alarm signals to the bone marrow (and, with fever, to the brain); neutrophils back from the marrow
+    if (live && (S.alarm > 0.3 || demo === 'marrow' || demo === 'fever')) {
+      acc.sig += dt * (2 + 6 * al);
+      while (acc.sig >= 1) { acc.sig--; const s = Math.random() < 0.5 ? -1 : 1; send(feverish && Math.random() < 0.45 ? (S.site === 'airway' ? [leg(bHead, 0.7, 1)] : [toHeart, leg(bHead, 0, 1)]) : [toHeart, leg(bLeg[s], 0, 0.72)], COL.sig, 0.03, 3); }
+    }
+    if (live && (S.calling || demo === 'marrow')) { acc.neu += dt * 5; while (acc.neu >= 1) { acc.neu--; send([leg(bLeg[Math.random() < 0.5 ? -1 : 1], 0.55 + Math.random() * 0.2, 0), fromHeart], COL.neu, 0.042, 2.4); } }
+    // antibodies: from the lymph node into the blood, and with the blood to every part of the body
+    for (let g = 0; g < IMM.NT; g++) {
+      if (!live || !(S.resp[g].phase === 'plasma' || (demo === 'spread' && g === L.demoType))) continue;
+      acc.ab += dt * 10;
+      while (acc.ab >= 1) { acc.ab--; const r = Math.random(), out = r < 0.3 ? fromHeart : leg([bArm[-1], bArm[1], bLeg[-1], bLeg[1], bHead][(r * 50) % 5 | 0], 0, 1); send([leg(site.lymB, 0, 1), leg(site.jh, 0, 1), out], COL.ab[g], 0.032, 2.6); }
+    }
+    if (live && S.kts.some(c => c.state === 'out' || c.state === 'down' || c.state === 'flow')) { acc.kt += dt * 4; while (acc.kt >= 1) { acc.kt--; send([leg(site.lymB, 0, 1), leg(site.jh, 0, 1), fromHeart], COL.K, 0.05, 2.4); } }
+
+    n = 0;
+    for (const b of blood) { b.u += b.d * pdt * (0.9 + fev * 0.5) / b.c.len; if (b.u > 1) { b.u = 1; b.d = -1; } else if (b.u < 0) { b.u = 0; b.d = 1; } b.c.getPoint(b.u, P0); dot(P0, 0.03, COL.rbc); }
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i], R = p.route[p.k], dir = R.b > R.a ? 1 : -1;
+      p.u += dir * p.sp * pdt / R.c.len;
+      if ((p.u - R.b) * dir >= 0) { if (++p.k >= p.route.length) { parts.splice(i, 1); continue; } p.u = p.route[p.k].a; }
+      const Q = p.route[p.k]; Q.c.getPoint(clamp(p.u, 0, 1), P0); P0.x += p.ox; P0.y += p.oy; P0.z += p.oz + 0.03; dot(P0, p.size, p.col);
+    }
+    // the messenger on its way to the nearest lymph node, with its piece of the germ
+    demoU = demo === 'travel' ? (demoU + dt * 0.35) % 1.25 : 0;
+    const carry = (u, type) => { site.lymA.getPoint(clamp(u, 0, 1), P0); P0.z += 0.04; dot(P0, 0.07, COL.dc); P0.y += 0.09; dot(P0, 0.035, COL.germ[type]); };
+    for (const d of S.dcs) {
+      if (d.state !== 'carry' && d.state !== 'show' && d.state !== 'back') continue;
+      const toLS = Math.hypot(G.LS.x - d.x, G.LS.y - d.y), toDock = Math.hypot(G.DOCK.x - d.x, G.DOCK.y - d.y);
+      let u = d.state === 'show' ? 1 : 1 - ((d.state === 'carry') === !!d.leg ? toDock : toLS + D2) / (D1 + D2);
+      if (S.site === 'skin' && d.load >= 0 && !sim.count(d.load)) u = 0.72 + 0.28 * u;        // from a vaccine: it starts at the upper arm
+      if (!demo) carry(u, Math.max(0, d.load));
+    }
+    if (demo === 'travel') carry(Math.min(1, demoU), L.demoType || 0);
+    // the germs, where they are
+    const gp = v3(site.p), cnt = Math.min(30, Math.ceil(load / 5));
+    let gi = 0;
+    for (let g = 0; g < IMM.NT; g++) {
+      const share = load ? (sim.count(g) + (g === IMM.VIRUS ? IMM.P.cellW * sim.infected() : 0)) / load : 0;
+      for (let j = Math.round(share * cnt); j > 0; j--, gi++) { const a = gi * 2.4 + t * 0.6, r = 0.05 + 0.2 * ((gi * 0.618) % 1) * Math.min(1, 0.5 + load / 120); P0.set(gp.x + Math.cos(a) * r, gp.y + Math.sin(a) * r * 1.2, gp.z + 0.06 + 0.04 * Math.sin(gi)); dot(P0, 0.03, COL.germ[g]); }
+    }
+    glow.position.copy(gp); glow.scale.setScalar(0.12 + 0.2 * Math.min(1, load / 120) + 0.06 * al); glow.material.opacity += ((load ? 0.24 : 0) + 0.16 * al - glow.material.opacity) * k;
+    // the pieces of a vaccine, in the upper arm
+    if (S.site === 'skin') for (let j = 0; j < S.pieces.length; j++) { P0.set(ARM[0] + Math.cos(j * 2.4) * 0.09, ARM[1] + Math.sin(j * 2.4) * 0.12, ARM[2] + 0.05); dot(P0, 0.028, COL.germ[S.pieces[j].type]); }
+    // memory cells: in every lymph node and in the spleen, one dot with a gold ring for each germ the body remembers
+    let ri = 0;
+    const keepers = Object.keys(NODES).map(q => NODES[q]).concat([[0.56, 4.85, 0.12]]);
+    for (let g = 0; g < IMM.NT; g++) {
+      if (!S.resp[g].memory && !(demo === 'settle' && g === L.demoType)) continue;
+      for (const q of keepers) { P0.set(q[0] + Math.cos(g * 1.57 + 0.8) * 0.12, q[1] + Math.sin(g * 1.57 + 0.8) * 0.1, q[2] + 0.08); dot(P0, 0.036, COL.germ[g]); if (ri < rings.length) { const s = rings[ri++]; s.visible = true; s.position.copy(P0); } }
+    }
+    for (let i = ri; i < rings.length; i++) rings[i].visible = false;
+    dots.count = n; dots.instanceMatrix.needsUpdate = true; dots.instanceColor.needsUpdate = true;
+    // what the body itself does: the marrow works harder, the nearest node swells, the brain turns the heat up
+    skin.color.copy(SKIN).lerp(FEVER, fev * 0.75); skin.opacity = 0.3 + 0.12 * fev;
+    const hb = 1 + 0.07 * Math.sin(t * (5 + 3 * fev)); heart.scale.set(0.2 * hb, 0.24 * hb, 0.18 * hb);
+    for (const q in nodeMesh) { const on = q === site.node ? swell : 0, m = nodeMesh[q]; m.scale.set(0.085 * (1 + 0.9 * on), 0.07 * (1 + 0.9 * on), 0.06 * (1 + 0.9 * on)); m.material.emissive.setRGB(0.35 * on, 0.2 * on, 0.5 * on); }
+    for (const place in mats) {
+      const hot = L.hotPlace === place || (place === 'ribs' && L.hotPlace === 'marrow');
+      for (const m of mats[place]) {
+        if (hot) m.emissive.setHex(0x664000);
+        else if (place === 'marrow' || place === 'ribs') m.emissive.setRGB(0.55 * al, 0.06 * al, 0.05 * al);
+        else if (m === stat) m.emissive.setRGB(0.8 * fev, 0.25 * fev, 0);
+        else if (place !== 'nodes') m.emissive.setHex(0);
+        else if (L.hotPlace === 'nodes') m.emissive.setHex(0x664000);
+      }
+    }
+  }
+  function reset() { parts.length = 0; acc.sig = acc.neu = acc.ab = acc.kt = 0; }
+  // points of the body that the page hangs its buttons, names and captions on
+  const pt = p => ({ x: p[0], y: p[1], z: p[2] || 0 });
+  const BONES = [];
+  for (const s of [-1, 1]) for (const [a, b] of [[[s * 0.42, 3.5], [s * 0.46, 1.85]], [[s * 0.46, 1.85], [s * 0.46, 0.3]], [[s * 1.02, 6.2], [s * 1.42, 4.75]], [[s * 1.42, 4.75], [s * 1.68, 3.5]], [[s * 0.1, 3.86], [s * 0.55, 3.86]]])
+    for (let i = 0; i <= 6; i++) BONES.push(pt([a[0] + (b[0] - a[0]) * i / 6, a[1] + (b[1] - a[1]) * i / 6, 0]));
+  const NP = {}; for (const q in NODES) NP[q] = pt(NODES[q]);
+  const P = { airway: pt([0.55, 5.55, 0.25]), groin: pt(NODES.grL), forearm: pt([1.55, 4.1, 0.1]), hand: pt(SITE.skin.p), throat: pt(SITE.airway.p), nose: pt([0, 7.26, 0.6]), arm: pt(ARM), top: pt([0, 8.0, 0]), feet: pt([0, 0, 0.2]), marrow: pt([-0.44, 2.7, 0.1]), marrow2: pt([0.44, 2.7, 0.1]), thymus: pt([0, 5.98, 0.3]),
+    spleen: pt([0.56, 4.85, 0.12]), heart: pt([0.12, 5.3, 0.3]), brain: pt([0, 7.45, 0.2]), lung: pt([0.5, 5.4, 0.25]), tonsil: pt([0.11, 6.92, 0.25]), skin: pt([1.4, 4.75, 0.16]),
+    lymph: pt([-1.48, 4.75, 0]), blood: pt([0.4, 1.85, 0.1]), nodes: pt(NODES.axL), node: name => pt(NODES[SITE[name].node]), neck: pt(NODES.neckL), groin: pt(NODES.grL), site: name => pt(SITE[name].p) };
+  // which lymph node is that? (for the tasks)
+  const nodeAt = p => { let best = '', bd = 0.3; for (const q in NODES) { const d = Math.hypot(NODES[q][0] - p.x, NODES[q][1] - p.y); if (d < bd) { bd = d; best = q; } } return best; };
+  return { scene, places, shell, update, reset, P, nodeAt, nodes: NP, bones: BONES };
+}
+window.IMMBODY = { build };
+})();
 
 </script>
 <script>
 /* Body Defence Lab (#immune): draws the immune model of immune-sim.js. A slab of skin with a wound and a splinter in it, the
    tissue under the skin cut open so the cells can be seen, a blood vessel along the bottom and a lymph node on the right
    (in a real body it is some centimetres away; here it sits next to the wound so both fit in one picture).
+   The same picture stands for the lining of the airways when the germs are breathed in (sim.S.site), and there is a second
+   scale: the whole body (immune-body.js), which shows the same model from far away. S.scale says which one is on screen.
    This file only draws and lets the camera move. Everything that is said and every control is in focus-immune.js. */
 (function () {
 'use strict';
@@ -8571,15 +8907,19 @@ if (!LAB || !IMM || !root) return;
 const $ = s => root.querySelector(s);
 const G = IMM.GEO, clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const DAY = 3.2;                                                          // seconds one day takes at normal speed
-const S = { run: true, speed: 1, touched: false, follow: null, hot: null, hotPlace: '', view: 'all' };
+const S = { run: true, speed: 1, touched: false, follow: null, hot: null, hotPlace: '', view: 'all', scale: 'body', bview: 'body', demo: '', demoType: 0 };
 const sim = IMM.create();
-const COL = { germ: [0x6cb043, 0x9a63d6], ab: [0x2e8b2e, 0x7a3fc0], mac: 0xf2a65e, macN: 0xa9562a, neu: 0xece7f6, neuN: 0x6b4fa3, dead: 0xb9b0a2,
+const COL = { germ: [0x6cb043, 0x9a63d6, 0xe0489a, 0xe8502a], ab: [0x2e8b2e, 0x7a3fc0, 0xb82a78, 0xb8391a], K: 0x27408f, epi: 0xf3c1b0, epiN: 0xb5677a, mac: 0xf2a65e, macN: 0xa9562a, neu: 0xece7f6, neuN: 0x6b4fa3, dead: 0xb9b0a2,
   dc: 0xe6c343, B: 0x2fa69d, T: 0x4f78d6, lymN: 0x1d3f55, rbc: 0xd2453f, sig: 0xffd21f, halo: 0xf0a400, dim: 0xdcc6c0 };
-const RAD = { germ: 0.2, piece: 0.14, mac: 0.55, neu: 0.3, dc: 0.4, B: 0.27, T: 0.24, ab: 0.13, rbc: 0.2 };
+const RAD = { germ: 0.2, piece: 0.14, mac: 0.55, neu: 0.3, dc: 0.4, B: 0.27, T: 0.24, K: 0.25, kt: 0.25, epi: 0.32, ab: 0.13, rbc: 0.2 }, GR = [0.3, 0.21, 0.24, 0.15];
+const VIEWS_B = { body: { x: 0, y: 4.0, zoom: 1 }, chest: { x: 0, y: 5.3, zoom: 0.62 } };
+// on a phone the controls take the top and the bottom of the stage: the figure is smaller and stands between them
+const VIEWS_BN = { body: { x: 0, y: 4.3, zoom: 1 }, chest: { x: 0, y: 5.6, zoom: 0.62 } };
 const VIEWS = { all: { x: -0.2, y: -0.35, zoom: 1 }, wound: { x: -3.1, y: 0.2, zoom: 0.6 }, node: { x: 5.3, y: 0.35, zoom: 0.4 }, vessel: { x: -2.6, y: -1.4, zoom: 0.62 } };
 const VIEWS_N = { all: { x: -2.2, y: -0.35, zoom: 1 }, wound: { x: -3.1, y: 0.2, zoom: 0.8 }, node: { x: 5.3, y: 0.2, zoom: 0.5 }, vessel: { x: -2.6, y: -1.2, zoom: 0.85 } };
 
-let renderer, scene, camera, cam, tgt, tgtT, started = false, narrow = false, clock = 0;
+let renderer, scene, camera, cam, tgt, tgtT, lim, body, skinG, airG, fade = 0, started = false, narrow = false, clock = 0;
+const CAMS = {}, swept = [];
 const listeners = [], B = {}, places = [], rbcs = [], sigs = [], glyphs = [];
 let TEX, ring, glow, vessel, wall;
 let dummy, Q, Q2, V, C, C2, AX;
@@ -8624,7 +8964,7 @@ function badge(x, kind, col) {                                            // 0 t
 function textures() {
   const hex = n => '#' + n.toString(16).padStart(6, '0');
   TEX = { piece: [], catcher: [] };
-  for (let k = 0; k < 2; k++) TEX.piece.push(picture(x => badge(x, k, hex(COL.germ[k]))));
+  for (let k = 0; k < 4; k++) TEX.piece.push(picture(x => badge(x, k, hex(COL.germ[k]))));
   // a catcher: a cup on a stem, with a hollow the shape of the badge it fits (turned upside down, so the badge drops in)
   for (let k = 0; k < 4; k++) TEX.catcher.push(picture(x => {
     x.fillStyle = '#ffffff'; x.strokeStyle = '#1b2a33'; x.lineWidth = 5;
@@ -8645,9 +8985,13 @@ function init() {
   dummy = new THREE.Object3D(); Q = new THREE.Quaternion(); Q2 = new THREE.Quaternion(); V = new THREE.Vector3(); C = new THREE.Color(); C2 = new THREE.Color(); AX = new THREE.Vector3();
   scene.add(new THREE.HemisphereLight(0xffffff, 0x8a6f6a, 0.95));
   const sun = new THREE.DirectionalLight(0xffffff, 0.6); sun.position.set(3, 8, 9); scene.add(sun);
-  cam = { th: 0.22, ph: 0.16, zoom: 1, tth: 0.22, tph: 0.16, tzoom: 1, dist: 40 };
-  tgt = new THREE.Vector3(VIEWS.all.x, VIEWS.all.y, 0); tgtT = tgt.clone();
+  CAMS.site = { cam: { th: 0.22, ph: 0.16, zoom: 1, tth: 0.22, tph: 0.16, tzoom: 1, dist: 40 }, tgt: new THREE.Vector3(VIEWS.all.x, VIEWS.all.y, 0), lim: { th: 1.05, p0: -0.12, p1: 0.85, z0: 0.25, z1: 1.3 } };
+  CAMS.body = { cam: { th: 0, ph: 0.04, zoom: 1, tth: 0, tph: 0.04, tzoom: 1, dist: 40 }, tgt: new THREE.Vector3(0, VIEWS_B.body.y, 0), lim: { th: 1.4, p0: -0.15, p1: 0.5, z0: 0.22, z1: 1.2 } };
+  for (const k in CAMS) CAMS[k].tgtT = CAMS[k].tgt.clone();
+  ({ cam, tgt, tgtT, lim } = CAMS[S.scale]);
   textures();
+  body = window.IMMBODY.build({ sim, COL, ring: TEX.ring });
+  skinG = new THREE.Group(); airG = new THREE.Group(); scene.add(skinG); scene.add(airG);
   const std = (color, o) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.7 }, o));
   const place = (mesh, name) => { mesh.userData.place = name; places.push(mesh); scene.add(mesh); return mesh; };
 
@@ -8663,10 +9007,13 @@ function init() {
   const W = G.WOUND.x, skinMat = std(0xecbb9d), topMat = std(0xd9a07e);
   for (const [x0, x1] of [[-7.8, W - 0.38], [W + 0.38, 3.35]]) {
     const s = place(new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, 0.62, 3), skinMat), 'skin'); s.position.set((x0 + x1) / 2, 2.41, 0);
-    const t = place(new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, 0.14, 3), topMat), 'skin'); t.position.set((x0 + x1) / 2, 2.79, 0);
+    const t = place(new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, 0.14, 3), topMat), 'skin'); t.position.set((x0 + x1) / 2, 2.79, 0); skinG.add(s); skinG.add(t);
   }
   const sore = place(new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.2, 3), std(0xb84a44)), 'wound'); sore.position.set(W, 2.12, 0);
-  const splinter = place(new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.9, 0.16), std(0x7a5533)), 'wound'); splinter.position.set(W + 0.12, 2.9, 0.2); splinter.rotation.z = -0.32;
+  const splinter = place(new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.9, 0.16), std(0x7a5533)), 'wound'); splinter.position.set(W + 0.12, 2.9, 0.2); splinter.rotation.z = -0.32; skinG.add(sore); skinG.add(splinter);
+  // the same tissue as the lining of the airways: a layer of mucus over the cells (the cells themselves are drawn every frame, see draw)
+  const mucus = place(new THREE.Mesh(new THREE.BoxGeometry(11.15, 0.2, 3), std(0xc9d98c, { transparent: true, opacity: 0.5, depthWrite: false })), 'mucus'); mucus.position.set(-2.225, 3.08, 0); airG.add(mucus);
+  const under = new THREE.Mesh(new THREE.BoxGeometry(11.15, 0.06, 3), std(0xd99b93)); under.position.set(-2.225, 2.09, 0); airG.add(under);
   // redness round the wound while the alarm is on
   glow = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), new THREE.MeshBasicMaterial({ color: 0xd8342c, transparent: true, opacity: 0, depthWrite: false }));
   glow.scale.set(3.4, 2.2, 0.4); glow.position.set(W, 0.6, -1.4); scene.add(glow);
@@ -8690,6 +9037,12 @@ function init() {
   // the cells
   const ball = (r, w, h) => new THREE.SphereGeometry(r, w || 20, h || 14), inst = o => new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.5 }, o));
   B.germ = [batch(ball(1, 14, 10), inst(), IMM.CAP + 4), batch(new THREE.IcosahedronGeometry(1, 0), inst({ flatShading: true }), IMM.CAP + 4)];
+  // the bacterium that is breathed in: two balls stuck together. The virus: a small ball with knobs all over it
+  const knobs = [ball(0.66, 12, 8)], PHI = 1.618;
+  for (const p of [[0, 1, PHI], [0, -1, PHI], [0, 1, -PHI], [0, -1, -PHI], [1, PHI, 0], [-1, PHI, 0], [1, -PHI, 0], [-1, -PHI, 0], [PHI, 0, 1], [PHI, 0, -1], [-PHI, 0, 1], [-PHI, 0, -1]]) knobs.push(ball(0.2, 6, 5).translate(p[0] * 0.44, p[1] * 0.44, p[2] * 0.44));
+  B.germ.push(batch(merge([ball(0.6, 12, 8).translate(-0.48, 0, 0), ball(0.6, 12, 8).translate(0.48, 0, 0)]), inst(), IMM.CAP + 12), batch(merge(knobs), inst(), IMM.CAP + 70));
+  B.epi = batch(new THREE.BoxGeometry(0.56, 0.6, 2.8), inst(), 16); B.epiN = batch(ball(1, 10, 8), inst(), 16);
+  B.cil = batch(new THREE.BoxGeometry(0.035, 0.24, 0.035).translate(0, 0.12, 0), inst(), 200);
   B.mac = batch(ball(1, 24, 16), inst({ transparent: true, opacity: 0.8 }), 8); B.macN = batch(ball(1, 14, 10), inst(), 8);
   B.neu = batch(ball(1), inst(), 40); B.neuN = batch(ball(1, 10, 8), inst(), 120);
   const spikes = [ball(0.62, 18, 12)];
@@ -8699,7 +9052,7 @@ function init() {
     spikes.push(c);
   }
   B.dc = batch(merge(spikes), inst(), 4);
-  B.lym = batch(ball(1), inst(), 60); B.lymN = batch(ball(1, 12, 8), inst(), 60);
+  B.lym = batch(ball(1), inst(), 90); B.lymN = batch(ball(1, 12, 8), inst(), 90);
   B.halo = batch(new THREE.TorusGeometry(1, 0.09, 8, 28), new THREE.MeshBasicMaterial(), 20);
   const y = new THREE.Shape([[-0.13, -1], [0.13, -1], [0.13, -0.08], [0.78, 0.84], [0.52, 1], [0, 0.3], [-0.52, 1], [-0.78, 0.84], [-0.13, -0.08]].map(p => new THREE.Vector2(p[0], p[1])));
   B.ab = batch(new THREE.ShapeGeometry(y), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), 700);
@@ -8729,15 +9082,33 @@ function draw(t) {
     if (g.held) { if (!g._e0) g._e0 = g.held.eat || 0.01; k = clamp(g.held.eat / g._e0, 0.2, 1) * 0.85; }
     spin(g.id, t, 0.5);
     if (g.type === 0) put(B.germ[0], g.x, g.y, g.z, 0.3 * k, 0.15 * k, 0.15 * k, Q, tint(COL.germ[0], g));
-    else put(B.germ[1], g.x, g.y, g.z, 0.21 * k, 0.21 * k, 0.21 * k, Q, tint(COL.germ[1], g));
+    else { const r = GR[g.type] * k; put(B.germ[g.type], g.x, g.y, g.z, r, r, r, Q, tint(COL.germ[g.type], g)); }
+    const cr = g.type === 3 ? 0.24 : 0.33;
     if (g.coat && !g.held) for (let j = 0; j < 3; j++) {                  // antibodies stuck to it, arms toward the germ
       const a = g.id + j * 2.094 + t * 0.3;
-      V.set(Math.cos(a) * 0.33, Math.sin(a) * 0.33, 0).applyQuaternion(cq);
+      V.set(Math.cos(a) * cr, Math.sin(a) * cr, 0).applyQuaternion(cq);
       Q2.setFromAxisAngle(AX.set(0, 0, 1), a + Math.PI / 2); Q2.premultiply(cq);
       put(B.ab, g.x + V.x, g.y + V.y, g.z + V.z, 0.15, 0.15, 0.15, Q2, tint(COL.ab[g.type], g));
     }
   }
   for (const p of st.pieces) glyph(TEX.piece[p.type], p.x, p.y, p.z, 0.2 * clamp(p.life * 2, 0.3, 1), p);
+  // the lining of the airways: cells side by side with waving hairs (cilia) on top. A cell taken over by the virus changes colour and has viruses in it
+  const airway = st.site === 'airway';
+  skinG.visible = !airway; airG.visible = airway;
+  if (airway) {
+    for (const c of st.epi) {
+      const inf = c.state === 'inf', dead = c.state === 'dead', sy = dead ? 0.2 + 0.8 * clamp(c.t / IMM.P.regrow, 0, 1) : 1;
+      tint(dead ? COL.dead : COL.epi, c); if (inf) C.lerp(C2.setHex(COL.germ[3]), 0.3 + 0.12 * Math.sin(t * 4 + c.id));
+      put(B.epi, c.x, 2.11 + 0.3 * sy, 0, 1, sy, 1, null, C);
+      if (inf) for (let j = 0; j < 3; j++) put(B.germ[3], c.x + (j - 1) * 0.15, 2.32 + 0.1 * Math.sin(t * 3 + j * 2 + c.id), 1.43, 0.075, 0.075, 0.075, null, tint(COL.germ[3], c));
+      else if (!dead) put(B.epiN, c.x, 2.3, 1.38, 0.1, 0.12, 0.06, null, tint(COL.epiN, c));
+      if (dead) continue;
+      tint(0xe9a99a, c);
+      for (let j = 0; j < 12; j++) { Q2.setFromAxisAngle(AX.set(0, 0, 1), 0.45 * Math.sin(t * 5 + c.x * 1.3 + ((j / 3) | 0))); put(B.cil, c.x + ((j % 3) - 1) * 0.17, 2.71, -1.05 + ((j / 3) | 0) * 0.7, 1, 1, 1, Q2, C); }
+    }
+    // what the mucus has caught is carried away by the hairs
+    for (const s of swept) { const r = GR[s.type] * 0.9; put(B.germ[s.type], s.x, s.y, s.z, r, r, r, null, tint(COL.germ[s.type], s)); }
+  }
   for (const m of st.macs) {
     const w = 0.07, a = t * 2 + m.id, big = m.meal ? 1.12 : 1;
     put(B.mac, m.x, m.y, m.z, RAD.mac * big * (1 + w * Math.sin(a)), RAD.mac * big * (1 + w * Math.sin(a * 1.3 + 2)), RAD.mac * big * (1 + w * Math.cos(a * 0.9)), null, tint(COL.mac, m));
@@ -8759,18 +9130,23 @@ function draw(t) {
     let r = isB ? RAD.B : RAD.T, sx = 1;
     if (c.state === 'awake') r *= 1.12 + 0.08 * Math.sin(t * 5 + c.id);
     else if (c.state === 'clone') r *= 0.82; else if (c.state === 'plasma') { r *= 1.1; sx = 1.3; }
-    tint(isB ? COL.B : COL.T, c); if (asleep) C.lerp(C2.setHex(0xcfd6d8), 0.5);
+    tint(isB ? COL.B : c.kind === 'K' ? COL.K : COL.T, c); if (asleep) C.lerp(C2.setHex(0xcfd6d8), 0.5);
     put(B.lym, c.x, c.y, c.z, r * sx, r, r, null, C);
     put(B.lymN, c.x + 0.04, c.y - 0.03, c.z + 0.02, r * 0.52, r * 0.52, r * 0.52, null, tint(COL.lymN, c));
     if (c.state === 'memory') put(B.halo, c.x, c.y, c.z, r * 1.5, r * 1.5, r * 1.5, cq, tint(COL.halo, c));
     if (isB) glyph(TEX.catcher[c.type], c.x, c.y + r + 0.2, c.z + 0.05, c.clone ? 0.24 : 0.34, c);
   }
+  for (const k of st.kts) {                                               // killer T cells on their way, and at work
+    const gone = k.state === 'dead', r = RAD.kt * (gone ? clamp(1 - k.t / 0.9, 0.3, 1) : k.state === 'kill' ? 1.1 + 0.1 * Math.sin(t * 9) : 1);
+    put(B.lym, k.x, k.y, k.z, r, r, r, null, tint(gone ? COL.dead : COL.K, k));
+    if (!gone) put(B.lymN, k.x + 0.04, k.y - 0.03, k.z + 0.02, r * 0.52, r * 0.52, r * 0.52, null, tint(COL.lymN, k));
+  }
   for (const a of st.abs) { Q2.setFromAxisAngle(AX.set(0, 0, 1), a.id * 2.3 + t * 1.5); Q2.premultiply(cq); put(B.ab, a.x, a.y, a.z, 0.13, 0.13, 0.13, Q2, tint(COL.ab[a.type], a)); }
   for (const r of rbcs) { spin(r.id, t, 0.8); put(B.rbc, r.x, r.y, r.z, 0.2, 0.09, 0.2, Q, tint(COL.rbc, r)); }
   C.setHex(COL.sig);
   for (const s of sigs) put(B.sig, s.x, s.y, s.z, 0.055, 0.055, 0.055, null, C);
-  for (const k of ['mac', 'macN', 'neu', 'neuN', 'dc', 'lym', 'lymN', 'halo', 'ab', 'rbc', 'sig']) done(B[k]);
-  done(B.germ[0]); done(B.germ[1]);
+  for (const k of ['mac', 'macN', 'neu', 'neuN', 'dc', 'lym', 'lymN', 'halo', 'ab', 'rbc', 'sig', 'epi', 'epiN', 'cil']) done(B[k]);
+  for (const b of B.germ) done(b);
   for (let i = gi; i < glyphs.length; i++) glyphs[i].visible = false;
   // the one that is being followed
   const f = S.follow && alive(S.follow) ? S.follow : null;
@@ -8787,7 +9163,7 @@ function alive(a) {
   const st = sim.S, k = a.kind;
   if (k === 'germ') return !a.dead;
   if (k === 'rbc') return true;
-  const list = k === 'mac' ? st.macs : k === 'neu' ? st.neus : k === 'dc' ? st.dcs : k === 'ab' ? st.abs : k === 'piece' ? st.pieces : st.lyms;
+  const list = k === 'mac' ? st.macs : k === 'neu' ? st.neus : k === 'dc' ? st.dcs : k === 'ab' ? st.abs : k === 'piece' ? st.pieces : k === 'kt' ? st.kts : k === 'epi' ? st.epi : st.lyms;
   return list.indexOf(a) >= 0;
 }
 function animate(dt) {
@@ -8799,8 +9175,16 @@ function animate(dt) {
     sigs.push({ x: from.x, y: from.y, z: from.z, vx: (Math.random() - 0.5) * 1.6, vy: -0.6 - Math.random(), vz: (Math.random() - 0.5) * 0.6, life: 1.6 });
   }
   for (let i = sigs.length - 1; i >= 0; i--) { const s = sigs[i]; s.life -= dt; s.x += s.vx * dt; s.y += s.vy * dt; s.z += s.vz * dt; if (s.life <= 0 || s.y < G.VY) sigs.splice(i, 1); }
+  for (let i = swept.length - 1; i >= 0; i--) { swept[i].x -= dt * (S.run ? 1.1 : 0); if (swept[i].x < -7.7 || st.site !== 'airway') swept.splice(i, 1); }
   if (days) sim.step(days);
-  if (st.events.length) { const evs = st.events.splice(0); for (const e of evs) for (const fn of listeners) fn(e); }
+  if (st.events.length) {
+    const evs = st.events.splice(0);
+    for (const e of evs) {
+      // most of what is breathed in sticks in the mucus and is swept away; only some get through
+      if (e.ev === 'enter' && e.type > 1) for (let i = 0; i < 7; i++) swept.push({ kind: 'swept', type: e.type, x: G.WOUND.x + (Math.random() - 0.5) * 2.6, y: 3.08 + (Math.random() - 0.5) * 0.08, z: (Math.random() - 0.5) * 2.2 });
+      for (const fn of listeners) fn(e);
+    }
+  }
 }
 
 // ------------------------------------------------------------------ camera, frames, stage
@@ -8811,7 +9195,12 @@ function placeCamera(dt) {
   camera.position.set(tgt.x + d * Math.sin(cam.th) * c, tgt.y + d * Math.sin(cam.ph), tgt.z + d * Math.cos(cam.th) * c);
   camera.lookAt(tgt);
 }
-function frame(dt) { clock += dt; animate(dt); placeCamera(dt); draw(clock); renderer.render(scene, camera); }
+function frame(dt) {
+  clock += dt; animate(dt); placeCamera(dt);
+  if (fade > 0) { fade = Math.max(0, fade - dt * 4); renderer.domElement.style.opacity = (1 - fade * fade).toFixed(2); }
+  if (S.scale === 'body') { body.update(dt, clock, S); renderer.render(body.scene, camera); }
+  else { draw(clock); renderer.render(scene, camera); }
+}
 let last = 0;
 function tick(now) {
   requestAnimationFrame(tick);
@@ -8819,10 +9208,21 @@ function tick(now) {
   const dt = clamp((now - last) / 1000 || 0.016, 0, 0.05); last = now;
   frame(dt);
 }
+// a view belongs to a scale: 'body' and 'chest' to the whole body, the others to the close-up
 function view(name, quick) {
-  S.view = name; const v = (narrow ? VIEWS_N : VIEWS)[name] || VIEWS.all;
-  tgtT.set(v.x, v.y, 0); cam.tzoom = v.zoom;
-  if (quick) { tgt.copy(tgtT); cam.zoom = cam.tzoom; }
+  const b = !!VIEWS_B[name], c = CAMS[b ? 'body' : 'site'];
+  if (b) S.bview = name; else S.view = name;
+  if (!c) return;
+  const v = b ? (narrow ? VIEWS_BN : VIEWS_B)[name] : (narrow ? VIEWS_N : VIEWS)[name] || VIEWS.all;
+  c.tgtT.set(v.x, v.y, 0); c.cam.tzoom = v.zoom;
+  if (quick) { c.tgt.copy(c.tgtT); c.cam.zoom = c.cam.tzoom; }
+}
+// the whole body ('body'), or the place where the germs are, seen close ('site')
+function scale(name, quick) {
+  const was = S.scale; S.scale = name;
+  if (!CAMS[name]) return;
+  ({ cam, tgt, tgtT, lim } = CAMS[name]);
+  if (was !== name && !quick) fade = 1;
 }
 function resize() {
   const s = $('#iStage'), w = s.clientWidth, h = s.clientHeight;
@@ -8831,9 +9231,10 @@ function resize() {
   const t = Math.tan((camera.fov * Math.PI) / 360), was = narrow;
   narrow = w < 700;
   // a phone shows the tissue or the lymph node, not both: the picture is too wide for a tall window
-  cam.dist = Math.max(4.3 / t, (narrow ? 5.6 : 8.5) / (t * camera.aspect));
-  if (was !== narrow || !last) view(S.view, true);
-  placeCamera(0); draw(clock); renderer.render(scene, camera);
+  CAMS.site.cam.dist = Math.max(4.3 / t, (narrow ? 5.6 : 8.5) / (t * camera.aspect));
+  CAMS.body.cam.dist = Math.max((narrow ? 6.1 : 4.9) / t, 2.5 / (t * camera.aspect));
+  if (was !== narrow || !last) { view(S.view, true); view(S.bview, true); }
+  frame(0);
 }
 function bindStage(canvas) {
   const pts = new Map(); let pinch = 0;
@@ -8848,12 +9249,12 @@ function bindStage(canvas) {
     const p = pts.get(e.pointerId); if (!p) return;
     const dx = e.clientX - p[0], dy = e.clientY - p[1];
     pts.set(e.pointerId, [e.clientX, e.clientY]);
-    if (pts.size === 1) { cam.tth = clamp(cam.tth - dx * 0.006, -1.05, 1.05); cam.tph = clamp(cam.tph + dy * 0.006, -0.12, 0.85); }
-    else if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) cam.tzoom = clamp((cam.tzoom * pinch) / d, 0.25, 1.3); pinch = d; }
+    if (pts.size === 1) { cam.tth = clamp(cam.tth - dx * 0.006, -lim.th, lim.th); cam.tph = clamp(cam.tph + dy * 0.006, lim.p0, lim.p1); }
+    else if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) cam.tzoom = clamp((cam.tzoom * pinch) / d, lim.z0, lim.z1); pinch = d; }
   });
   const up = e => { pts.delete(e.pointerId); canvas.classList.remove('grabbing'); };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
-  canvas.addEventListener('wheel', e => { e.preventDefault(); touched(); cam.tzoom = clamp(cam.tzoom * Math.exp(e.deltaY * 0.0012), 0.25, 1.3); }, { passive: false });
+  canvas.addEventListener('wheel', e => { e.preventDefault(); touched(); cam.tzoom = clamp(cam.tzoom * Math.exp(e.deltaY * 0.0012), lim.z0, lim.z1); }, { passive: false });
 }
 
 // ------------------------------------------------------------------ for the look: where things are on the screen, and what is under a tap
@@ -8867,8 +9268,27 @@ function pick(cx, cy, slop) {
   if (!renderer) return null;
   const r = renderer.domElement.getBoundingClientRect(), x = cx - r.left, y = cy - r.top, w = r.width, h = r.height;
   const f = h / (2 * Math.tan((camera.fov * Math.PI) / 360)), st = sim.S;
+  if (!RC) { RC = new THREE.Raycaster(); ND = new THREE.Vector2(); }
+  RC.setFromCamera(ND.set((x / w) * 2 - 1, 1 - (y / h) * 2), camera);
+  if (S.scale === 'body') {
+    // the small organs win over the big ones they lie in or behind
+    let hit = null, hd = 1e9;
+    for (const q of RC.intersectObjects(body.places)) { const p = q.object.userData.place, d = q.distance - (p === 'airway' || p === 'brain' || p === 'marrow' ? 0 : 0.6); if (d < hd) { hd = d; hit = q; } }
+    if (hit && hit.object.userData.place === 'nodes') return { place: 'nodes', node: body.nodeAt(hit.point), x: hit.point.x, y: hit.point.y, z: hit.point.z, body: true };
+    // lymph nodes and bones are small from this far: a tap next to one counts
+    const near = (list, name, far) => {
+      let bestQ = null, bq = far * far;
+      for (const q in list) { const p = list[q]; V.set(p.x, p.y, p.z).project(camera); const dx = (V.x * 0.5 + 0.5) * w - x, dy = (-V.y * 0.5 + 0.5) * h - y; if (dx * dx + dy * dy < bq) { bq = dx * dx + dy * dy; bestQ = q; } }
+      return bestQ === null ? null : { place: name, node: bestQ, x: list[bestQ].x, y: list[bestQ].y, z: list[bestQ].z, body: true };
+    };
+    const small = hit && hit.object.userData.place !== 'airway' && hit.object.userData.place !== 'brain' && hit.object.userData.place !== 'marrow';
+    const n1 = small ? null : near(body.nodes, 'nodes', Math.max(slop || 0, 9)) || (hit ? null : near(body.bones, 'marrow', Math.max(slop || 0, 7)));
+    if (n1) return n1;
+    hit = hit || RC.intersectObjects(body.shell)[0];
+    return hit ? { place: hit.object.userData.place, x: hit.point.x, y: hit.point.y, z: hit.point.z, body: true } : null;
+  }
   let best = null, bd = 1e9;
-  for (const list of [st.macs, st.neus, st.dcs, st.lyms, st.germs, st.pieces, st.abs, rbcs]) for (const a of list) {
+  for (const list of [st.macs, st.neus, st.dcs, st.lyms, st.kts, st.germs, st.pieces, st.abs, st.site === 'airway' ? st.epi : [], rbcs]) for (const a of list) {
     if (a.held) continue;
     const d = V.set(a.x, a.y, a.z).distanceTo(camera.position);
     V.project(camera);
@@ -8880,13 +9300,13 @@ function pick(cx, cy, slop) {
   if (best) return { cell: best };
   if (!RC) { RC = new THREE.Raycaster(); ND = new THREE.Vector2(); }
   RC.setFromCamera(ND.set((x / w) * 2 - 1, 1 - (y / h) * 2), camera);
-  const hit = RC.intersectObjects(places)[0];
+  const hit = RC.intersectObjects(places.filter(m => m.parent.visible))[0];
   if (hit) return { place: hit.object.userData.place, x: hit.point.x, y: hit.point.y, z: hit.point.z };
   // the open tissue itself: a tap on the back wall, left of the dashed line and under the skin
   const back = RC.intersectObject(wall)[0];
   return back && back.point.x < 3.3 && back.point.y < G.Y1 && back.point.y > G.Y0 ? { place: 'tissue', x: back.point.x, y: back.point.y, z: 0 } : null;
 }
-function reset() { sim.reset(); sigs.length = 0; S.follow = null; }
+function reset() { sim.reset(); sigs.length = 0; swept.length = 0; S.follow = null; if (body) body.reset(); }
 
 LAB.on.immune = () => {
   if (!window.THREE) { $('#iHint').textContent = 'The 3D library did not load. Check your connection and reload.'; return; }
@@ -8895,7 +9315,7 @@ LAB.on.immune = () => {
 };
 if (LAB.active === 'immune') LAB.on.immune();
 
-window.immuneLab = { sim, S, G, RAD, COL, DAY, toScreen, pick, view, reset, alive, rbcs,
+window.immuneLab = { sim, S, G, RAD, COL, DAY, toScreen, pick, view, scale, reset, alive, rbcs, get body() { return body; },
   onEvent: fn => { listeners.push(fn); }, ready: () => started && !!renderer, get cam() { return cam; }, get narrow() { return narrow; },
   step: n => { for (let i = 0; i < (n || 1); i++) frame(1 / 60); } };
 })();
@@ -8903,8 +9323,9 @@ window.immuneLab = { sim, S, G, RAD, COL, DAY, toScreen, pick, view, reset, aliv
 </script>
 <script>
 /* The immune system with the model-first look (#immune; this subject has no other page). The picture fills the window.
-   Germs are let in at the wound, a vaccine is given through the skin, the thermometer on the skin says how the body is doing
-   and time runs under the picture. Tapping a cell follows it and says what it is doing right now and why; tapping a place says
+   There are two scales. The whole body: germs are let in at the hand or breathed in at the nose, a vaccine goes into the upper
+   arm, and the organs that take part can be tapped. The close-up of the place where the germs are (a wound in the skin, or the
+   lining of the airways): the cells themselves. The thermometer says how the body is doing and time runs under the picture. Tapping a cell follows it and says what it is doing right now and why; tapping a place says
    what it is for. The only text is one caption. The model is immune-sim.js, the drawing immune.js, the shared parts fxkit.js. */
 (function () {
 'use strict';
@@ -8918,9 +9339,11 @@ const hu = () => LANG && LANG.lang === 'hu';
 const num = (v, d) => { const s = v.toFixed(d); return hu() ? s.replace('.', ',') : s; };
 const el = (tag, cls, html) => { const n = document.createElement(tag); n.className = cls; if (html) n.innerHTML = html; return n; };
 const W = G.WOUND, V = G.VACC, N = G.NODE;
+const isBody = () => S.scale === 'body';
+const BP = name => { const p = L.body.P[name]; return typeof p === 'function' ? p(st.site) : p; };   // a point of the whole body
 
 // ------------------------------------------------------------------ what the captions say
-const GERM = ['Green germ (a bacterium)', 'Purple germ (a bacterium)'];
+const GERM = ['Green germ (a bacterium)', 'Purple germ (a bacterium)', 'Pink germ (a bacterium that is breathed in)', 'Virus'];
 function nameOf(a) {
   switch (a.kind) {
     case 'germ': return GERM[a.type];
@@ -8931,13 +9354,17 @@ function nameOf(a) {
     case 'B': return a.state === 'plasma' ? 'Antibody factory (plasma cell)' : a.state === 'memory' ? 'Memory cell' : 'B cell';
     case 'T': return 'Helper T cell';
     case 'ab': return 'Antibody';
+    case 'K': case 'kt': return 'Killer T cell';
+    case 'epi': return 'Cell of the airway lining';
     default: return 'Red blood cell';
   }
 }
 // what a cell is doing right now, why, and (sometimes) what to try
 function doing(a) {
   switch (a.kind) {
-    case 'germ': return a.coat ? ['Caught', 'Antibodies are stuck all over it. It cannot divide any more, and every eater nearby finds it at once.']
+    case 'germ': if (a.type === 3) return a.coat ? ['Caught', 'Antibodies are stuck all over it. It cannot get into a cell any more, and every eater nearby finds it at once.']
+        : ['Looking for a cell to get into', 'A virus cannot multiply by itself. It has to get into a cell of the body and make that cell build new viruses.'];
+      return a.coat ? ['Caught', 'Antibodies are stuck all over it. It cannot divide any more, and every eater nearby finds it at once.']
       : ['Dividing', 'With room and food a bacterium splits in two about twice a day. That is how ten become a hundred in two days.'];
     case 'piece': return ['Harmless, but it has the shape', 'A vaccine holds only pieces like this one. They show the body the shape of the germ, but a piece cannot divide and cannot make you ill.'];
     case 'mac': return a.meal ? ['Swallowing a germ', 'It wraps itself round the germ and digests it. Each meal also sends out alarm signals: the yellow dots.']
@@ -8960,6 +9387,17 @@ function doing(a) {
       : ['Waiting', 'Helper T cells check the alarm before the strong weapons are used. Without their go-ahead a B cell does not start.'];
     case 'ab': return a.state === 'seek' ? ['Looking for its germ', 'An antibody is a loose catcher, and it fits one kind of germ only. Once it sticks, the germ cannot divide and the eaters find it at once.']
       : ['Travelling in the blood', 'Antibodies are made in the lymph node. The blood carries them to wherever the germs are.'];
+    case 'epi': return a.state === 'inf' ? ['Taken over by the virus', 'The virus is inside and makes this cell build new viruses. Antibodies cannot get in. Only a killer T cell can stop it, by destroying the whole cell.']
+      : a.state === 'dead' ? ['Destroyed. A new cell is growing', 'This cell was lost, with the viruses in it. The cells next to it divide and close the gap in a day or two.']
+      : ['Sweeping the mucus along', 'Its tiny hairs beat about ten times a second and push the mucus, with whatever is stuck in it, toward the throat. There it is swallowed or coughed out.'];
+    case 'K': return a.state === 'awake' ? ['It fits. Waking up', 'Its catcher fits the piece of the virus. It starts to copy itself.']
+      : a.state === 'clone' ? ['A copy', 'A copy of the killer T cell that fits the virus. When there are enough of them, they leave for the airways.']
+      : a.state === 'memory' ? ['Remembering', 'This killer T cell stays for years. If the same virus comes back, it sets off at once.']
+      : ['Asleep', 'A killer T cell has catchers of one shape, like a B cell. It waits for a messenger with a piece that fits. Its job is to destroy cells of the body that a virus has taken over.'];
+    case 'kt': return a.state === 'kill' ? ['Destroying a cell that was taken over', 'It has found a cell with the virus inside, and makes that cell destroy itself. The viruses in it are lost with it.']
+      : a.state === 'seek' ? ['Checking the cells one by one', 'Every cell shows on its surface what is being made inside it. A killer T cell feels for pieces of the virus there.']
+      : a.state === 'dead' ? ['Worn out', 'Its work is done. Most killer T cells die when the infection is over. A few stay as memory cells.']
+      : ['Travelling in the blood', 'Killer T cells are sent out from the lymph node. The blood carries them to the place where cells have been taken over.'];
     default: return ['Carrying oxygen', 'Red blood cells do not fight. But the same blood brings the white blood cells and the antibodies to where they are needed.'];
   }
 }
@@ -8969,14 +9407,31 @@ const GONE = {
   neu: ['Gone', 'It has done its work and died. Big eaters clear away what is left of it.'],
   ab: ['Stuck to a germ', 'It has found a germ of its own kind and holds on to it. That germ is marked for the eaters now.'],
   piece: ['Taken apart', 'The pieces of a vaccine do not last. What stays is the memory of their shape.'],
-  B: ['Gone', 'When the germs are beaten most copies die. Only a few stay as memory cells.']
+  B: ['Gone', 'When the germs are beaten most copies die. Only a few stay as memory cells.'],
+  K: ['Set off', 'The copies have left the lymph node. The blood carries them to the place where cells have been taken over.'],
+  kt: ['Gone', 'Its work is done. Most killer T cells die when the infection is over. A few stay as memory cells.']
 };
 const PLACES = {
   skin: ['Skin', 'The first wall', 'Unbroken skin keeps almost every germ out. That is why a wound has to be cleaned: it is an open door.'],
   wound: ['Wound', 'An open door', 'A splinter has broken the skin, and germs from its surface can get in.', 'Use the buttons above it to let germs in.'],
   vessel: ['Blood vessel', 'The road for reinforcements', 'White blood cells ride in the blood all the time, and leave it wherever the alarm sounds. Antibodies arrive this way too.'],
   lymph: ['Lymph vessel', 'The way to the lymph node', 'Fluid from the tissue drains through these thin vessels to the lymph nodes. The messenger cell takes this road with its piece of the germ.'],
-  node: ['Lymph node', 'The meeting place', 'Millions of B and T cells wait here, each with catchers of a different shape, for a messenger with a piece that fits. The swollen glands in your neck when you are ill are lymph nodes at work.', 'In the body it lies a few centimetres from the wound.']
+  node: ['Lymph node', 'The meeting place', 'Millions of B and T cells wait here, each with catchers of a different shape, for a messenger with a piece that fits. The swollen glands in your neck when you are ill are lymph nodes at work.', 'In the body it lies some centimetres away. The whole-body view shows where.'],
+  lining: ['Lining of the airways', 'A wall one cell thick', 'The inside of your nose, throat and windpipe is covered with cells like these. Their tiny hairs beat all the time and push the mucus, with whatever is stuck in it, up and out.', 'A virus has to get into one of these cells to multiply.'],
+  mucus: ['Mucus', 'Flypaper for germs', 'Sticky mucus covers the lining of the airways. Most of what you breathe in gets stuck in it and is swept away before it can do anything.', 'That is why your nose runs when you have a cold: more mucus washes more out.']
+};
+// the same for the whole body: what each organ does in the defence
+const PLACES_B = {
+  skin: ['Skin', 'The first wall', 'Unbroken skin keeps almost every germ out. That is why a wound has to be cleaned: it is an open door.'],
+  airway: ['Airways', 'The other way in', 'About ten thousand litres of air pass through here every day, and germs ride in on it. There is no thick skin here: the defence is mucus, tiny beating hairs, and coughing.', 'Use the buttons at the nose to breathe a germ in.'],
+  marrow: ['Bone marrow', 'Where the defenders are born', 'Every blood cell is made in the soft marrow inside your bones: the red ones, and all the white ones that fight. About a hundred billion neutrophils leave it every day, and more when the alarm sounds.'],
+  thymus: ['Thymus', 'The school of the T cells', 'Young T cells come here from the bone marrow to learn what belongs to the body. Those that would attack the body itself are removed: only a few in a hundred pass.', 'It is at its biggest in children.'],
+  spleen: ['Spleen', 'The filter of the blood', 'It works like one big lymph node on the road of the blood. It catches germs that have got into the bloodstream, and it is one of the places where memory cells wait.'],
+  nodes: ['Lymph nodes', 'Meeting places all over the body', 'You have several hundred of them, in groups: in the neck, the armpits, the groin, the belly. Each group watches over one part of the body. The nodes nearest to an infection swell while the defenders in them multiply.', 'A sore throat swells the nodes in the neck. A wound on the hand swells the ones in the armpit.'],
+  lymph: ['Lymph vessels', 'The road to the lymph nodes', 'Fluid that seeps out of the blood into the tissue drains through these vessels, passes through the lymph nodes and flows back into the blood near the heart. The messenger cells travel this way.'],
+  blood: ['Heart and blood vessels', 'Everywhere within a minute', 'The heart pumps the blood round the whole body about once a minute. That is how white blood cells, alarm signals and antibodies get from one end of the body to the other.'],
+  brain: ['The thermostat in the brain', 'Fever is made on purpose', 'A small part of the brain sets the temperature of the body. When alarm signals reach it, it turns the setting up. In the heat germs multiply more slowly and the defenders work faster.'],
+  tonsil: ['Tonsils', 'Guards at the entrance', 'They are made of the same tissue as lymph nodes, and they sit right where air and food come in. So they meet new germs early, and that is why they so often swell and hurt.']
 };
 const PLACE_AT = { skin: { x: -5.6, y: 2.45, z: 1.5 }, wound: { x: W.x, y: 2.3, z: 1.2 }, vessel: { x: -0.5, y: G.VY, z: 0.5 }, lymph: { x: 3.3, y: 0.95, z: 0.26 }, node: { x: N.x - 1.2, y: N.y + 0.9, z: 0.4 } };
 
@@ -8987,8 +9442,11 @@ const mid = y => ({ x: clamp(sim.centroid(-1), G.X0 + 1, G.X1 - 1), y, z: 0.4 })
 const fitB = t => st.lyms.find(c => c.kind === 'B' && c.type === t && !c.clone) || N;
 const again = e => !!(st.ep[e.type] && st.ep[e.type].fast);
 const NOTES = {
-  enter: { t: e => (st.resp[e.type].memory ? 'The same germ again' : 'Germs are in'),
-    p: e => (st.resp[e.type].memory ? 'This time memory cells for this germ are waiting in the lymph node, and antibodies from last time still drift in the blood.' : 'A handful of bacteria got in through the wound. With room and food each of them divides about twice a day.'),
+  enter: { t: e => (st.resp[e.type].memory ? 'The same germ again' : e.type === 3 ? 'A virus has been breathed in' : e.type === 2 ? 'Bacteria have been breathed in' : 'Germs are in'),
+    p: e => (st.resp[e.type].memory ? 'This time memory cells for this germ are waiting in the lymph node, and antibodies from last time still drift in the blood.'
+      : e.type === 3 ? 'Most of it is stuck in the mucus, and the tiny hairs are sweeping it away. But some viruses have reached the cells of the lining. A virus cannot multiply by itself: it has to get into a cell.'
+      : e.type === 2 ? 'Most of them are stuck in the mucus, and the tiny hairs are sweeping them away. But some have got through the lining. With room and food each of them divides about twice a day.'
+      : 'A handful of bacteria got in through the wound. With room and food each of them divides about twice a day.'),
     at: () => () => ({ x: W.x, y: 1.5, z: 0.3 }), hot: () => kind('germ') },
   eat: { t: 'First line: the big eaters', p: 'A big eater (macrophage) has swallowed its first germ. These cells live in the tissue, so they are on the spot at once. But there are only a few of them.',
     at: e => { const c = cellOf(e.cell); return () => c || mid(1); }, hot: () => kind('mac', 'germ') },
@@ -8996,16 +9454,26 @@ const NOTES = {
     at: () => () => mid(G.VY + 0.3), hot: () => kind('neu'), place: 'vessel' },
   sample: { t: 'A messenger takes a sample', p: 'A dendritic cell has broken a piece off a germ. It sets off with it for the lymph node, where the specialists wait.',
     at: e => { const c = cellOf(e.cell); return () => c || mid(1); }, hot: () => kind('dc', 'piece') },
-  ill: { t: 'Fever', p: 'The germs divide faster than the eaters can swallow them. The first two lines are holding on, but they cannot win this alone.', at: () => () => mid(0.9), hot: () => kind('germ') },
+  ill: { t: 'Fever', p: e => (e.type === 3 ? 'The virus takes over cell after cell, and each of them turns out new viruses. The eaters catch the loose ones, but they cannot reach the ones inside the cells.'
+    : 'The germs divide faster than the eaters can swallow them. The first two lines are holding on, but they cannot win this alone.'), at: () => () => mid(0.9), hot: () => kind('germ', 'epi') },
+  inside: { t: 'The virus is inside a cell', p: 'It has got into a cell of the lining, and makes the cell build new viruses. In there no eater and no antibody can reach it. The cell changes colour: it has been taken over.',
+    at: e => { const c = st.epi.find(a => a.id === e.cell); return () => c || mid(1.9); }, hot: () => a => a.kind === 'germ' || (a.kind === 'epi' && a.state === 'inf') },
+  killers: { t: e => (e.fast ? 'Killer T cells set off at once' : 'Killer T cells set off'),
+    p: e => (e.fast ? 'The killer T cells that remember this virus do not need days to get ready. They leave for the airways at once.' : 'Antibodies cannot get into a cell. So the lymph node also sends killer T cells: the dark blue ones. They find the cells the virus has taken over and destroy them, with the viruses inside.'),
+    at: () => () => G.NEXIT, hot: () => kind('K', 'kt'), view: 'node' },
+  kill: { t: 'A cell is given up', p: 'A killer T cell has destroyed a cell that was taken over. A piece of the lining is lost, but so is a virus factory. New cells grow in its place within days. A sore throat is partly this damage.',
+    at: e => { const c = st.epi.find(a => a.id === e.cell); return () => c || mid(1.9); }, hot: () => kind('kt', 'epi') },
   present: { t: 'In the lymph node: which one fits?', p: 'The messenger holds up its piece of the germ. Each B cell has catchers of one shape only. One of them fits this piece.',
     at: e => { const c = cellOf(e.cell); return () => c || N; }, hot: () => kind('dc', 'B', 'T'), view: 'node' },
   match: { t: e => (e.fast ? 'The memory cells know it' : 'Third line: the one that fits'),
     p: e => (e.fast ? 'The memory cells recognise the piece at once and start copying themselves. No days of searching and waiting this time.' : 'The B cell that fits wakes up, and a helper T cell gives the go-ahead. Now it copies itself: 2, 4, 8... That takes days, and all that time the germs go on dividing.'),
     at: e => { const c = fitB(e.type); return () => c; }, hot: e => a => (a.kind === 'B' || a.kind === 'T') && a.type === e.type, view: 'node' },
-  antibodies: { t: 'Antibodies set off', p: 'The copies have turned into antibody factories. Antibodies are loose catchers of exactly the right shape. The blood carries them to the wound.',
+  antibodies: { t: 'Antibodies set off', p: 'The copies have turned into antibody factories. Antibodies are loose catchers of exactly the right shape. The blood carries them to where the germs are.',
     at: () => () => G.NEXIT, hot: e => a => a.kind === 'ab' || (a.kind === 'B' && a.type === e.type), view: 'node' },
   arrive: { t: e => (again(e) ? 'Antibodies are there within hours' : 'Antibodies stick to the germs'),
-    p: e => (again(e) ? 'They were left in the blood from last time. The germs are caught before they can get going.' : 'A germ with antibodies on it cannot divide, and the eaters find and swallow it far more easily. Now the tide turns.'),
+    p: e => (again(e) ? 'They were left in the blood from last time. The germs are caught before they can get going.'
+      : e.type === 3 ? 'A virus with antibodies on it cannot get into a cell any more, and the eaters swallow it easily. The ones already inside cells are left to the killer T cells.'
+      : 'A germ with antibodies on it cannot divide, and the eaters find and swallow it far more easily. Now the tide turns.'),
     at: e => { const c = cellOf(e.germ); return () => (c && !c.dead ? c : mid(1)); }, hot: () => kind('germ', 'ab') },
   clear: { t: 'The germs are gone', p: e => 'It took ' + e.days.toFixed(1) + ' days. ' + (e.ill ? 'For part of that time you had a fever.' : 'There was no fever: you would hardly have noticed.'),
     at: () => () => ({ x: W.x, y: 1.5, z: 0.3 }), hot: null },
@@ -9014,6 +9482,27 @@ const NOTES = {
   vaccine: { t: 'A vaccine', p: 'Harmless pieces of the germ, without the germ itself. The body learns their shape as if it were the real thing, but nothing divides and nothing has to be fought.',
     at: () => () => ({ x: V.x, y: 1.3, z: 0.3 }), hot: () => kind('piece', 'dc') }
 };
+// the same moments seen on the whole body: what the rest of the body does about it
+const BNOTES = {
+  enter: { t: e => (e.type > 1 ? 'Germs have been breathed in' : 'Germs got in through a wound'),
+    p: e => (e.type > 1 ? 'They came in with the air and landed on the lining of the airways. Look at it from close up to see what happens there.' : 'A splinter in the hand has broken the skin, and bacteria are in the tissue under it. Look at it from close up to see what happens there.'),
+    at: () => () => BP('site') },
+  alarm: { t: 'The bone marrow sends reinforcements', p: 'Alarm signals from the fight travel in the blood: the yellow dots. The bone marrow answers by letting go of neutrophils by the billion: the pale dots. The blood takes them to the fight within a minute.',
+    at: () => () => BP('marrow'), place: 'marrow' },
+  ill: { t: 'Fever: the brain turns the heat up', p: 'The alarm signals have reached the brain, and its thermostat sets the temperature of the whole body higher. In the heat germs multiply more slowly and the defenders work faster. Fever is part of the defence.',
+    at: () => () => BP('brain'), place: 'brain' },
+  sample: { t: 'A messenger travels to the nearest lymph node', p: () => (st.site === 'airway' ? 'A messenger cell has taken a piece of the germ and carries it along a lymph vessel. From the throat the nearest lymph nodes are in the neck.' : 'A messenger cell has taken a piece of the germ and carries it along a lymph vessel. From the hand the nearest lymph nodes are in the armpit.'),
+    at: () => () => BP('node'), place: 'lymph' },
+  match: { t: 'The lymph node swells', p: 'In this node the cells that fit the germ are copying themselves, thousands of times over. That is why the node grows, and why it can hurt when you press it.',
+    at: () => () => BP('node'), place: 'nodes' },
+  antibodies: { t: 'Antibodies reach every part of the body', p: 'From the lymph node they flow into the blood near the heart, and the heart pumps them everywhere. So they find the germ wherever it is, not only where the fight began.',
+    at: () => () => BP('heart'), place: 'blood' },
+  clear: { t: 'The germs are gone', p: e => NOTES.clear.p(e), at: () => () => BP('site') },
+  memory: { t: 'The whole body remembers', p: 'Memory cells do not stay in one lymph node. They settle in lymph nodes all over the body and in the spleen: the dots with a gold ring. Whichever way the same germ comes in next time, it will be recognised.',
+    at: () => () => BP('spleen'), place: 'nodes' },
+  vaccine: { t: 'A vaccine in the upper arm', p: 'Harmless pieces of the germ go into the muscle. A messenger cell takes one to the lymph nodes in the armpit, and the body learns the shape with no germ to fight. The memory cells then spread through the whole body.',
+    at: () => () => BP('arm') }
+};
 
 // ------------------------------------------------------------------ the one caption
 // cur: what the caption is about: { cell } a cell being followed, { place }, { note } something that has just started
@@ -9021,7 +9510,7 @@ let cur = null, seen = {}, hotUntil = 0, names = true, queue = [], noteAt = 0;
 // whatever is in the lymph node gets its caption to the left of the node, so the caption does not cover the cells it is about
 const RIM = { x: N.x - G.NR.x - 0.15, y: N.y, z: 0.7 }, RS = { x: 0, y: 0, ok: false };
 function clear(at) {
-  if (!at) return null;
+  if (!at || isBody()) return at || null;
   at.side = () => { const p = at(); return p && p.x > 3.6 ? -1 : 0; };
   at.gap = A => { const p = at(); if (!p || p.x <= 3.6) return 110; L.toScreen(RIM, RS); return Math.max(60, A.x - RS.x + 18); };
   return at;
@@ -9036,32 +9525,58 @@ function capCell() {
 function select(a) { cur = { cell: a }; S.follow = a; S.hot = x => x === a; S.hotPlace = ''; hotUntil = 0; K.unplace(); capCell(); }
 function release() { cur = null; S.follow = null; S.hot = null; S.hotPlace = ''; K.hide(); }
 function showPlace(name, pt) {
-  const p = PLACES[name]; if (!p) return;
-  const at = name === 'vessel' && pt ? { x: pt.x, y: pt.y, z: pt.z } : PLACE_AT[name];
+  const body = isBody(), p = (body ? PLACES_B : PLACES)[name]; if (!p) return;
+  const at = (body || name === 'vessel') && pt ? { x: pt.x, y: pt.y, z: pt.z } : body ? BP(name) : PLACE_AT[name];
   cur = { place: name }; S.follow = null; S.hot = null; S.hotPlace = name; hotUntil = 0; K.unplace();
   K.show(`<p class="kicker">${esc(p[0])}</p><h2>${esc(p[1])}</h2><p>${esc(p[2])}</p>${p[3] ? `<p class="note">${esc(p[3])}</p>` : ''}`, clear(() => at));
 }
-function showNote(e, extra, kicker) {
-  const n = NOTES[e.ev];
+function showNote(e, extra, kicker, key) {
+  const n = key ? BNOTES[key] : (isBody() ? BNOTES : NOTES)[e.ev];
   cur = { note: e }; S.follow = null; S.hot = n.hot ? n.hot(e) : null; S.hotPlace = n.place || ''; K.unplace();
   K.show(`<p class="kicker">${esc(kicker || 'Happening now')}</p><h2>${esc(val(n.t, e))}</h2><p>${esc(val(n.p, e))}</p>${extra || ''}`, clear(n.at(e)));
 }
-function hintGone() { if (!S.touched) { S.touched = true; hint.classList.add('gone'); } inChip.classList.remove('im-new'); }
+function hintGone() { if (!S.touched) { S.touched = true; hint.classList.add('gone'); } inChip.classList.remove('im-new'); airChip.classList.remove('im-new'); }
+// something that has to be said once, about no cell and no place in particular
+function inform(kicker, title, text, at) {
+  cur = { info: true, until: performance.now() + 7000 }; S.follow = null; S.hot = null; S.hotPlace = ''; K.unplace();
+  K.show(`<p class="kicker">${esc(kicker)}</p><h2>${esc(title)}</h2><p>${esc(text)}</p>`, at ? () => at : null);
+}
+const busyNote = () => inform('One place at a time', 'The body is busy', st.site === 'skin' ? 'It is dealing with what got in at the wound. Wait until that is over, or start with a new body from the menu.'
+  : 'It is dealing with what was breathed in. Wait until that is over, or start with a new body from the menu.', isBody() ? BP('site') : { x: W.x, y: 1.5, z: 0.3 });
+// the whole body, or the place where the germs are
+function setScale(name) {
+  if (S.scale === name) return;
+  release(); L.scale(name);
+  L.view(name === 'body' ? 'body' : L.narrow && S.view === 'node' ? 'node' : 'all');
+}
+function zoomTo(site) {
+  hintGone(); K.closeMenu();
+  if (story || R.state()) return;
+  if (st.site !== site) { if (!sim.canEnter(site === 'skin' ? 0 : 2)) { busyNote(); return; } sim.setSite(site); }
+  setScale('site');
+}
 
 // ------------------------------------------------------------------ on the model: germs in, vaccine, thermometer, time
 const SW = t => `<i class="im-sw t${t}" aria-hidden="true"></i>`;
 const NEEDLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 20l4-4M7 13l4 4M9 15l8-8-3-3-8 8zM14 4l6 6M17 7l2-2"/></svg>';
-const inChip = el('div', 'im-chip im-in im-new', `<span class="im-lab">Let germs in</span><button type="button" data-t="0" aria-label="Let the green germ in">${SW(0)}</button><button type="button" data-t="1" aria-label="Let the purple germ in">${SW(1)}</button>`);
-const vacChip = el('div', 'im-chip im-vac', `${NEEDLE}<span class="im-lab">Vaccine</span><button type="button" data-t="0" aria-label="Vaccine against the green germ">${SW(0)}</button><button type="button" data-t="1" aria-label="Vaccine against the purple germ">${SW(1)}</button>`);
-const thermo = el('div', 'im-thermo', `<b data-noi18n></b><span></span><em data-noi18n>${SW(0)}<u></u>${SW(1)}<u></u></em>`);
+const LENS = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+const GB = (t, label) => `<button type="button" data-t="${t}" aria-label="${label}">${SW(t)}</button>`;
+const ZB = (site, label) => `<button type="button" class="im-lens" data-zoom="${site}" aria-label="${label}">${LENS}</button>`;
+const inChip = el('div', 'im-chip im-in im-new', `<span class="im-lab">Let germs in</span>${GB(0, 'Let the green germ in')}${GB(1, 'Let the purple germ in')}${ZB('skin', 'Look at the wound from close up')}`);
+const airChip = el('div', 'im-chip im-in im-air im-new', `<span class="im-lab">Breathe in</span>${GB(2, 'Breathe the pink germ in')}${GB(3, 'Breathe the virus in')}${ZB('airway', 'Look at the airways from close up')}`);
+const vacChip = el('div', 'im-chip im-vac', `${NEEDLE}<span class="im-lab">Vaccine</span>${GB(0, 'Vaccine against the green germ')}${GB(1, 'Vaccine against the purple germ')}${GB(2, 'Vaccine against the pink germ')}${GB(3, 'Vaccine against the virus')}`);
+const thermo = el('div', 'im-thermo', `<b data-noi18n></b><span></span><em data-noi18n>${[0, 1, 2, 3].map(t => `<small hidden>${SW(t)}<u></u></small>`).join('')}</em>`);
 const time = el('div', 'im-time', `<button type="button" class="im-play" aria-label="Run or stop time"><i aria-hidden="true"></i></button><b class="im-day"></b><button type="button" class="im-speed" aria-label="Speed"><span data-noi18n></span></button>`);
-const viewSw = el('div', 'im-view', '<button type="button" data-view="all" aria-pressed="true">Wound</button><button type="button" data-view="node" aria-pressed="false">Lymph node</button>');
-for (const n of [thermo, inChip, vacChip, time, viewSw]) K.el.insertBefore(n, K.cap);
-K.place(inChip, () => ({ x: W.x + 0.3, y: 3.95, z: 0.2 }), { ay: 0, dy: -50, pad: 6, hw: 80, hh: 20 });
-K.place(vacChip, () => ({ x: V.x + 0.3, y: 2.86, z: 0 }), { ay: 0, dy: -58, pad: 6, hw: 74, hh: 21 });
+const viewSw = el('div', 'im-view', '<button type="button" data-view="body" aria-pressed="true">Whole body</button><button type="button" data-view="all" aria-pressed="false"></button><button type="button" data-view="node" aria-pressed="false">Lymph node</button>');
+for (const n of [thermo, inChip, airChip, vacChip, time, viewSw]) K.el.insertBefore(n, K.cap);
+// the same buttons in both scales: above the wound (or the lining) in the close-up, at the hand and at the nose on the whole body
+const pIn = K.place(inChip, () => (isBody() ? BP('hand') : { x: W.x + 0.3, y: 3.95, z: 0.2 }), { ay: 0, dy: -50, pad: 6, hw: 80, hh: 20 });
+const pAir = K.place(airChip, () => (isBody() ? BP('nose') : { x: W.x + 0.3, y: 3.95, z: 0.2 }), { ay: 0, dy: -50, pad: 6, hw: 80, hh: 20 });
+const pVac = K.place(vacChip, () => (isBody() ? BP(L.narrow ? 'top' : 'arm') : { x: V.x + 0.3, y: 2.86, z: 0 }), { ay: 0, dy: -58, pad: 6, hw: 100, hh: 21 });
 // on a narrow stage the thermometer and the time have a fixed place at the top (see the styles): the picture is too small to carry them
-K.place(thermo, () => (L.narrow ? null : { x: -6.5, y: 2.86, z: 0 }), { ay: 0, dy: -66, pad: 6, hw: 62, hh: 26, keep: true });
-K.place(time, () => (L.narrow ? null : { x: S.view === 'node' ? N.x : -0.2, y: -3.9, z: 1.5 }), { ay: 0, dy: 10, pad: 6, hw: 100, hh: 21 });
+const pTh = K.place(thermo, () => (L.narrow ? null : isBody() ? (S.bview === 'chest' ? { x: -2.7, y: 7.5, z: 0 } : { x: 3.5, y: 2.3, z: 0 }) : { x: -6.5, y: 2.86, z: 0 }), { ay: 0, dy: -66, pad: 6, hw: 62, hh: 26, keep: true });
+K.place(time, () => (L.narrow ? null : isBody() ? BP('feet') : { x: S.view === 'node' ? N.x : -0.2, y: -3.9, z: 1.5 }), { ay: 0, dy: 10, pad: 6, hw: 100, hh: 21 });
+const at = (it, ax, ay, dx, dy) => { it.ax = ax; it.ay = ay; it.dx = dx; it.dy = dy; };
 const playBtn = time.querySelector('.im-play'), dayEl = time.querySelector('.im-day'), speedEl = time.querySelector('.im-speed span');
 const set = (node, text) => { if (node._t !== text) { node._t = text; node.textContent = text; } };
 
@@ -9069,42 +9584,57 @@ function letIn(t) {
   hintGone(); K.closeMenu();
   if (story) return;
   if (R.state()) { taskAct('in', t); return; }
-  if (cur && cur.place) release();
+  if (!sim.canEnter(t)) { busyNote(); return; }
+  if (cur && (cur.place || cur.info)) release();
   sim.infect(t); S.run = true;
 }
 function vaccinate(t) {
   hintGone(); K.closeMenu();
   if (story) return;
   if (R.state()) { taskAct('vac', t); return; }
-  if (cur && cur.place) release();
+  if (!sim.canVaccinate()) { busyNote(); return; }
+  if (cur && (cur.place || cur.info)) release();
   sim.vaccinate(t); S.run = true;
 }
-inChip.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) letIn(+b.dataset.t); });
-vacChip.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) vaccinate(+b.dataset.t); });
+const chip = fn => e => { const z = e.target.closest('[data-zoom]'); if (z) { zoomTo(z.dataset.zoom); return; } const b = e.target.closest('[data-t]'); if (b) fn(+b.dataset.t); };
+inChip.addEventListener('click', chip(letIn)); airChip.addEventListener('click', chip(letIn)); vacChip.addEventListener('click', chip(vaccinate));
 playBtn.addEventListener('click', () => { if (story && story.open) return; S.run = !S.run; });
 time.querySelector('.im-speed').addEventListener('click', () => { S.speed = S.speed >= 3 ? 1 : 3; });
-viewSw.addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b) L.view(b.dataset.view); });
-function newBody() { L.reset(); seen = {}; queue.length = 0; noteAt = 0; release(); S.run = true; S.speed = 1; L.view('all'); }
+viewSw.addEventListener('click', e => {
+  const b = e.target.closest('[data-view]'); if (!b) return;
+  hintGone(); K.closeMenu();
+  if (b.dataset.view === 'body') { if (!R.state()) setScale('body'); return; }
+  if (isBody()) setScale('site');
+  L.view(b.dataset.view);
+});
+function newBody() { L.reset(); seen = {}; queue.length = 0; noteAt = 0; release(); S.run = true; S.speed = 1; S.demo = ''; L.view('all'); L.view('body'); L.scale('body'); }
 
 // name tags: the places, and one cell of each kind that is there right now
 const tags = [];
-function tag(text, cls, point, click, dy) {
-  const b = el('button', 'im-tag ' + cls); b.type = 'button'; b.textContent = text;
+// when: () => true while the tag belongs on the picture. side, lead: a tag of the whole body stands beside its organ, at the end of a short line
+function tag(text, cls, point, click, dy, when, side, lead) {
+  const b = el('button', 'im-tag ' + cls + (side ? (side < 0 ? ' side left' : ' side') : '')); b.type = 'button'; b.textContent = text;
   b.addEventListener('click', () => { K.closeMenu(); if (R.state() || story) return; click(); });
   K.el.insertBefore(b, thermo);
-  const t = { b, point, cell: null }; tags.push(t);
-  K.place(b, () => (t.cell ? t.cell : point ? point() : null), { ay: -100, dy: dy || -4, pad: 4, hw: 40, hh: -11 });
+  const t = { b, point, cell: null, when, side: side || 0, lead: lead || 0 }; tags.push(t);
+  t.it = K.place(b, () => (t.cell ? t.cell : point ? point() : null), side ? { ax: side < 0 ? -100 : 0, ay: -50, dx: side * lead, dy: 0, pad: 4, hw: 4, hh: 11 } : { ay: -100, dy: dy || -4, pad: 4, hw: 40, hh: -11 });
   return t;
 }
-tag('skin', 'place', () => ({ x: -5.2, y: 2.4, z: 1.5 }), () => showPlace('skin'), 10);
-tag('blood vessel', 'place', () => ({ x: 2.2, y: G.VY - 0.55, z: 0.6 }), () => showPlace('vessel'), 16);
-tag('lymph vessel', 'place', () => ({ x: 3.25, y: 1.3, z: 0.3 }), () => showPlace('lymph'));
-tag('lymph node', 'place', () => ({ x: N.x, y: N.y + G.NR.y + 0.12, z: 0 }), () => showPlace('node'));
+const close = () => !isBody(), at1 = name => () => !isBody() && st.site === name;
+tag('skin', 'place', () => ({ x: -5.2, y: 2.4, z: 1.5 }), () => showPlace('skin'), 10, at1('skin'));
+tag('lining of the airways', 'place', () => ({ x: -5.2, y: 2.4, z: 1.5 }), () => showPlace('lining'), 10, at1('airway'));
+tag('mucus', 'place', () => ({ x: 1.4, y: 3.2, z: 1.5 }), () => showPlace('mucus'), -2, at1('airway'));
+tag('blood vessel', 'place', () => ({ x: 2.2, y: G.VY - 0.55, z: 0.6 }), () => showPlace('vessel'), 16, close);
+tag('lymph vessel', 'place', () => ({ x: 3.25, y: 1.3, z: 0.3 }), () => showPlace('lymph'), 0, close);
+tag('lymph node', 'place', () => ({ x: N.x, y: N.y + G.NR.y + 0.12, z: 0 }), () => showPlace('node'), 0, close);
+for (const [text, name, pt, side, lead] of [['thermostat', 'brain', 'brain', -1, 44], ['thymus', 'thymus', 'thymus', 1, 92], ['airways', 'airway', 'airway', 1, 62], ['spleen', 'spleen', 'spleen', 1, 70],
+  ['lymph nodes', 'nodes', 'groin', 1, 40], ['bone marrow', 'marrow', 'marrow2', 1, 40], ['skin', 'skin', 'forearm', 1, 22]])
+  tag(text, 'place', () => BP(pt), () => showPlace(name), 0, isBody, side, lead);
 const CELL_TAGS = [
   ['big eater', () => st.macs[0], 0.55], ['messenger', () => st.dcs[0], 0.5], ['neutrophil', () => st.neus.find(n => n.state === 'hunt'), 0.32],
-  ['germ', () => st.germs.find(g => !g.held), 0.24], ['B cell', () => st.lyms.find(c => c.kind === 'B' && !c.clone), 0.62], ['helper T cell', () => st.lyms.find(c => c.kind === 'T'), 0.28],
-  ['antibody', () => st.abs.find(a => a.state === 'seek'), 0.16]
-].map(([text, find, r]) => { const t = tag(text, 'cell', null, () => { if (t.cell) select(t.cell); }); t.find = find; t.r = r; return t; });
+  ['germ', () => st.germs.find(g => !g.held && g.type !== 3), 0.24], ['virus', () => st.germs.find(g => !g.held && g.type === 3), 0.2], ['B cell', () => st.lyms.find(c => c.kind === 'B' && !c.clone), 0.62], ['helper T cell', () => st.lyms.find(c => c.kind === 'T'), 0.28],
+  ['killer T cell', () => st.kts.find(k => k.state === 'seek' || k.state === 'kill') || st.lyms.find(c => c.kind === 'K'), 0.3], ['antibody', () => st.abs.find(a => a.state === 'seek'), 0.16]
+].map(([text, find, r]) => { const t = tag(text, 'cell', null, () => { if (t.cell) select(t.cell); }, 0, close); t.find = find; t.r = r; return t; });
 const A0 = { x: 0, y: 0, ok: false }, A1 = { x: 0, y: 0, ok: false }, UP = { x: 0, y: 0, z: 0 }, rects = [];
 
 // ------------------------------------------------------------------ taps on the model
@@ -9134,47 +9664,67 @@ canvas.addEventListener('pointercancel', () => { down = null; });
 
 // ------------------------------------------------------------------ "What happens?": one infection from the first germ to the memory of it, a step at a time
 // The model runs; whenever something new starts it stops, and the caption says what it is. Then the same germ comes again.
-const STORY = ['enter', 'eat', 'alarm', 'sample', 'ill', 'present', 'match', 'antibodies', 'arrive', 'clear', 'memory'], STORY2 = ['enter', 'arrive', 'clear'];
-const STEPS = STORY.length + STORY2.length;
+// follow: after that step the same moment is shown on the whole body (which of its pictures: see DEMO)
+const STORIES = {
+  wound: { type: 0, list: ['enter', 'eat', 'alarm', 'sample', 'ill', 'present', 'match', 'antibodies', 'arrive', 'clear', 'memory'], list2: ['enter', 'arrive', 'clear'],
+    follow: { alarm: 'marrow', sample: 'travel', ill: 'fever', antibodies: 'spread', memory: 'settle' },
+    again: ['And if the same germ comes back?', 'The first time it took days, with fever. Now the memory cells are waiting. Let the same green germ in once more and compare.', 'Let it in again'] },
+  virus: { type: 3, list: ['enter', 'inside', 'ill', 'present', 'match', 'killers', 'kill', 'arrive', 'clear', 'memory'], list2: ['enter', 'killers', 'clear'], follow: { ill: 'fever' },
+    again: ['And if the same virus comes back?', 'The first time it took days, with fever. Now memory cells are waiting: B cells and killer T cells. Breathe the same virus in once more and compare.', 'Breathe it in again'] }
+};
+const DEMO = { marrow: 'alarm', travel: 'sample', fever: 'ill', spread: 'antibodies', settle: 'memory' };
 let story = null;
-const dots = n => `<ol class="dots" aria-hidden="true">${Array.from({ length: STEPS }, (_, k) => `<li class="${k < n - 1 ? 'done' : k === n - 1 ? 'now' : ''}"></li>`).join('')}</ol>`;
-function startStory() {
+const dots = (n, of) => `<ol class="dots" aria-hidden="true">${Array.from({ length: of }, (_, k) => `<li class="${k < n - 1 ? 'done' : k === n - 1 ? 'now' : ''}"></li>`).join('')}</ol>`;
+function askStory() {
   if (R.state()) R.end();
-  release(); hintGone(); L.reset(); seen = {}; queue.length = 0;
-  story = { n: 0, part: 1, queue: [], open: false, shown: {} };
-  K.setThread(true); K.el.classList.add('im-story'); S.speed = 2; S.run = true; L.view('all');
-  sim.infect(0);
+  endStory(); release(); hintGone(); cur = { info: true };
+  K.show(`<p class="kicker">What happens?</p><h2>Which story?</h2><p>One infection, a step at a time, from the first germ to the memory of it.</p>
+    <div class="row"><button type="button" class="btn primary" data-act="story-wound">A splinter in the hand</button><button type="button" class="btn" data-act="story-virus">A virus breathed in</button></div>`, null);
+}
+function startStory(name) {
+  const cfg = STORIES[name] || STORIES.wound;
+  if (R.state()) R.end();
+  endStory(); release(); hintGone(); L.reset(); seen = {}; queue.length = 0;
+  story = { cfg, n: 0, total: cfg.list.length + cfg.list2.length + Object.keys(cfg.follow).length, part: 1, queue: [], open: false, shown: {}, demo: '' };
+  K.setThread(true); K.el.classList.add('im-story'); S.speed = 2; S.run = true; S.demo = ''; L.scale('site', true); L.view('all');
+  sim.infect(cfg.type);
 }
 function storyEvent(e) {
-  const list = story.part === 1 ? STORY : STORY2;
-  if (e.type === 1 || !list.includes(e.ev) || story.shown[e.ev]) return;
+  const list = story.part === 1 ? story.cfg.list : story.cfg.list2;
+  if ((e.type !== undefined && e.type !== story.cfg.type) || !list.includes(e.ev) || story.shown[e.ev]) return;
   story.shown[e.ev] = true; story.queue.push(e);
+}
+function storyStep(e, key, last) {
+  story.n = last ? story.total : story.n + 1;                            // the model decides the order: a messenger may be quicker than an eater
+  showNote(e, `${dots(story.n, story.total)}<div class="row"><button type="button" class="btn primary" data-act="snext">${last ? 'Finish' : 'Go on'}</button></div>`, 'Step ' + story.n + ' of ' + story.total, key);
 }
 function storyShow() {
   const e = story.queue.shift(), n = NOTES[e.ev];
   story.open = true; story.last = e; S.run = false;
-  story.n++;                                                             // the model decides the order: a messenger may be quicker than an eater
-  const last = story.part === 2 && e.ev === 'clear';
-  L.view(n.view || 'all');
-  showNote(e, `${dots(story.n)}<div class="row"><button type="button" class="btn primary" data-act="snext">${last ? 'Finish' : 'Go on'}</button></div>`, 'Step ' + story.n + ' of ' + STEPS);
+  L.scale('site'); L.view(n.view || 'all');
+  storyStep(e, '', story.part === 2 && e.ev === 'clear');
 }
 function storyNext() {
-  if (!story || !story.open) return;
-  const e = story.last;
+  if (!story || !story.open || story.bridge) return;
+  const e = story.last, f = story.part === 1 && !story.demo ? story.cfg.follow[e.ev] : '';
+  // the same moment once more, on the whole body: what the rest of the body does about it
+  if (f) { story.demo = f; S.demo = f; S.demoType = story.cfg.type; L.scale('body'); L.view('body'); storyStep(e, DEMO[f]); return; }
+  if (story.demo) { story.demo = ''; S.demo = ''; L.scale('site'); }
   if (story.part === 2 && e.ev === 'clear') { endStory(); return; }
   if (story.part === 1 && e.ev === 'memory') {
     // the bridge to the second part: the same germ once more
+    const a = story.cfg.again;
     story.bridge = true; S.hot = null; S.hotPlace = ''; L.view('all'); K.unplace();
-    K.show(`<p class="kicker">What happens?</p><h2>And if the same germ comes back?</h2><p>The first time it took days, with fever. Now the memory cells are waiting. Let the same green germ in once more and compare.</p>
-      <div class="row"><button type="button" class="btn primary" data-act="sagain">Let it in again</button></div>`, () => ({ x: W.x, y: 1.5, z: 0.3 }));
+    K.show(`<p class="kicker">What happens?</p><h2>${esc(a[0])}</h2><p>${esc(a[1])}</p>
+      <div class="row"><button type="button" class="btn primary" data-act="sagain">${esc(a[2])}</button></div>`, () => ({ x: W.x, y: 1.5, z: 0.3 }));
     return;
   }
   story.open = false; S.hot = null; S.hotPlace = ''; K.hide(); S.run = true;
 }
-function storyAgain() { story.bridge = false; story.part = 2; story.n = STORY.length; story.shown = {}; story.queue = []; story.open = false; K.hide(); S.run = true; sim.infect(0); }
+function storyAgain() { if (!story || !story.bridge) return; story.bridge = false; story.part = 2; story.n = story.total - story.cfg.list2.length; story.shown = {}; story.queue = []; story.open = false; K.hide(); S.run = true; sim.infect(story.cfg.type); }
 function endStory() {
   if (!story) return;
-  story = null; K.setThread(false); K.el.classList.remove('im-story'); S.speed = 1; S.run = true; L.view('all'); release();
+  story = null; K.setThread(false); K.el.classList.remove('im-story'); S.speed = 1; S.run = true; S.demo = ''; L.view('all'); release();
 }
 
 // ------------------------------------------------------------------ tasks: find out how it works by doing it on the model
@@ -9189,6 +9739,7 @@ const MISS1 = {
   neu: 'Neutrophils do eat germs, but they come out of the blood a little later. Someone was here before them.',
   B: 'This cell waits in the lymph node, far from the wound. It does not know yet that anything has happened.',
   T: 'This cell waits in the lymph node, far from the wound. It does not know yet that anything has happened.',
+  K: 'This cell waits in the lymph node, far from the wound. It does not know yet that anything has happened.',
   rbc: 'A red blood cell carries oxygen. It does not fight.'
 };
 function setup4() { L.reset(); sim.remember(0, true); S.speed = 1.5; S.run = true; L.view('all'); tk = {}; }
@@ -9209,11 +9760,35 @@ const LIST = [
     steps: [{ gate, ask: 'Every time a big eater swallows a germ it sends out alarm signals: the yellow dots. Help is on its way. Tap the place the helpers come from.',
       ok: v => !!v && (v.place === 'vessel' || (!!v.cell && (v.cell.kind === 'rbc' || v.cell.kind === 'neu'))),
       yes: 'Yes, the blood. The signals make the vessel wider and its wall leaky, and neutrophils squeeze out into the tissue: fast eaters, and many of them. More blood under the skin is also why a wound turns red, warm and swollen.',
-      miss: v => (v.place === 'node' || v.place === 'lymph' || (v.cell && (v.cell.kind === 'B' || v.cell.kind === 'T')) ? 'The specialists in the lymph node will come too, but they need days. Quicker help is much closer.'
+      miss: v => (v.place === 'node' || v.place === 'lymph' || (v.cell && (v.cell.kind === 'B' || v.cell.kind === 'T' || v.cell.kind === 'K')) ? 'The specialists in the lymph node will come too, but they need days. Quicker help is much closer.'
         : v.place === 'skin' || v.place === 'wound' ? 'The skin is only a wall. Nothing comes through it but more germs.'
         : v.cell && v.cell.kind === 'mac' ? 'This one is here already. Look where the yellow dots are drifting to.'
         : v.cell && v.cell.kind === 'dc' ? 'The messenger is on its way for other help, which takes days. Quicker help is closer: look where the yellow dots are drifting to.'
         : 'That is a germ. Look where the yellow dots are drifting to.') }] },
+  { title: 'Where do the new ones come from?', need: '', tap: true, places: true,
+    enter() { L.reset(); sim.infect(0); sim.step(1.4); st.events.length = 0; S.speed = 0.6; S.run = true; L.scale('body', true); L.view('body'); },
+    solved() { S.hotPlace = 'marrow'; },
+    done: 'Watch the yellow signals travel to the marrow, and the pale dots come back to the hand.',
+    steps: [{ gate, ask: 'This is the whole body, with the fight going on in the hand. Neutrophils pour out of the blood there, and each of them dies after a few germs: billions are used up in a day. Tap the place where new ones are made.',
+      ok: v => !!v && v.place === 'marrow',
+      yes: 'Yes, the bone marrow. Every blood cell is born in the soft inside of the bones. When alarm signals arrive with the blood, the marrow lets go of its reserve of neutrophils and makes new ones faster.',
+      miss: v => (v.place === 'nodes' ? 'In the lymph nodes B and T cells wait and multiply. Neutrophils are not made there.'
+        : v.place === 'blood' ? 'The heart only pumps the blood, and the vessels only carry it. The cells in it are made somewhere else.'
+        : v.place === 'spleen' ? 'The spleen filters the blood. It does not make neutrophils.'
+        : v.place === 'thymus' ? 'The thymus is where T cells learn. Neutrophils are made somewhere else.'
+        : v.place === 'brain' ? 'The brain sets the fever, but it makes no blood cells.'
+        : 'Not there. Follow the yellow alarm signals in the blood: where do they go?') }] },
+  { title: 'Which lymph nodes swell?', need: '', tap: true, places: true,
+    enter() { L.reset(); sim.infect(2); sim.step(0.5); st.events.length = 0; S.speed = 0.6; S.run = true; L.scale('body', true); L.view('chest'); },
+    solved() { S.hotPlace = ''; S.speed = 3; },
+    done: 'Watch the node on the left: it swells while the cells in it copy themselves.',
+    steps: [{ gate, ask: 'Bacteria have been breathed in, and they are multiplying in the throat. The small violet beans are lymph nodes. Tap the ones that will swell.',
+      ok: v => !!v && v.place === 'nodes' && /^neck/.test(v.node || ''),
+      yes: 'Yes, the nodes in the neck. Lymph from the nose and the throat drains to them, so that is where the messenger cells arrive and where the defenders multiply. That is why a doctor feels your neck when your throat is sore.',
+      miss: v => (v.place !== 'nodes' ? 'That is not a lymph node. The lymph nodes are the small violet beans. Look for the ones nearest to the throat.'
+        : /^ax/.test(v.node) ? 'The nodes in the armpit watch over the arm and the hand. The germs are in the throat: which nodes are nearest to it?'
+        : /^gr/.test(v.node) ? 'The nodes in the groin watch over the legs. The germs are in the throat: which nodes are nearest to it?'
+        : 'These watch over the belly. The germs are in the throat: which nodes are nearest to it?') }] },
   { title: 'The right key', need: '', tap: true,
     enter() {
       L.reset(); st.waitPick = true; sim.infect(0);
@@ -9228,8 +9803,25 @@ const LIST = [
       yes: 'It fits. Out of millions, only this B cell wakes up. With the go-ahead of a helper T cell it starts to copy itself.',
       miss: v => (v.cell.kind === 'B' ? 'Look at its catcher: the hollow has a different shape, so the piece does not fit in. This cell stays asleep, and rightly so: it is waiting for some other germ.'
         : v.cell.kind === 'T' ? 'This is a helper T cell. It has no catchers to send after the germs. It gives the go-ahead once the right B cell is found.'
+        : v.cell.kind === 'K' ? 'This is a killer T cell. It destroys cells that a virus has taken over. Against bacteria the weapon is antibodies: find the B cell that fits.'
         : v.cell.kind === 'dc' ? 'That is the messenger itself. Look at the piece it holds up, then find the catcher with a hollow of the same shape.'
         : 'Look in the lymph node on the right: the cells with a white catcher above them are the B cells.') }] },
+  { title: 'Where the virus hides', need: '', tap: true,
+    enter() {
+      L.reset(); st.waitPick = true; sim.infect(3);
+      for (let i = 0; i < 80 && st.resp[3].phase !== 'show'; i++) sim.step(0.05);
+      st.events.length = 0; S.run = false; S.speed = 1; L.view('node'); S.hot = kind('dc', 'B', 'T', 'K');
+    },
+    solved() { sim.choose(st.lyms.find(c => c.kind === 'B' && c.type === 3)); st.waitPick = false; S.run = true; S.speed = 3; S.hot = a => (a.kind === 'B' || a.kind === 'T' || a.kind === 'K') && a.type === 3; },
+    leave() { st.waitPick = false; },
+    done: 'Watch: the killer T cells copy themselves first. In a few days they set off for the airways, and destroy the cells that have been taken over.',
+    steps: [{ gate, ask: 'A virus has been breathed in. It is inside cells of the airways now, and antibodies cannot get into a cell. The messenger has brought a piece of the virus to the lymph node. Tap a cell of the kind that can deal with a cell the virus has taken over.',
+      ok: v => !!v && !!v.cell && v.cell.kind === 'K',
+      yes: 'Yes, a killer T cell: the dark blue ones. Killer T cells check the cells of the body one by one, and destroy those that show pieces of a virus on their surface, with the viruses inside them.',
+      miss: v => (v.cell.kind === 'B' ? 'A B cell makes antibodies. They catch the viruses that are loose, but they cannot get into a cell.'
+        : v.cell.kind === 'T' ? 'A helper T cell gives the go-ahead to the others. It does not destroy anything itself.'
+        : v.cell.kind === 'dc' ? 'That is the messenger. It has brought the news, but it does not fight.'
+        : 'Look in the lymph node on the right. One kind of cell there has not come up yet.') }] },
   { title: 'The second time', need: 'in', enter: setup4,
     solved() { S.hot = null; },
     steps: [{ gate, ask: 'This body has beaten the green germ once before. It took about nine days, with fever. Its memory cells are still in the lymph node: the ones with a gold ring. Let the green germ in again and watch the thermometer.',
@@ -9246,11 +9838,11 @@ const LIST = [
 ];
 const R = K.tasks({
   list: LIST, endTitle: 'That is how your body defends itself', backLabel: 'Back to the body',
-  endText: 'Three lines: big eaters on the spot, quick help from the blood, and antibodies made to fit one germ. The third line is slow the first time and fast ever after. That is immunity, and a vaccine gives it without the illness.',
-  enter() { cur = null; queue.length = 0; S.follow = null; S.hot = null; S.hotPlace = ''; told = ''; tk = {}; },
+  endText: 'Three lines: big eaters on the spot, quick help from the blood, and antibodies and killer T cells made to fit one germ. The whole body takes part: the bone marrow makes the cells, the blood carries them, the lymph nodes are where they get ready. The third line is slow the first time and fast ever after. That is immunity, and a vaccine gives it without the illness.',
+  enter() { cur = null; queue.length = 0; S.follow = null; S.hot = null; S.hotPlace = ''; S.demo = ''; told = ''; tk = {}; L.scale('site', true); },
   leave() { st.waitPick = false; S.follow = null; S.hot = null; S.hotPlace = ''; },
-  finish() { S.speed = 1; S.run = true; L.reset(); L.view('all'); },
-  end() { S.speed = 1; S.run = true; L.reset(); seen = {}; queue.length = 0; L.view('all'); cur = null; }
+  finish() { S.speed = 1; S.run = true; L.reset(); L.view('all'); L.view('body'); L.scale('body'); },
+  end() { S.speed = 1; S.run = true; L.reset(); seen = {}; queue.length = 0; L.view('all'); L.view('body'); L.scale('body'); cur = null; }
 });
 function startTasks() { endStory(); release(); hintGone(); R.start(); }
 function taskTap(h) {
@@ -9266,10 +9858,11 @@ function taskAct(what, t) {
   if (run.solved || run.end) return;
   if (T.enter === setup4) {
     if (what !== 'in') return;
-    if (t === 1) { R.pick({ wrong: 'other' }); setup4(); return; }
+    if (t !== 0) { R.pick({ wrong: 'other' }); setup4(); return; }
     sim.infect(0); tk.test = true; say('The green germs are in. Watch the thermometer, and the lymph node.');
   } else if (T.enter === setup5) {
     if (t === 0) { say(what === 'vac' ? 'The body already knows the green germ. It is the purple one that is new.' : 'The body already knows that one. This task is about the purple germ.'); return; }
+    if (t !== 1) { say('That one is breathed in. This task is about the purple germ, which gets in through a wound.'); return; }
     if (what === 'vac') { sim.vaccinate(1); tk.vac = true; S.speed = 3; say('The pieces are in. Now the body learns their shape just as with a real germ, but nothing divides. Wait for the memory cells: the gold rings in the lymph node.'); return; }
     if (!tk.ready) { R.pick({ wrong: tk.vac ? 'soon' : 'none' }); setup5(); return; }
     sim.infect(1); tk.test = true; S.speed = 1.5; say('The purple germs are in. Watch the thermometer.');
@@ -9287,25 +9880,27 @@ function taskEvent(e) {
 // ------------------------------------------------------------------ what the model reports
 L.onEvent(e => {
   const run = R.state();
+  if (e.ev === 'site') { if (cur && (cur.cell || cur.gone)) release(); return; }        // the close-up now shows another place: its cells are not the same ones
   if (run) { if (!run.solved && !run.end) taskEvent(e); return; }
   if (story) { storyEvent(e); return; }
   // exploring: the first time something new starts, one caption says what it is. They wait their turn (see the frame code)
   if (QUIET[e.ev]) return;
-  e.key = e.ev + (e.fast || (e.ev === 'arrive' && again(e)) ? 'f' : '') + (e.ev === 'enter' && st.resp[e.type].memory ? 'm' : '');
+  e.key = e.ev + (e.fast || (e.ev === 'arrive' && again(e)) ? 'f' : '') + (e.ev === 'enter' ? e.type + (st.resp[e.type].memory ? 'm' : '') : '');
   if (e.ev === 'enter') { queue.length = 0; noteAt = 0; }
   queue.push(e);
 });
 // These are in "What happens?" and in the cells' own captions; while exploring they would come too thick and fast to read
 const QUIET = { eat: true, sample: true, present: true };
+const ZOOM = '<div class="row"><button type="button" class="btn primary" data-act="zoom">Look closer</button></div>';
 const READ = 4500;                                                       // a caption stays at least this long before the next one
 function nextNote(now) {
   if (!queue.length || now - noteAt < READ || (cur && !cur.note)) return;
   const end = queue.findIndex(e => e.ev === 'clear');
   if (end > 0) queue.splice(0, end);                                     // it is over: what led up to it is old news
   while (queue.length) {
-    const e = queue.shift(), last = e.ev === 'clear' || e.ev === 'memory';
-    if ((seen[e.key] && !last) || (!last && st.day - e.day > 1.5)) continue;
-    seen[e.key] = true; showNote(e); noteAt = now; hotUntil = now + 7000;
+    const e = queue.shift(), last = e.ev === 'clear' || e.ev === 'memory', body = isBody(), key = e.key + (body ? '|b' : '');
+    if (!(body ? BNOTES : NOTES)[e.ev] || (seen[key] && !last) || (!last && st.day - e.day > 1.5)) continue;
+    seen[key] = true; showNote(e, body && e.ev === 'enter' ? ZOOM : ''); noteAt = now; hotUntil = now + 7000;
     return;
   }
 }
@@ -9314,9 +9909,11 @@ function nextNote(now) {
 K.onAct(act => {
   if (act === 'close') { if (story) endStory(); else release(); return true; }
   if (act === 'snext') storyNext(); else if (act === 'sagain') storyAgain();
+  else if (act === 'story-wound') startStory('wound'); else if (act === 'story-virus') startStory('virus');
+  else if (act === 'zoom') { release(); zoomTo(st.site); }
 });
 K.escape = () => { if (story) { endStory(); return true; } if (cur) { release(); return true; } return false; };
-K.go([{ label: 'What happens?', click: startStory }, { label: 'Tasks', primary: true, click: startTasks }]);
+K.go([{ label: 'What happens?', click: askStory }, { label: 'Tasks', primary: true, click: startTasks }]);
 K.menu([
   ['Names', () => names, v => { names = v; }],
   // not a switch: a new body that has never met a germ
@@ -9325,16 +9922,26 @@ K.menu([
 
 // ------------------------------------------------------------------ every frame
 K.frame((now, w, h) => {
-  const total = st.germs.length, n0 = sim.count(0), temp = 36.8 + 1.2 * Math.min(total / IMM.ILL, 2.3), run = R.state();
+  const total = sim.load(), temp = 36.8 + 1.2 * Math.min(total / IMM.ILL, 2.3), run = R.state(), body = isBody(), narrow = L.narrow;
+  if (K.el.dataset.scale !== S.scale) K.el.dataset.scale = S.scale;
+  if (K.el.dataset.site !== st.site) K.el.dataset.site = st.site;
   set(thermo.children[0], num(temp, 1) + ' °C');
   set(thermo.children[1], total >= IMM.ILL ? 'fever' : total ? 'fighting' : 'healthy');
   thermo.classList.toggle('ill', total >= IMM.ILL);
-  const counts = thermo.children[2].querySelectorAll('u'); set(counts[0], String(n0)); set(counts[1], String(total - n0));
+  const counts = thermo.children[2].children;
+  for (let t = 0; t < 4; t++) { const n = sim.count(t), on = n > 0 || (t === 3 && sim.infected() > 0); if (counts[t].hidden === on) counts[t].hidden = !on; set(counts[t].lastChild, String(n)); }
   set(dayEl, 'Day ' + st.day.toFixed(1));
   set(speedEl, (S.speed >= 3 ? 3 : 1) + '×');
   playBtn.classList.toggle('on', S.run);
-  for (const b of viewSw.children) { const on = String(b.dataset.view === (S.view === 'node' ? 'node' : 'all')); if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on); }
+  const now1 = body ? 'body' : S.view === 'node' ? 'node' : 'all';
+  for (const b of viewSw.children) { const on = String(b.dataset.view === now1); if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on); }
+  set(viewSw.children[1], st.site === 'airway' ? 'Airways' : 'Wound');
+  // where the buttons stand: beside the hand, the nose and the upper arm on the whole body; above the skin in the close-up
+  if (body) { if (narrow) at(pIn, -50, 0, 0, 26); else at(pIn, -100, -50, -30, 0); at(pAir, 0, -50, 30, 0); if (narrow) at(pVac, -50, -100, -62, 5); else at(pVac, -100, -50, -34, 0); at(pTh, -50, -50, 0, 0); }
+  else { at(pIn, -50, 0, 0, -50); at(pAir, -50, 0, 0, -50); at(pVac, -50, 0, 0, -58); at(pTh, -50, 0, 0, -66); }
+  inChip.classList.toggle('off', !sim.canEnter(0)); airChip.classList.toggle('off', !sim.canEnter(2)); vacChip.classList.toggle('off', !sim.canVaccinate());
   // the cell that is being followed: the caption keeps up with what it does, and says what became of it when it is gone
+  if (cur && cur.info && now > cur.until) release();                      // said once, then out of the way
   if (cur && cur.cell) {
     const a = cur.cell;
     if (!L.alive(a)) {
@@ -9347,14 +9954,18 @@ K.frame((now, w, h) => {
   if (story && !story.open && !story.bridge && story.queue.length) storyShow();
   if (!story && !run) nextNote(now);
   // what is outside the window is not squeezed in at its edge
-  inChip.hidden = outside(W, w); vacChip.hidden = outside(V, w);
+  inChip.hidden = !body && (st.site !== 'skin' || outside(W, w)); airChip.hidden = !body && (st.site !== 'airway' || outside(W, w)); vacChip.hidden = !body && (st.site !== 'skin' || outside(V, w));
   // name tags: the places first, then one cell of each kind where there is room for its name
   const show = names && !story && !(run && !run.end);
   rects.length = 0;
   for (const t of tags) {
-    const p = !show ? null : t.find ? t.find() || null : t.point();
+    const p = !show || (t.when && !t.when()) ? null : t.find ? t.find() || null : t.point();
     let vis = !!p;
-    if (vis) {
+    if (vis && t.side) {                                                 // beside its organ, at the end of a line that is shorter on a small screen
+      L.toScreen(p, A0); vis = A0.ok && A0.x > 0 && A0.x < w && A0.y > 0 && A0.y < h;
+      const lead = narrow ? Math.min(t.lead, 16) : t.lead;
+      if (t.it.dx !== t.side * lead) { t.it.dx = t.side * lead; t.b.style.setProperty('--lead', lead + 'px'); }
+    } else if (vis) {
       L.toScreen(p, A0);
       vis = A0.ok && A0.x > 14 && A0.x < w - 14 && A0.y > 0 && A0.y < h;
       let y = A0.y;
@@ -9382,8 +9993,122 @@ if (LAB.active === 'immune') enter();
 // ------------------------------------------------------------------ Hungarian
 if (LANG) LANG.add({
   'The immune system': 'Az immunrendszer',
-  'Drag to turn · scroll or pinch to zoom · tap a cell to follow it': 'Húzd a forgatáshoz · görgess vagy csippents a nagyításhoz · koppints egy sejtre, hogy kövesd',
-  'A piece of skin with a wound, the tissue under it, a blood vessel and a lymph node': 'Egy bőrdarab sebbel, alatta a szövet, egy vérér és egy nyirokcsomó',
+  'Let a germ in at the hand or at the nose · tap an organ to see what it does': 'Engedj be egy kórokozót a kéznél vagy az orrnál · koppints egy szervre, hogy megtudd, mit csinál',
+  'The human body with the organs of its defence; from close up, a wound or the lining of the airways with the cells at work': 'Az emberi test a védekezésben részt vevő szervekkel; közelről egy seb vagy a légutak nyálkahártyája a dolgozó sejtekkel',
+  'Breathe in': 'Belélegzés', 'Breathe the pink germ in': 'A rózsaszín kórokozó belélegzése', 'Breathe the virus in': 'A vírus belélegzése',
+  'Look at the wound from close up': 'A seb megnézése közelről', 'Look at the airways from close up': 'A légutak megnézése közelről',
+  'Vaccine against the pink germ': 'Oltás a rózsaszín kórokozó ellen', 'Vaccine against the virus': 'Oltás a vírus ellen',
+  'Whole body': 'Egész test', 'Airways': 'Légutak', 'Look closer': 'Nézd meg közelről',
+  'One place at a time': 'Egyszerre egy helyen', 'The body is busy': 'A test most el van foglalva',
+  'It is dealing with what got in at the wound. Wait until that is over, or start with a new body from the menu.': 'Azzal küzd, ami a sebnél jutott be. Várd meg, amíg végez, vagy kezdj új testtel a menüből!',
+  'It is dealing with what was breathed in. Wait until that is over, or start with a new body from the menu.': 'Azzal küzd, amit belélegzett. Várd meg, amíg végez, vagy kezdj új testtel a menüből!',
+  'lining of the airways': 'légúti nyálkahártya', 'mucus': 'nyálka', 'thermostat': 'hőszabályozó', 'thymus': 'csecsemőmirigy', 'airways': 'légutak', 'spleen': 'lép', 'lymph nodes': 'nyirokcsomók',
+  'bone marrow': 'csontvelő', 'virus': 'vírus', 'killer T cell': 'ölő T-sejt',
+  'Pink germ (a bacterium that is breathed in)': 'Rózsaszín kórokozó (belélegzett baktérium)', 'Virus': 'Vírus', 'Killer T cell': 'Ölő T-sejt', 'Cell of the airway lining': 'A légúti nyálkahártya sejtje',
+  // the virus, the lining of the airways, killer T cells
+  'Antibodies are stuck all over it. It cannot get into a cell any more, and every eater nearby finds it at once.': 'Tele van rátapadt ellenanyagokkal. Többé egyetlen sejtbe sem tud bejutni, és a közeli falósejtek azonnal megtalálják.',
+  'Looking for a cell to get into': 'Sejtet keres, amelybe bejuthat', 'A virus cannot multiply by itself. It has to get into a cell of the body and make that cell build new viruses.': 'A vírus magától nem tud szaporodni. Be kell jutnia a test egyik sejtjébe, és azzal kell legyártatnia az új vírusokat.',
+  'Taken over by the virus': 'Elfoglalta a vírus', 'The virus is inside and makes this cell build new viruses. Antibodies cannot get in. Only a killer T cell can stop it, by destroying the whole cell.': 'A vírus bent van, és ezzel a sejttel gyártatja az új vírusokat. Az ellenanyagok nem jutnak be. Csak egy ölő T-sejt állíthatja meg, úgy, hogy az egész sejtet elpusztítja.',
+  'Destroyed. A new cell is growing': 'Elpusztult. Új sejt nő a helyére', 'This cell was lost, with the viruses in it. The cells next to it divide and close the gap in a day or two.': 'Ez a sejt elveszett, a benne lévő vírusokkal együtt. A szomszédos sejtek osztódnak, és egy-két nap alatt betöltik a rést.',
+  'Sweeping the mucus along': 'Tovább söpri a nyálkát', 'Its tiny hairs beat about ten times a second and push the mucus, with whatever is stuck in it, toward the throat. There it is swallowed or coughed out.': 'Apró csillói másodpercenként nagyjából tízszer csapnak, és a nyálkát a beleragadt dolgokkal együtt a torok felé terelik. Ott lenyeled vagy kiköhögöd.',
+  'Its catcher fits the piece of the virus. It starts to copy itself.': 'A fogója ráillik a vírus darabjára. Másolni kezdi önmagát.',
+  'A copy of the killer T cell that fits the virus. When there are enough of them, they leave for the airways.': 'A vírusra illő ölő T-sejt másolata. Ha elegen vannak, elindulnak a légutakba.',
+  'This killer T cell stays for years. If the same virus comes back, it sets off at once.': 'Ez az ölő T-sejt évekig megmarad. Ha ugyanaz a vírus visszatér, azonnal elindul.',
+  'A killer T cell has catchers of one shape, like a B cell. It waits for a messenger with a piece that fits. Its job is to destroy cells of the body that a virus has taken over.': 'Az ölő T-sejtnek is egyféle alakú fogói vannak, akárcsak a B-sejtnek. Olyan hírvivőre vár, akinek a darabja illik rá. Az a dolga, hogy elpusztítsa a test azon sejtjeit, amelyeket egy vírus elfoglalt.',
+  'Destroying a cell that was taken over': 'Elpusztít egy elfoglalt sejtet', 'It has found a cell with the virus inside, and makes that cell destroy itself. The viruses in it are lost with it.': 'Talált egy sejtet, amelyben vírus van, és ráveszi, hogy pusztítsa el önmagát. A benne lévő vírusok vele együtt vesznek oda.',
+  'Checking the cells one by one': 'Egyenként ellenőrzi a sejteket', 'Every cell shows on its surface what is being made inside it. A killer T cell feels for pieces of the virus there.': 'Minden sejt megmutatja a felszínén, mi készül a belsejében. Az ölő T-sejt ott tapogat a vírus darabjai után.',
+  'Its work is done. Most killer T cells die when the infection is over. A few stay as memory cells.': 'Elvégezte a dolgát. A fertőzés végén a legtöbb ölő T-sejt elpusztul. Néhány megmarad emlékezősejtként.',
+  'Killer T cells are sent out from the lymph node. The blood carries them to the place where cells have been taken over.': 'Az ölő T-sejtek a nyirokcsomóból indulnak. A vér viszi el őket oda, ahol a vírus sejteket foglalt el.',
+  'Set off': 'Elindult', 'The copies have left the lymph node. The blood carries them to the place where cells have been taken over.': 'A másolatok elhagyták a nyirokcsomót. A vér viszi el őket oda, ahol a vírus sejteket foglalt el.',
+  'In the body it lies some centimetres away. The whole-body view shows where.': 'A testben néhány centiméterrel arrébb van. Az egész testes nézet megmutatja, hol.',
+  'Lining of the airways': 'Légúti nyálkahártya', 'A wall one cell thick': 'Egyetlen sejtrétegnyi fal',
+  'The inside of your nose, throat and windpipe is covered with cells like these. Their tiny hairs beat all the time and push the mucus, with whatever is stuck in it, up and out.': 'Az orrod, a torkod és a légcsöved belsejét ilyen sejtek borítják. Apró csillóik folyamatosan csapkodnak, és a nyálkát a beleragadt dolgokkal együtt felfelé, kifelé hajtják.',
+  'A virus has to get into one of these cells to multiply.': 'A vírusnak egy ilyen sejtbe kell bejutnia ahhoz, hogy szaporodhasson.',
+  'Mucus': 'Nyálka', 'Flypaper for germs': 'Légypapír a kórokozóknak',
+  'Sticky mucus covers the lining of the airways. Most of what you breathe in gets stuck in it and is swept away before it can do anything.': 'A légutak falát ragadós nyálka borítja. Amit belélegzel, annak nagy része beleragad, és a csillók elsöprik, mielőtt bármit tehetne.',
+  'That is why your nose runs when you have a cold: more mucus washes more out.': 'Ezért folyik az orrod, ha megfáztál: a több nyálka több kórokozót mos ki.',
+  // the whole body
+  'The other way in': 'A másik bejárat', 'About ten thousand litres of air pass through here every day, and germs ride in on it. There is no thick skin here: the defence is mucus, tiny beating hairs, and coughing.': 'Naponta körülbelül tízezer liter levegő halad át itt, és vele kórokozók is érkeznek. Itt nincs vastag bőr: a védelem a nyálka, az apró csillók és a köhögés.',
+  'Use the buttons at the nose to breathe a germ in.': 'Az orrnál lévő gombokkal lélegeztethetsz be kórokozót.',
+  'Bone marrow': 'Csontvelő', 'Where the defenders are born': 'Itt születnek a védők',
+  'Every blood cell is made in the soft marrow inside your bones: the red ones, and all the white ones that fight. About a hundred billion neutrophils leave it every day, and more when the alarm sounds.': 'Minden vérsejt a csontjaid belsejében lévő puha csontvelőben készül: a vörösek és az összes harcoló fehérvérsejt is. Naponta körülbelül százmilliárd neutrofil hagyja el, riasztáskor még több.',
+  'Thymus': 'Csecsemőmirigy', 'The school of the T cells': 'A T-sejtek iskolája',
+  'Young T cells come here from the bone marrow to learn what belongs to the body. Those that would attack the body itself are removed: only a few in a hundred pass.': 'A fiatal T-sejtek a csontvelőből ide jönnek megtanulni, mi tartozik a testhez. Amelyik a saját testet támadná meg, azt kiszűrik: százból csak néhány megy át a vizsgán.',
+  'It is at its biggest in children.': 'Gyerekkorban a legnagyobb.',
+  'Spleen': 'Lép', 'The filter of the blood': 'A vér szűrője',
+  'It works like one big lymph node on the road of the blood. It catches germs that have got into the bloodstream, and it is one of the places where memory cells wait.': 'Úgy működik, mint egy nagy nyirokcsomó a vér útjában. Kiszűri a véráramba került kórokozókat, és ez az egyik hely, ahol az emlékezősejtek várakoznak.',
+  'Lymph nodes': 'Nyirokcsomók', 'Meeting places all over the body': 'Találkozóhelyek az egész testben',
+  'You have several hundred of them, in groups: in the neck, the armpits, the groin, the belly. Each group watches over one part of the body. The nodes nearest to an infection swell while the defenders in them multiply.': 'Több száz van belőlük, csoportokban: a nyakon, a hónaljban, a lágyékban, a hasban. Mindegyik csoport egy-egy testrészre felügyel. A fertőzéshez legközelebbi csomók megduzzadnak, amíg a védősejtek sokasodnak bennük.',
+  'A sore throat swells the nodes in the neck. A wound on the hand swells the ones in the armpit.': 'Torokfájásnál a nyaki csomók duzzadnak meg, a kéz sebénél a hónaljiak.',
+  'Lymph vessels': 'Nyirokerek', 'The road to the lymph nodes': 'Út a nyirokcsomókhoz',
+  'Fluid that seeps out of the blood into the tissue drains through these vessels, passes through the lymph nodes and flows back into the blood near the heart. The messenger cells travel this way.': 'A vérből a szövetekbe szivárgó folyadék ezeken az ereken át folyik el, áthalad a nyirokcsomókon, és a szív közelében visszajut a vérbe. A hírvivő sejtek is ezen az úton utaznak.',
+  'Heart and blood vessels': 'Szív és vérerek', 'Everywhere within a minute': 'Egy perc alatt mindenhová',
+  'The heart pumps the blood round the whole body about once a minute. That is how white blood cells, alarm signals and antibodies get from one end of the body to the other.': 'A szív nagyjából percenként egyszer körbehajtja a vért az egész testben. Így jutnak el a fehérvérsejtek, a vészjelek és az ellenanyagok a test egyik végéből a másikba.',
+  'The thermostat in the brain': 'A hőszabályozó az agyban', 'Fever is made on purpose': 'A láz szándékos',
+  'A small part of the brain sets the temperature of the body. When alarm signals reach it, it turns the setting up. In the heat germs multiply more slowly and the defenders work faster.': 'Az agy egy kis része állítja be a test hőmérsékletét. Ha vészjelek érik el, feljebb csavarja. A melegben a kórokozók lassabban szaporodnak, a védősejtek pedig gyorsabban dolgoznak.',
+  'Tonsils': 'Mandulák', 'Guards at the entrance': 'Őrök a bejáratnál',
+  'They are made of the same tissue as lymph nodes, and they sit right where air and food come in. So they meet new germs early, and that is why they so often swell and hurt.': 'Ugyanolyan szövetből állnak, mint a nyirokcsomók, és pont ott ülnek, ahol a levegő és az étel bejön. Így korán találkoznak az új kórokozókkal, és ezért duzzadnak meg és fájnak olyan gyakran.',
+  // what happens: the virus, and the whole body
+  'A virus has been breathed in': 'Belélegeztél egy vírust', 'Bacteria have been breathed in': 'Baktériumokat lélegeztél be',
+  'Most of it is stuck in the mucus, and the tiny hairs are sweeping it away. But some viruses have reached the cells of the lining. A virus cannot multiply by itself: it has to get into a cell.': 'A nagy része beleragadt a nyálkába, és a csillók már söprik is kifelé. Néhány vírus azonban elérte a nyálkahártya sejtjeit. A vírus magától nem tud szaporodni: be kell jutnia egy sejtbe.',
+  'Most of them are stuck in the mucus, and the tiny hairs are sweeping them away. But some have got through the lining. With room and food each of them divides about twice a day.': 'A többségük beleragadt a nyálkába, és a csillók már söprik is kifelé őket. Néhány azonban átjutott a nyálkahártyán. Ha van helyük és táplálékuk, mindegyik naponta nagyjából kétszer osztódik.',
+  'The virus takes over cell after cell, and each of them turns out new viruses. The eaters catch the loose ones, but they cannot reach the ones inside the cells.': 'A vírus egyik sejtet a másik után foglalja el, és mindegyik új vírusokat ont. A falósejtek elkapják a szabadon lévőket, de a sejtekben megbújókhoz nem férnek hozzá.',
+  'The virus is inside a cell': 'A vírus bejutott egy sejtbe', 'It has got into a cell of the lining, and makes the cell build new viruses. In there no eater and no antibody can reach it. The cell changes colour: it has been taken over.': 'Bejutott a nyálkahártya egyik sejtjébe, és azzal gyártatja az új vírusokat. Odabent sem falósejt, sem ellenanyag nem éri el. A sejt színt vált: a vírus elfoglalta.',
+  'Killer T cells set off at once': 'Az ölő T-sejtek azonnal elindulnak', 'Killer T cells set off': 'Elindulnak az ölő T-sejtek',
+  'The killer T cells that remember this virus do not need days to get ready. They leave for the airways at once.': 'Azoknak az ölő T-sejteknek, amelyek emlékeznek erre a vírusra, nem kellenek napok a felkészüléshez. Azonnal elindulnak a légutakba.',
+  'Antibodies cannot get into a cell. So the lymph node also sends killer T cells: the dark blue ones. They find the cells the virus has taken over and destroy them, with the viruses inside.': 'Az ellenanyag nem jut be a sejtbe. Ezért a nyirokcsomó ölő T-sejteket is küld: ők a sötétkékek. Megkeresik a vírus által elfoglalt sejteket, és elpusztítják őket a bennük lévő vírusokkal együtt.',
+  'A cell is given up': 'Egy sejtet fel kell áldozni', 'A killer T cell has destroyed a cell that was taken over. A piece of the lining is lost, but so is a virus factory. New cells grow in its place within days. A sore throat is partly this damage.': 'Egy ölő T-sejt elpusztított egy elfoglalt sejtet. A nyálkahártya egy darabja odavan, de vele egy vírusgyár is. Napokon belül új sejtek nőnek a helyére. A torokfájás részben ez a kár.',
+  'A virus with antibodies on it cannot get into a cell any more, and the eaters swallow it easily. The ones already inside cells are left to the killer T cells.': 'Az ellenanyaggal borított vírus többé egyetlen sejtbe sem tud bejutni, és a falósejtek könnyen bekebelezik. A sejtekben megbújók az ölő T-sejtekre maradnak.',
+  'Germs have been breathed in': 'Kórokozókat lélegeztél be', 'Germs got in through a wound': 'Kórokozók jutottak be egy seben át',
+  'They came in with the air and landed on the lining of the airways. Look at it from close up to see what happens there.': 'A levegővel érkeztek, és a légutak nyálkahártyáján landoltak. Nézd meg közelről, mi történik ott!',
+  'A splinter in the hand has broken the skin, and bacteria are in the tissue under it. Look at it from close up to see what happens there.': 'Egy szálka átszakította a kéz bőrét, és baktériumok jutottak az alatta lévő szövetbe. Nézd meg közelről, mi történik ott!',
+  'The bone marrow sends reinforcements': 'A csontvelő erősítést küld',
+  'Alarm signals from the fight travel in the blood: the yellow dots. The bone marrow answers by letting go of neutrophils by the billion: the pale dots. The blood takes them to the fight within a minute.': 'A harc vészjelei a vérrel utaznak: ezek a sárga pöttyök. A csontvelő válaszul milliárdszámra engedi ki a neutrofileket: ők a halvány pöttyök. A vér egy percen belül a harc helyszínére viszi őket.',
+  'Fever: the brain turns the heat up': 'Láz: az agy feljebb csavarja a fűtést',
+  'The alarm signals have reached the brain, and its thermostat sets the temperature of the whole body higher. In the heat germs multiply more slowly and the defenders work faster. Fever is part of the defence.': 'A vészjelek elérték az agyat, és a hőszabályozója magasabbra állítja az egész test hőmérsékletét. A melegben a kórokozók lassabban szaporodnak, a védősejtek pedig gyorsabban dolgoznak. A láz a védekezés része.',
+  'A messenger travels to the nearest lymph node': 'Egy hírvivő a legközelebbi nyirokcsomóba utazik',
+  'A messenger cell has taken a piece of the germ and carries it along a lymph vessel. From the throat the nearest lymph nodes are in the neck.': 'Egy hírvivő sejt letört egy darabot a kórokozóból, és egy nyirokéren viszi magával. A toroktól a legközelebbi nyirokcsomók a nyakon vannak.',
+  'A messenger cell has taken a piece of the germ and carries it along a lymph vessel. From the hand the nearest lymph nodes are in the armpit.': 'Egy hírvivő sejt letört egy darabot a kórokozóból, és egy nyirokéren viszi magával. A kéztől a legközelebbi nyirokcsomók a hónaljban vannak.',
+  'The lymph node swells': 'A nyirokcsomó megduzzad', 'In this node the cells that fit the germ are copying themselves, thousands of times over. That is why the node grows, and why it can hurt when you press it.': 'Ebben a csomóban a kórokozóra illő sejtek ezerszámra másolják önmagukat. Ettől nő meg a csomó, és ezért fájhat, ha megnyomod.',
+  'Antibodies reach every part of the body': 'Az ellenanyagok a test minden részébe eljutnak',
+  'From the lymph node they flow into the blood near the heart, and the heart pumps them everywhere. So they find the germ wherever it is, not only where the fight began.': 'A nyirokcsomóból a szív közelében a vérbe jutnak, a szív pedig mindenhová elpumpálja őket. Így bárhol megtalálják a kórokozót, nem csak ott, ahol a harc elkezdődött.',
+  'The whole body remembers': 'Az egész test emlékezik',
+  'Memory cells do not stay in one lymph node. They settle in lymph nodes all over the body and in the spleen: the dots with a gold ring. Whichever way the same germ comes in next time, it will be recognised.': 'Az emlékezősejtek nem maradnak egyetlen nyirokcsomóban. Az egész test nyirokcsomóiban és a lépben is megtelepednek: ők az aranygyűrűs pöttyök. Bárhol jön be legközelebb ugyanez a kórokozó, a test felismeri.',
+  'A vaccine in the upper arm': 'Oltás a felkarba',
+  'Harmless pieces of the germ go into the muscle. A messenger cell takes one to the lymph nodes in the armpit, and the body learns the shape with no germ to fight. The memory cells then spread through the whole body.': 'A kórokozó ártalmatlan darabjai az izomba kerülnek. Egy hírvivő sejt elvisz egyet a hónalji nyirokcsomókba, és a test megtanulja az alakot úgy, hogy nincs is mivel harcolnia. Az emlékezősejtek aztán az egész testben szétterjednek.',
+  'Which story?': 'Melyik történetet nézzük?', 'One infection, a step at a time, from the first germ to the memory of it.': 'Egy fertőzés lépésről lépésre, az első kórokozótól az emlékéig.',
+  'A splinter in the hand': 'Szálka a kézben', 'A virus breathed in': 'Belélegzett vírus',
+  'And if the same virus comes back?': 'És ha ugyanaz a vírus visszatér?',
+  'The first time it took days, with fever. Now memory cells are waiting: B cells and killer T cells. Breathe the same virus in once more and compare.': 'Először napokig tartott, lázzal. Most emlékezősejtek várnak: B-sejtek és ölő T-sejtek. Lélegezd be újra ugyanazt a vírust, és hasonlítsd össze!',
+  'Breathe it in again': 'Lélegezd be újra',
+  // tasks on the whole body, and with the virus
+  'Where do the new ones come from?': 'Honnan jön az utánpótlás?',
+  'This is the whole body, with the fight going on in the hand. Neutrophils pour out of the blood there, and each of them dies after a few germs: billions are used up in a day. Tap the place where new ones are made.': 'Ez az egész test, a harc a kézben folyik. Ott ömlenek ki a vérből a neutrofilek, és mindegyik elpusztul néhány kórokozó után: naponta milliárdok fogynak el. Koppints arra a helyre, ahol az újak készülnek!',
+  'Yes, the bone marrow. Every blood cell is born in the soft inside of the bones. When alarm signals arrive with the blood, the marrow lets go of its reserve of neutrophils and makes new ones faster.': 'Igen, a csontvelő. Minden vérsejt a csontok puha belsejében születik. Amikor a vérrel megérkeznek a vészjelek, a csontvelő kiengedi a tartalék neutrofiljeit, és gyorsabban gyártja az újakat.',
+  'Watch the yellow signals travel to the marrow, and the pale dots come back to the hand.': 'Figyeld, ahogy a sárga jelek a csontvelőbe utaznak, a halvány pöttyök pedig visszajönnek a kézhez!',
+  'In the lymph nodes B and T cells wait and multiply. Neutrophils are not made there.': 'A nyirokcsomókban B- és T-sejtek várakoznak és sokasodnak. Neutrofil ott nem készül.',
+  'The heart only pumps the blood, and the vessels only carry it. The cells in it are made somewhere else.': 'A szív csak pumpálja a vért, az erek csak szállítják. A benne lévő sejtek máshol készülnek.',
+  'The spleen filters the blood. It does not make neutrophils.': 'A lép szűri a vért. Neutrofilt nem gyárt.',
+  'The thymus is where T cells learn. Neutrophils are made somewhere else.': 'A csecsemőmirigyben a T-sejtek tanulnak. A neutrofilek máshol készülnek.',
+  'The brain sets the fever, but it makes no blood cells.': 'Az agy állítja be a lázat, de vérsejtet nem gyárt.',
+  'Not there. Follow the yellow alarm signals in the blood: where do they go?': 'Nem ott. Kövesd a sárga vészjeleket a vérben: hová tartanak?',
+  'Which lymph nodes swell?': 'Melyik nyirokcsomó duzzad meg?',
+  'Bacteria have been breathed in, and they are multiplying in the throat. The small violet beans are lymph nodes. Tap the ones that will swell.': 'Baktériumokat lélegeztél be, és a torokban szaporodnak. A kis lila babszemek a nyirokcsomók. Koppints azokra, amelyek meg fognak duzzadni!',
+  'Yes, the nodes in the neck. Lymph from the nose and the throat drains to them, so that is where the messenger cells arrive and where the defenders multiply. That is why a doctor feels your neck when your throat is sore.': 'Igen, a nyaki csomók. Az orr és a torok nyirka hozzájuk folyik, ezért oda érkeznek a hírvivő sejtek, és ott sokasodnak a védősejtek. Ezért tapogatja meg az orvos a nyakadat, ha fáj a torkod.',
+  'Watch the node on the left: it swells while the cells in it copy themselves.': 'Figyeld a bal oldali csomót: megduzzad, miközben a benne lévő sejtek másolják önmagukat.',
+  'That is not a lymph node. The lymph nodes are the small violet beans. Look for the ones nearest to the throat.': 'Ez nem nyirokcsomó. A nyirokcsomók a kis lila babszemek. A torokhoz legközelebbieket keresd!',
+  'The nodes in the armpit watch over the arm and the hand. The germs are in the throat: which nodes are nearest to it?': 'A hónalji csomók a karra és a kézre felügyelnek. A kórokozók a torokban vannak: melyik csomók vannak hozzá a legközelebb?',
+  'The nodes in the groin watch over the legs. The germs are in the throat: which nodes are nearest to it?': 'A lágyéki csomók a lábakra felügyelnek. A kórokozók a torokban vannak: melyik csomók vannak hozzá a legközelebb?',
+  'These watch over the belly. The germs are in the throat: which nodes are nearest to it?': 'Ezek a hasra felügyelnek. A kórokozók a torokban vannak: melyik csomók vannak hozzá a legközelebb?',
+  'This is a killer T cell. It destroys cells that a virus has taken over. Against bacteria the weapon is antibodies: find the B cell that fits.': 'Ez egy ölő T-sejt. Olyan sejteket pusztít el, amelyeket egy vírus elfoglalt. A baktériumok ellen az ellenanyag a fegyver: keresd meg az illeszkedő B-sejtet!',
+  'Where the virus hides': 'Ahol a vírus megbújik',
+  'A virus has been breathed in. It is inside cells of the airways now, and antibodies cannot get into a cell. The messenger has brought a piece of the virus to the lymph node. Tap a cell of the kind that can deal with a cell the virus has taken over.': 'Belélegeztél egy vírust. Már a légutak sejtjeiben van, és az ellenanyag nem jut be a sejtbe. A hírvivő elhozta a vírus egy darabját a nyirokcsomóba. Koppints egy olyan fajta sejtre, amelyik el tud bánni a vírus által elfoglalt sejttel!',
+  'Yes, a killer T cell: the dark blue ones. Killer T cells check the cells of the body one by one, and destroy those that show pieces of a virus on their surface, with the viruses inside them.': 'Igen, egy ölő T-sejt: ők a sötétkékek. Az ölő T-sejtek egyenként ellenőrzik a test sejtjeit, és elpusztítják azokat, amelyek a felszínükön egy vírus darabjait mutatják, a bennük lévő vírusokkal együtt.',
+  'Watch: the killer T cells copy themselves first. In a few days they set off for the airways, and destroy the cells that have been taken over.': 'Figyeld: az ölő T-sejtek először másolják önmagukat. Néhány nap múlva elindulnak a légutakba, és elpusztítják az elfoglalt sejteket.',
+  'A B cell makes antibodies. They catch the viruses that are loose, but they cannot get into a cell.': 'A B-sejt ellenanyagot gyárt. Az elkapja a szabadon lévő vírusokat, de a sejtbe nem jut be.',
+  'A helper T cell gives the go-ahead to the others. It does not destroy anything itself.': 'A segítő T-sejt engedélyt ad a többieknek. Ő maga semmit sem pusztít el.',
+  'That is the messenger. It has brought the news, but it does not fight.': 'Ez a hírvivő. Elhozta a hírt, de nem harcol.',
+  'Look in the lymph node on the right. One kind of cell there has not come up yet.': 'Jobb oldalt, a nyirokcsomóban keresd! Van ott egy sejtfajta, amelyről eddig nem volt szó.',
   'Let germs in': 'Kórokozó be', 'Vaccine': 'Oltás', 'Let the green germ in': 'A zöld kórokozó beengedése', 'Let the purple germ in': 'A lila kórokozó beengedése',
   'Vaccine against the green germ': 'Oltás a zöld kórokozó ellen', 'Vaccine against the purple germ': 'Oltás a lila kórokozó ellen',
   'Run or stop time': 'Idő indítása vagy megállítása', 'Speed': 'Sebesség', 'Wound': 'Seb', 'Lymph node': 'Nyirokcsomó',
@@ -9432,7 +10157,7 @@ if (LANG) LANG.add({
   'The road for reinforcements': 'Az erősítés útja', 'White blood cells ride in the blood all the time, and leave it wherever the alarm sounds. Antibodies arrive this way too.': 'A fehérvérsejtek állandóan a vérrel utaznak, és ott lépnek ki belőle, ahol megszólal a vészjel. Az ellenanyagok is ezen az úton érkeznek.',
   'The way to the lymph node': 'Út a nyirokcsomóhoz', 'Fluid from the tissue drains through these thin vessels to the lymph nodes. The messenger cell takes this road with its piece of the germ.': 'A szövetek nedve ezeken a vékony ereken át folyik a nyirokcsomókba. A hírvivő sejt is ezen az úton viszi a kórokozó darabját.',
   'The meeting place': 'A találkozóhely', 'Millions of B and T cells wait here, each with catchers of a different shape, for a messenger with a piece that fits. The swollen glands in your neck when you are ill are lymph nodes at work.': 'B- és T-sejtek milliói várnak itt, mindegyik más alakú fogókkal, egy olyan hírvivőre, akinek a darabja illik rájuk. Ha betegen megduzzadnak a „mirigyek” a nyakadon, azok dolgozó nyirokcsomók.',
-  'In the body it lies a few centimetres from the wound.': 'A testben néhány centiméterre van a sebtől.',
+
   // what happens
   'The same germ again': 'Újra ugyanaz a kórokozó', 'This time memory cells for this germ are waiting in the lymph node, and antibodies from last time still drift in the blood.': 'Ezúttal a nyirokcsomóban emlékezősejtek várják ezt a kórokozót, és a vérben még ott sodródnak a múltkori ellenanyagok.',
   'Germs are in': 'Bejutottak a kórokozók', 'A handful of bacteria got in through the wound. With room and food each of them divides about twice a day.': 'Egy maréknyi baktérium jutott be a seben át. Ha van helyük és táplálékuk, mindegyik naponta nagyjából kétszer osztódik.',
@@ -9443,7 +10168,7 @@ if (LANG) LANG.add({
   'In the lymph node: which one fits?': 'A nyirokcsomóban: melyik illik rá?', 'The messenger holds up its piece of the germ. Each B cell has catchers of one shape only. One of them fits this piece.': 'A hírvivő felmutatja a kórokozó darabját. Minden B-sejtnek csak egyféle alakú fogói vannak. Az egyikük ráillik erre a darabra.',
   'The memory cells know it': 'Az emlékezősejtek felismerik', 'The memory cells recognise the piece at once and start copying themselves. No days of searching and waiting this time.': 'Az emlékezősejtek azonnal felismerik a darabot, és másolni kezdik magukat. Ezúttal nincs napokig tartó keresés és várakozás.',
   'Third line: the one that fits': 'Harmadik védvonal: az, amelyik illik rá', 'The B cell that fits wakes up, and a helper T cell gives the go-ahead. Now it copies itself: 2, 4, 8... That takes days, and all that time the germs go on dividing.': 'Az illeszkedő B-sejt felébred, és egy segítő T-sejt megadja az engedélyt. Most másolni kezdi magát: 2, 4, 8... Ez napokig tart, és közben a kórokozók tovább osztódnak.',
-  'Antibodies set off': 'Elindulnak az ellenanyagok', 'The copies have turned into antibody factories. Antibodies are loose catchers of exactly the right shape. The blood carries them to the wound.': 'A másolatok ellenanyaggyárrá alakultak. Az ellenanyagok szabadon úszó, pontosan megfelelő alakú fogók. A vér viszi őket a sebhez.',
+  'Antibodies set off': 'Elindulnak az ellenanyagok', 'The copies have turned into antibody factories. Antibodies are loose catchers of exactly the right shape. The blood carries them to where the germs are.': 'A másolatok ellenanyaggyárrá alakultak. Az ellenanyagok szabadon úszó, pontosan megfelelő alakú fogók. A vér viszi őket oda, ahol a kórokozók vannak.',
   'Antibodies are there within hours': 'Az ellenanyagok órákon belül ott vannak', 'They were left in the blood from last time. The germs are caught before they can get going.': 'A múltkori fertőzésből maradtak a vérben. Elkapják a kórokozókat, mielőtt azok lendületbe jönnének.',
   'Antibodies stick to the germs': 'Az ellenanyagok rátapadnak a kórokozókra', 'A germ with antibodies on it cannot divide, and the eaters find and swallow it far more easily. Now the tide turns.': 'Az ellenanyaggal borított kórokozó nem tud osztódni, és a falósejtek sokkal könnyebben megtalálják és bekebelezik. Most fordul a kocka.',
   'The germs are gone': 'Eltűntek a kórokozók',
@@ -9482,11 +10207,12 @@ if (LANG) LANG.add({
   'Too soon: the body was still learning the shape. Antibodies take days the first time, with a vaccine too. Give the vaccine again and wait for the gold rings.': 'Túl korán: a test még tanulta az alakot. Az ellenanyagokhoz első alkalommal napok kellenek, oltás után is. Add be újra az oltást, és várd meg az aranygyűrűket!',
   'Without preparation this is a first infection: days of fever before the antibodies come. A vaccine can teach the body the shape first. Use the syringe.': 'Felkészülés nélkül ez egy első fertőzés: napokig tartó láz, mire megjönnek az ellenanyagok. Egy oltás előre megtaníthatja a testnek az alakot. Használd a fecskendőt!',
   'The body already knows the green germ. It is the purple one that is new.': 'A zöld kórokozót a test már ismeri. A lila az, amelyik új.', 'The body already knows that one. This task is about the purple germ.': 'Azt a test már ismeri. Ez a feladat a lila kórokozóról szól.',
+  'That one is breathed in. This task is about the purple germ, which gets in through a wound.': 'Az belégzéssel jut be. Ez a feladat a lila kórokozóról szól, amely seben át jut be.',
   'The pieces are in. Now the body learns their shape just as with a real germ, but nothing divides. Wait for the memory cells: the gold rings in the lymph node.': 'Bent vannak a darabok. A test most ugyanúgy megtanulja az alakjukat, mint egy valódi kórokozónál, de semmi sem osztódik. Várd meg az emlékezősejteket: az aranygyűrűket a nyirokcsomóban!',
   'Memory cells for the purple germ are ready: look for the gold rings in the lymph node. Now test them. Let the purple germ in.': 'Elkészültek a lila kórokozó emlékezősejtjei: keresd az aranygyűrűket a nyirokcsomóban! Most próbáld ki őket. Engedd be a lila kórokozót!',
   'The purple germs are in. Watch the thermometer.': 'Bent vannak a lila kórokozók. Figyeld a hőmérőt!',
   'That is how your body defends itself': 'Így védekezik a tested',
-  'Three lines: big eaters on the spot, quick help from the blood, and antibodies made to fit one germ. The third line is slow the first time and fast ever after. That is immunity, and a vaccine gives it without the illness.': 'Három védvonal: a helyszínen lévő nagy falósejtek, a vérből érkező gyors segítség és az egyetlen kórokozóra szabott ellenanyagok. A harmadik vonal első alkalommal lassú, utána mindig gyors. Ez az immunitás, és az oltás betegség nélkül adja meg.',
+  'Three lines: big eaters on the spot, quick help from the blood, and antibodies and killer T cells made to fit one germ. The whole body takes part: the bone marrow makes the cells, the blood carries them, the lymph nodes are where they get ready. The third line is slow the first time and fast ever after. That is immunity, and a vaccine gives it without the illness.': 'Három védvonal: a helyszínen lévő nagy falósejtek, a vérből érkező gyors segítség, valamint az egyetlen kórokozóra szabott ellenanyagok és ölő T-sejtek. Az egész test részt vesz benne: a csontvelő gyártja a sejteket, a vér szállítja őket, a nyirokcsomókban készülnek fel. A harmadik vonal első alkalommal lassú, utána mindig gyors. Ez az immunitás, és az oltás betegség nélkül adja meg.',
   'Back to the body': 'Vissza a testhez'
 }, [
   [/^Day (\d+)\.(\d)$/, m => m[1] + ',' + m[2] + '. nap'],
@@ -9498,7 +10224,7 @@ if (LANG) LANG.add({
     m => 'A lila kórokozó ' + m[1] + ',' + m[2] + ' nap alatt eltűnt, láz nélkül. Az oltás megmutatta a testnek az alakot, így az emlékezősejtek készen álltak, mire a valódi kórokozó megérkezett.']
 ]);
 
-window.immuneFocus = { K, R, LIST, tap, select, release, showPlace, letIn, vaccinate, startStory, storyNext, storyAgain, endStory, startTasks, newBody,
+window.immuneFocus = { K, R, LIST, tap, select, release, showPlace, letIn, vaccinate, askStory, startStory, storyNext, storyAgain, endStory, startTasks, newBody, setScale, zoomTo,
   run(n, each) { for (let i = 0; i < (n || 1); i++) { L.step(1); if (!each || i % each === 0 || i === n - 1) K.layout(); } },
   state: () => ({ on: K.on, cur, story, tk, task: R.state(), need: K.el.dataset.need }) };
 })();

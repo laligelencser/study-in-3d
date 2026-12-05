@@ -7,6 +7,9 @@
 /* the two germs: a green rod and a purple ball, as on the model */
 .im-sw { display: inline-block; width: 20px; height: 11px; border-radius: 6px; background: #6cb043; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.18); }
 .im-sw.t1 { width: 14px; height: 14px; border-radius: 50%; background: #9a63d6; }
+/* the two that are breathed in: a pink pair of balls, and a virus with knobs all over it */
+.im-sw.t2 { width: 22px; height: 12px; border-radius: 0; box-shadow: none; background: radial-gradient(circle at 27% 50%, #e0489a 5.4px, transparent 6px), radial-gradient(circle at 73% 50%, #e0489a 5.4px, transparent 6px); }
+.im-sw.t3 { width: 11px; height: 11px; margin: 0 4px; border-radius: 50%; box-shadow: none; background: #e8502a; outline: 2.5px dotted #e8502a; outline-offset: 1px; }
 
 /* germs in (above the wound) and the vaccine (on the skin) */
 .im-chip { position: absolute; top: 0; left: 0; display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 10px; white-space: nowrap; border: 1px solid var(--line); border-radius: 999px;
@@ -16,6 +19,11 @@
 .im-chip button { display: inline-grid; place-items: center; width: 36px; height: 34px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); touch-action: manipulation; }
 .im-chip button:hover { border-color: var(--ink); background: var(--line-2); }
 .im-chip button:active { transform: scale(0.94); }
+/* the other place is busy: these germs have to wait */
+.im-chip.off button[data-t] { opacity: 0.35; }
+/* the magnifier: from the whole body to the close-up of this place */
+.im-chip .im-lens { display: none; border-color: transparent; background: transparent; }
+.fx[data-scale="body"] .im-chip .im-lens { display: inline-grid; }
 .im-in.im-new { border-color: var(--hi); box-shadow: 0 0 0 0 color-mix(in srgb, var(--hi) 60%, transparent); animation: im-new 1.8s ease-out infinite; }
 @keyframes im-new { to { box-shadow: 0 0 0 12px transparent; } }
 @media (prefers-reduced-motion: reduce) { .im-in.im-new { animation: none; } }
@@ -31,6 +39,8 @@
 .im-thermo em { grid-column: 1 / -1; display: flex; align-items: center; gap: 5px; font-style: normal; font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .im-thermo em u { text-decoration: none; min-width: 22px; }
 .im-thermo .im-sw { transform: scale(0.72); }
+.im-thermo em small { display: inline-flex; align-items: center; gap: 3px; font-size: inherit; }
+.im-thermo em small[hidden] { display: none; }
 
 /* time, under the picture */
 .im-time { position: absolute; top: 0; left: 0; display: inline-flex; align-items: center; gap: 6px; padding: 3px; white-space: nowrap; border: 1px solid var(--line); border-radius: 999px;
@@ -42,9 +52,9 @@
 .im-play i { display: block; box-sizing: border-box; width: 0; height: 0; margin-left: 3px; border-left: 12px solid currentColor; border-top: 8px solid transparent; border-bottom: 8px solid transparent; }
 .im-play.on i { width: 12px; height: 14px; margin-left: 0; border: 0; border-left: 4px solid currentColor; border-right: 4px solid currentColor; }
 
-/* a phone shows one end of the picture at a time */
-.im-view { position: absolute; left: 10px; top: 10px; display: none; padding: 3px; gap: 2px; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--card) 94%, transparent); }
-.fx.narrow .im-view { display: inline-flex; }
+/* the whole body or the close-up; a phone shows one end of the close-up at a time */
+.im-view { position: absolute; left: 10px; top: 10px; display: inline-flex; padding: 3px; gap: 2px; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--card) 94%, transparent); }
+.fx:not(.narrow) .im-view [data-view="node"], .fx.task .im-view [data-view="body"], .fx.task:not(.narrow) .im-view, .fx.task[data-scale="body"] .im-view { display: none; }
 .im-view button { border: 0; border-radius: 999px; background: transparent; padding: 6px 12px; font-size: 13.5px; touch-action: manipulation; }
 .im-view button[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 700; }
 
@@ -54,6 +64,11 @@
 .im-tag.place { border-style: dashed; color: var(--ink-2); }
 .im-tag:hover { border-color: var(--hi); border-style: solid; color: var(--ink); }
 .fx.busy .im-tag.cell { opacity: 0.55; }
+/* on the whole body a name stands beside its organ, at the end of a short line */
+.im-tag.side::before { content: ""; position: absolute; top: 50%; right: 100%; width: var(--lead, 30px); border-top: 1px solid var(--ink-2); opacity: 0.55; }
+.im-tag.side::after { content: ""; position: absolute; top: 50%; right: calc(100% + var(--lead, 30px) - 3px); width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%; background: var(--ink-2); }
+.im-tag.side.left::before { right: auto; left: 100%; }
+.im-tag.side.left::after { right: auto; left: calc(100% + var(--lead, 30px) - 3px); }
 
 /* narrow stages: icons only, smaller tags */
 .fx.narrow .im-chip { padding-left: 4px; }
@@ -64,7 +79,9 @@
 .fx.narrow .im-thermo b { font-size: 16px; }
 /* the thermometer and the time: a second row at the top, under the view switch and the menu */
 .fx.narrow .im-thermo { top: 56px; left: 10px; transform: none !important; }
-.fx.narrow .im-time { top: 58px; left: auto; right: 10px; transform: none !important; opacity: 1; }
+.fx.narrow .im-time { top: 58px; left: auto; right: 10px; transform: none !important; opacity: 1; gap: 2px; }
+.fx.narrow .im-time button { min-width: 30px; }
+.fx.narrow .im-day { min-width: 62px; font-size: 14px; }
 
 /* during a task only what that task needs stays on the model; in "What happens?" the picture runs by itself */
 .fx.task .im-chip, .fx.im-story .im-chip, .fx.task .im-time button, .fx.im-story .im-time button, .fx.im-story .im-view { display: none; }
