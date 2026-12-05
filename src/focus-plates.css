@@ -1,0 +1,44 @@
+
+/* ---- moving plates, model-first look (focus-plates.js) */
+#platesApp.focus .mreadout { display: none; }                 /* the clock is in the time pill under the block */
+#platesApp.focus .tag.fp-on { background: var(--hi); border-color: var(--hi); color: var(--hi-ink); font-weight: 700; }
+.fp-name::first-letter { text-transform: uppercase; }
+.fp-real b::after { content: ":"; }
+.fx-cap .facts { font-size: 14px; }
+
+/* a plate's chip stands on the far edge of its plate */
+.fp-plate { position: absolute; top: 0; left: 0; white-space: nowrap; background: color-mix(in srgb, var(--card) 92%, transparent); transition: opacity 0.2s; touch-action: manipulation; user-select: none; }
+.fp-plate.sea::before { background: #3f8fd4; }
+.fp-plate.land::before { background: #c9a874; }
+.fp-plate [data-noi18n] { color: var(--ink-2); font-size: 15px; line-height: 1; }
+
+/* the arrows lie on the plates; the round area around each one is what a finger grabs */
+.fx .fp-arrows { position: absolute; inset: 0; pointer-events: none; }
+.fp-arrows svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; touch-action: none; }
+.fp-arrow { pointer-events: auto; cursor: grab; touch-action: none; outline: none; transition: opacity 0.2s; }
+.fp-arrow .hit { fill: transparent; stroke: transparent; stroke-width: 2; stroke-dasharray: 4 5; }
+.fp-arrow polygon { fill: var(--hi); stroke: var(--hi-ink); stroke-width: 1.5; stroke-linejoin: round; fill-opacity: 0.94; }
+.fp-arrow:hover .hit, .fp-arrow:focus-visible .hit, .fp-arrow.drag .hit { stroke: var(--hi); fill: color-mix(in srgb, var(--hi) 16%, transparent); }
+.fp-arrow.drag { cursor: grabbing; }
+.fp-arrow.drag polygon { stroke-width: 2.5; }
+.fp-arrow.fixed { pointer-events: none; }
+.fp-arrow.under { opacity: 0; pointer-events: none; }
+.fx .fp-word { left: 0; top: 0; z-index: 1; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-weight: 700; }
+
+/* speed (above the block) and time (under it) */
+.fp-pill { position: absolute; top: 0; left: 0; display: inline-flex; align-items: center; gap: 2px; padding: 3px; white-space: nowrap; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--card) 92%, transparent); transition: opacity 0.2s; }
+.fp-pill button { display: inline-grid; place-items: center; border: 0; background: transparent; min-width: 34px; height: 34px; border-radius: 999px; font-size: 20px; line-height: 1; touch-action: manipulation; user-select: none; }
+.fp-pill button:hover { background: var(--line-2); }
+.fp-speed b { padding: 0 4px; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.fp-speed button { min-width: 30px; height: 30px; }
+.fp-time { gap: 6px; }
+.fp-time input { width: 170px; margin: 0; accent-color: var(--rich); touch-action: none; }
+.fp-clock { min-width: 104px; font-family: var(--font-display); font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; text-align: center; }
+.fp-play i { display: block; box-sizing: border-box; width: 0; height: 0; margin-left: 3px; border-left: 12px solid currentColor; border-top: 8px solid transparent; border-bottom: 8px solid transparent; }
+.fp-play.on i { width: 12px; height: 14px; margin-left: 0; border: 0; border-left: 4px solid currentColor; border-right: 4px solid currentColor; }
+.fx.narrow .fp-time input { width: 96px; }
+.fx.narrow .fp-clock { min-width: 96px; font-size: 14px; }
+
+/* during a task only the controls that task needs stay on the model; in the tour only the time */
+.fx.task .fp-plate, .fx.task .fp-pill, .fx.fp-tour .fp-plate, .fx.fp-tour .fp-speed { display: none; }
+.fx.task[data-need~="plates"] .fp-plate, .fx.task[data-need~="speed"] .fp-speed, .fx.task[data-need~="time"] .fp-time { display: inline-flex; }

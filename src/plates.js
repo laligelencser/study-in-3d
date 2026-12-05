@@ -317,6 +317,7 @@ const TASKS = [
 // ------------------------------------------------------------------ state
 const S = { L: 0, R: 1, move: 'together', speed: 5, t: 0, d: 0, run: true, names: true, sea: true, quakes: true, mode: 'explore', tour: 0, quiz: null, touched: false, peak: 0, deep: 0 };
 let M = build(S.L, S.R, S.move, 0), dirty = true;
+let ui = null;                                                           // the model-first look (focus-plates.js) plugs in here: { glow(), arrows }
 
 // ------------------------------------------------------------------ 3D
 const NX = 160, NZ = 48, VX = NX + 1, VZ = NZ + 1, DX = 2 * X / NX;
@@ -327,14 +328,15 @@ const rgb = v => [(v >> 16 & 255) / 255, (v >> 8 & 255) / 255, (v & 255) / 255],
 const COL = { land: 0xc9a874, ocean: 0x55616d, fresh: 0x6b7885, stripe: 0x48545f, lith: 0x8a6248, soft0: 0xe8903f, soft1: 0xc4501e, water0: 0x6cb6e6, water1: 0x2a6ba6 };
 const CRUST = [COL.ocean, COL.land, COL.fresh];
 const PAL = { green: rgb(0x7fa85a), dry: rgb(0xa39063), rock: rgb(0x8c857f), snow: rgb(0xf5f7f9), sand: rgb(0xcdbf93), mud: rgb(0x707c80),
-  basalt: rgb(0x56626e), newA: rgb(0x48545f), newB: rgb(0x6b7885), ash: rgb(0x5b4c47), hot: rgb(0xff7a2e) };
+  basalt: rgb(0x56626e), newA: rgb(0x48545f), newB: rgb(0x6b7885), ash: rgb(0x5b4c47), hot: rgb(0xff7a2e), glow: rgb(0xffc233) };
 const softAt = y => { const t = clamp((-1 - y) / (-1 - YB), 0, 1), a = rgb(COL.soft0), b = rgb(COL.soft1); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; };
 const waterAt = y => { const t = clamp(-y / 2.6, 0, 1), a = rgb(COL.water0), b = rgb(COL.water1); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; };
 
 let renderer, scene, camera, cam, tgt, started = false;
 const tPos = new Float32Array(VX * VZ * 3), tCol = new Float32Array(VX * VZ * 3);
 let terrain, sides = [], water, faceTex, fctx, flagObj = [], arrowObj = [], ribbons = [], ventObj = [], puffs, labels = [], clock = 0;
-const cT = new Int8Array(VX), cS = new Int8Array(VX), cM = new Float32Array(VX), cZ = new Float32Array(VX), cHot = new Float32Array(VX);
+const cT = new Int8Array(VX), cS = new Int8Array(VX), cM = new Float32Array(VX), cZ = new Float32Array(VX), cHot = new Float32Array(VX), cG = new Float32Array(VX);
+const faces = [];
 const fTop = new Float32Array(VX), fMo = new Float32Array(VX), fLi = new Float32Array(VX), fFo = new Float32Array(VX);
 const CW = 1600, CH = Math.round(CW * (YT - YB) / (2 * X)), PX = CW / (2 * X);
 const fx = x => (x + X) * PX, fy = y => (YT - y) * PX;
@@ -356,12 +358,13 @@ function init() {
   tg.setIndex(idx); tg.setAttribute('position', new THREE.BufferAttribute(tPos, 3)); tg.setAttribute('color', new THREE.BufferAttribute(tCol, 3));
   terrain = new THREE.Mesh(tg, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 }));
   terrain.frustumCulled = false; scene.add(terrain);
+  tg.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, -1.5, 0), 14);   // for picking: the ground changes shape, so its sphere is set by hand
 
   // the cut faces at the front and the back share one drawing
   const cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; fctx = cv.getContext('2d');
   faceTex = new THREE.CanvasTexture(cv); faceTex.minFilter = THREE.LinearFilter; faceTex.generateMipmaps = false;
   const fm = new THREE.MeshBasicMaterial({ map: faceTex, alphaTest: 0.5, side: THREE.DoubleSide });
-  for (const z of [HW, -HW]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(2 * X, YT - YB), fm); m.position.set(0, (YT + YB) / 2, z); scene.add(m); }
+  for (const z of [HW, -HW]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(2 * X, YT - YB), fm); m.position.set(0, (YT + YB) / 2, z); scene.add(m); faces.push(m); }
   // the two ends: crust, plate, soft mantle and sea as four bands
   for (const x of [-X, X]) {
     const n = VZ * 8, g = new THREE.BufferGeometry(), id = [], o = { x, pos: new Float32Array(n * 3), col: new Float32Array(n * 3) };
@@ -422,11 +425,13 @@ function paint(k, x, z, y, i) {
     if (cHot[i] > 0) mixTo(PAL.hot, cHot[i]);
   }
   if (cone > 0.82) mixTo(PAL.hot, Math.min(1, (cone - 0.82) * 6));
+  if (cG[i] > 0) mixTo(PAL.glow, cG[i]);                                 // the strip of ground a caption is talking about
   const s = 0.95 + 0.05 * n;
   tCol[k] = pr * s; tCol[k + 1] = pg * s; tCol[k + 2] = pb * s;
 }
 function updateTerrain() {
-  for (let i = 0; i < VX; i++) { const x = xs[i]; cT[i] = M.col(x).t; cM[i] = M.mat(x); cZ[i] = M.zoff ? M.zoff(x) : 0; cS[i] = M.stripe ? M.stripe(x) : 0; cHot[i] = M.hot ? M.hot(x) : 0; }
+  const glow = ui && ui.glow ? ui.glow() : null;
+  for (let i = 0; i < VX; i++) { const x = xs[i]; cG[i] = glow ? glow(x) : 0; cT[i] = M.col(x).t; cM[i] = M.mat(x); cZ[i] = M.zoff ? M.zoff(x) : 0; cS[i] = M.stripe ? M.stripe(x) : 0; cHot[i] = M.hot ? M.hot(x) : 0; }
   let hi = -1e9, lo = 1e9, k = 0;
   for (let j = 0; j < VZ; j++) for (let i = 0; i < VX; i++, k += 3) {
     const x = xs[i], z = zs[j], y = M.h(x, z);
@@ -598,7 +603,7 @@ function updateProps() {
     o.g.position.set(f.x, y, f.z); o.pole.scale.y = len; o.pole.position.y = len / 2; o.cloth.position.y = len;
   });
   arrowObj.forEach((m, i) => {
-    const a = M.arrows[i]; m.visible = !!a; if (!a) return;
+    const a = M.arrows[i]; m.visible = !!a && !(ui && ui.arrows === false); if (!a) return;
     let y = 0; for (let k = -2; k <= 2; k++) y = Math.max(y, M.h(a.x + a.dx * k * 0.45, a.z + a.dz * k * 0.45));
     m.userData = { x: a.x, y: y + 0.45, z: a.z, dx: a.dx, dz: a.dz }; m.rotation.z = Math.atan2(-a.dz, a.dx);
   });
@@ -645,6 +650,27 @@ function updateTags() {
     n++;
   }
   for (let i = n; i < tagPool.length; i++) if (!tagPool[i].hidden) tagPool[i].hidden = true;
+}
+
+// for the model-first look: where a point of the model is in the stage, and what a tap lands on (the ground, or a cut face)
+function toScreen(p, out) {
+  const st = $('#pStage');
+  V3.set(p.x, p.y, p.z).project(camera);
+  out.x = (V3.x * 0.5 + 0.5) * st.clientWidth; out.y = (-V3.y * 0.5 + 0.5) * st.clientHeight; out.ok = V3.z < 1;
+  return out;
+}
+let RC, ND;
+function pickAt(cx, cy) {
+  if (!renderer) return null;
+  if (!RC) { RC = new THREE.Raycaster(); ND = new THREE.Vector2(); }
+  const r = renderer.domElement.getBoundingClientRect();
+  RC.setFromCamera(ND.set((cx - r.left) / r.width * 2 - 1, 1 - (cy - r.top) / r.height * 2), camera);
+  for (const hit of RC.intersectObjects([terrain, faces[0], faces[1]])) {
+    const p = hit.point, top = hit.object === terrain;
+    if (top || p.y < M.h(p.x, p.z > 0 ? HW : -HW)) return { x: p.x, y: p.y, z: p.z, top };
+    if (S.sea && p.y < 0) return { x: p.x, y: p.y, z: p.z, top: true };   // the sea, seen through its cut edge; higher up the face is see-through
+  }
+  return null;
 }
 
 function refresh() {
@@ -865,7 +891,9 @@ LAB.on.plates = () => {
 if (LAB.active === 'plates') LAB.on.plates();
 
 // test hooks
-window.platesLab = { S, TASKS, TOUR, build, set, setMode, refresh, get M() { return M; }, get cam() { return cam; },
+window.platesLab = { S, TASKS, TOUR, INFO, build, set, setMode, refresh, get M() { return M; }, get cam() { return cam; },
+  peakLine, fmt, toScreen, pick: pickAt, ready: () => started && !!renderer, get labels() { return labels; }, get tgt() { return tgt; },
+  setUi: u => { ui = u || null; dirty = true; },
   redraw: () => { dirty = true; },
   step: () => { const n = performance.now(); last = n - 16; const raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; try { tick(n); } finally { window.requestAnimationFrame = raf; } } };
 })();

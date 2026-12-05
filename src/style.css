@@ -403,5 +403,5 @@ kbd { display: inline-block; min-width: 1.3em; padding: 0 6px; border: 1px solid
   .subjects::-webkit-scrollbar { display: none; }
   .subjects button { flex: 0 0 auto; padding: 6px 11px; font-size: 14px; }
   .subjects button span { display: none; }
-  .app.focus .stage { height: calc(100svh - 100px); }
+  .app.focus .stage { height: calc(100svh - 106px); }
 }
