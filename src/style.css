@@ -322,12 +322,15 @@ kbd { display: inline-block; min-width: 1.3em; padding: 0 6px; border: 1px solid
 .ptime .tog { white-space: nowrap; }
 @media (max-width: 900px) { .ptime .ctl { flex-wrap: wrap; } .ptime .slider { flex: 1 1 100%; } }
 
-/* ---- the heart, new look (prototype, #heart2): the model fills the window and everything else sits on it */
-#heartApp.focus { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
-#heartApp.focus .dock, #heartApp.focus .panel, #heartApp.focus .orient { display: none; }
-#heartApp.focus .toast { bottom: auto; top: 48px; }
-#heartApp.focus .hint { max-width: calc(100% - 116px); }
+/* ---- the model-first look (every subject): the model fills the window and everything else sits on it */
+.app.focus { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+.app.focus .dock, .app.focus .panel, .app.focus .orient { display: none; }
+.app.focus .toast { bottom: auto; top: 48px; }
+.app.focus .hint { max-width: calc(100% - 116px); }
+.lookback { border: 1px solid var(--line); border-radius: 999px; background: var(--hi); color: var(--hi-ink); font-weight: 700; padding: 5px 14px; }
 .fx { position: absolute; inset: 0; pointer-events: none; }
+.fx .under { opacity: 0; pointer-events: none; }
+.fx-go[hidden] { display: none; }
 .fx > * { pointer-events: auto; }
 .fx-lead { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .fx-lead path { fill: none; stroke: var(--hi); stroke-width: 2; }
@@ -385,7 +388,9 @@ kbd { display: inline-block; min-width: 1.3em; padding: 0 6px; border: 1px solid
 .fx.fx.task[data-need="cut"] .fx-cut, .fx.fx.task[data-need="pulse"] .fx-pulse { display: inline-flex; }
 .fx.task[data-need="pulse"] .fx-word { opacity: 1; }
 @media (max-width: 900px) {
-  #heartApp.focus .stage { height: calc(100svh - 150px); max-height: none; }
+  .app.focus .stage { height: calc(100svh - 150px); max-height: none; }
   .fx-cap { padding: 12px 14px; }
   .fx-cap h2 { font-size: 19px; }
 }
+.lookback { margin-left: auto; }
+.lookback:not([hidden]) + .lang { margin-left: 0; }

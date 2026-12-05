@@ -24,7 +24,7 @@ const HU = {
   "View": "Nézet", "Whole": "Egész", "Cut open": "Felvágva", "See-through": "Átlátszó", "Cut depth": "Vágás mélysége",
   "Show": "Megjelenítés", "Names": "Nevek", "Textbook colours": "Tankönyvi színek", "Body": "Test",
   // ---- heart: the new look (prototype)
-  "The heart: new look": "A szív: új felület", "Prototype": "Prototípus",
+  "New look": "Új felület",
   "Drag to cut open": "Húzd a felvágáshoz", "Drag to cut the heart open": "Húzd, és felvágod a szívet",
   "Slower": "Lassabban", "Faster": "Gyorsabban", "Settings": "Beállítások", "Close": "Bezárás",
   "More": "Bővebben", "Less": "Kevesebb", "Classic view": "Régi felület",
@@ -655,7 +655,13 @@ function setLang(l) {
   if (window.earthLab && window.earthLab.redraw) window.earthLab.redraw();
   if (window.platesLab && window.platesLab.redraw) window.platesLab.redraw();
 }
-window.LANG = { get lang() { return lang; }, t: s => (lang === 'hu' ? t(s) : s), set: setLang, missing };
+// a look adds its own texts: add({ 'English': 'magyar', ... }, [[/^rule (\d+)$/, m => ...], ...])
+function add(dict, rules) {
+  for (const k in dict || {}) { D.set(norm(k), dict[k]); DL.set(norm(k).toLowerCase(), dict[k]); missing.delete(norm(k)); }
+  if (rules) RULES.splice(RULES.length - 1, 0, ...rules);       // before the catch-all "a: b" rule
+  walk(document.body, false); obs.takeRecords();
+}
+window.LANG = { get lang() { return lang; }, t: s => (lang === 'hu' ? t(s) : s), set: setLang, add, missing };
 for (const b of document.querySelectorAll('#lang button')) b.addEventListener('click', () => setLang(b.dataset.lang));
 obs.observe(document.body, { childList: true, subtree: true, characterData: true });
 setLang(lang);

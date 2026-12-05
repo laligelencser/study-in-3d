@@ -1,4 +1,4 @@
-/* The heart with the new look (prototype, #heart2). The model fills the window. What you can change sits on the model
+/* The heart with the model-first look (the default; #heart-classic is the earlier page). The model fills the window. What you can change sits on the model
    itself (tap a part, drag the cut, the pulse under the heart) and the only text on screen is one short caption tied to
    whatever is chosen. Same model and engine as the classic page: everything goes through window.heartLab (app.js). */
 (function () {
@@ -341,7 +341,7 @@ $('#fxMore').addEventListener('click', () => {
   renderMenu(); menu.hidden = false; $('#fxMore').setAttribute('aria-expanded', 'true');
 });
 menu.addEventListener('click', e => {
-  if (e.target.closest('[data-classic]')) { location.hash = 'heart'; return; }
+  if (e.target.closest('[data-classic]')) { location.hash = 'heart-classic'; return; }
   const b = e.target.closest('[data-i]');
   if (!b) return;
   const it = ITEMS[+b.dataset.i]; it[2](!it[1]()); renderMenu();
@@ -415,7 +415,7 @@ requestAnimationFrame(frame);
 
 // ------------------------------------------------------------------ switching the new look on and off
 function enter() {
-  if (!H.ready()) { setTimeout(() => { if (LAB.focus) enter(); }, 120); return; }
+  if (!H.ready()) { setTimeout(() => { if (LAB.focus && LAB.active === 'heart') enter(); }, 120); return; }
   if (on) return;
   on = true; root.classList.add('focus'); fx.hidden = false; H.setUi(ui);
   story = false; task = null; cur = 0; fx.classList.remove('story', 'task'); fx.dataset.need = ''; hideCap(); $('#fxGo').hidden = false;
@@ -428,8 +428,8 @@ function leave() {
   taskLeave(); story = false; task = null; cur = 0; fx.classList.remove('story', 'task'); fx.dataset.need = ''; ui.dim = true; ui.hover = false; closeCut();
   H.setMode('explore');
 }
-LAB.on.heart2 = enter; LAB.off.heart2 = leave;
-if (LAB.route === 'heart2') enter();
+LAB.look.heart = v => (v ? enter() : leave());
+if (LAB.active === 'heart') LAB.look.heart(LAB.focus);
 
 window.heartFocus = { select, startStory, endStory, startTasks, endTasks, taskWatch, TASKS, layout, state: () => ({ on, cur, story, baseView, box, task }) };
 })();
