@@ -109,6 +109,7 @@ const S = {
   sel: 0, sel2: 0, hover: 0, tour: 0, quiz: null, touched: false
 };
 const B = { sV: 0, sA: 0, oAV: 1, oSL: 0 };
+let ui = null;                                  // the new-look interface (focus.js) takes over picking, labels and captions while it is on
 let driver = null;                              // the game takes over the beat while a level is running   // squeeze of ventricles / atria, valve openness
 
 function beatAt(ph) {
@@ -184,7 +185,7 @@ vWP = position;
 vHi = max(step(abs(aPart - uSel), 0.5), step(abs(aPart - uSel2), 0.5)); vHov = step(abs(aPart - uHover), 0.5);
 vCol = mix(aColA, aColB, uOxy);`;
 const F_PARS = `
-uniform float uSel; uniform float uSel2; uniform float uHover; uniform vec3 uHiCol; uniform float uTime; uniform float uGlass; uniform vec3 uCap;
+uniform float uSel; uniform float uSel2; uniform float uHover; uniform vec3 uHiCol; uniform float uTime; uniform float uGlass; uniform vec3 uCap; uniform float uDim;
 uniform float uCut; uniform vec3 uLVa; uniform vec3 uLVb; uniform vec3 uRVa; uniform vec3 uRVb; uniform vec3 uCNa; uniform vec3 uCNb;
 varying float vHi; varying float vHov; varying vec3 vCol; varying vec3 vWP;
 float sdRC(vec3 p, vec3 a, vec3 b, float r1, float r2) {
@@ -210,11 +211,14 @@ const fCol = cap => `
 float pSel = vHi; float pHov = vHov;${cap ? F_SEPT : ''}
 float hk = max(pSel * (0.5 + 0.12 * sin(uTime * 5.0)), pHov * 0.28);
 vec3 hcol = mix(${cap ? 'uCap' : 'vCol'}, uHiCol, hk);
+float dm = uDim * (1.0 - pSel) * (1.0 - pHov);
+hcol = mix(hcol, vec3(dot(hcol, vec3(0.3, 0.5, 0.2))) * 0.8 + 0.1, 0.85 * dm);
 diffuseColor.rgb = hcol;`;
 const F_EMI = `
 float fres = pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 2.5);
 totalEmissiveRadiance += hcol * (0.10 * fres) + uHiCol * (pSel * 0.16) + mix(hcol, vec3(1.0), 0.55) * (0.55 * fres * uGlass);
-diffuseColor.a = mix(diffuseColor.a, min(1.0, diffuseColor.a + 0.85 * fres + 0.95 * hk), uGlass);`;
+diffuseColor.a = mix(diffuseColor.a, min(1.0, diffuseColor.a + 0.85 * fres + 0.95 * hk), uGlass);
+diffuseColor.a *= 1.0 - 0.55 * dm;`;
 
 function patch(mat, kind) {
   mat.onBeforeCompile = sh => {
@@ -287,7 +291,7 @@ function init3D() {
   clip = new THREE.Plane(new THREE.Vector3(0, 0, -1), 6);
   U = {
     uBeat: { value: new THREE.Vector3() }, uOxy: { value: 1 }, uTime: { value: 0 },
-    uSel: { value: -1 }, uSel2: { value: -1 }, uHover: { value: -1 }, uHiCol: { value: lin('#ffc233') }, uCap: { value: lin('#e6a596') },
+    uSel: { value: -1 }, uSel2: { value: -1 }, uHover: { value: -1 }, uDim: { value: 0 }, uHiCol: { value: lin('#ffc233') }, uCap: { value: lin('#e6a596') },
     uCut: { value: 6 }, uLVa: { value: new THREE.Vector3(...M.A.LV0) }, uLVb: { value: new THREE.Vector3(...M.A.LV1) }, uRVa: { value: new THREE.Vector3(...M.A.RV0) }, uRVb: { value: new THREE.Vector3(...M.A.RV1) },
     uCNa: { value: new THREE.Vector3(...M.A.CON0) }, uCNb: { value: new THREE.Vector3(...M.A.PVC) },
     uVC: { value: new THREE.Vector3(...D.VC) }, uVAx: { value: new THREE.Vector3(...D.VAx) },
@@ -773,9 +777,14 @@ function measureLabels() {
   for (const part of ALL) { if (!labelEls[part]) continue; const b = labelEls[part].b, was = b.hidden; b.hidden = false; labelW[part] = b.offsetWidth; b.hidden = was; }
 }
 const _proj = new THREE.Vector3();
+function toScreen(v, out) {
+  const st = $('#stage'); _proj.set(v.x, v.y, v.z).project(camera);
+  out.x = (_proj.x * 0.5 + 0.5) * st.clientWidth; out.y = (-_proj.y * 0.5 + 0.5) * st.clientHeight; out.ok = _proj.z < 1;
+  return out;
+}
 function updateLabels() {
   const st = $('#stage'), w = st.clientWidth, h = st.clientHeight;
-  const show = S.labels && S.mode !== 'quiz' && !driver && !(S.body && cam.zoom > 1.45);
+  const show = S.labels && S.mode !== 'quiz' && !driver && !ui && !(S.body && cam.zoom > 1.45);
   const left = [], right = [];
   for (const part of ALL) {
     const el = labelEls[part];
@@ -912,6 +921,9 @@ function tick(now) {
   }
   U.uBeat.value.set(B.sV, B.sA, B.sA); U.uTime.value = time;
   U.uHover.value = S.hover && !isValve(S.hover) ? S.hover : -1;
+  // with the new look, everything but the chosen part steps back
+  U.uDim.value += ((ui && S.sel ? 1 : 0) - U.uDim.value) * (1 - Math.exp(-dt * 8));
+  castR.material.opacity = castL.material.opacity = 0.62 - 0.26 * U.uDim.value;
 
   const target = S.view === 'cut' ? S.cutZ : 6;
   S.cutNow += (target - S.cutNow) * (1 - Math.exp(-dt * (target > S.cutNow ? 5 : 9)));
@@ -1054,6 +1066,7 @@ function reveal(part, turn) {
 }
 function onPick(part, fromList) {
   S.touched = true; $('#hint').classList.add('gone');
+  if (ui) { ui.pick(part, fromList); return; }
   if (S.mode === 'tour' || S.mode === 'play') return;
   if (S.mode === 'quiz') { quizAnswer(part); return; }
   if (!part) { if (!fromList) { setSel(0); renderInfo(); } return; }
@@ -1158,5 +1171,5 @@ function enableSound() {
   try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) { S.sound = false; }
   $('#tSound').setAttribute('aria-pressed', String(S.sound));
 }
-window.heartLab = { S, B, pick, setMode, setView, onPick, cam, setBody, relabel: () => measureLabels(), flyTo, toast, thump, enableSound, setDriver: d => { driver = d; }, step: () => { const n = performance.now(); last = n - 16; const raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; try { tick(n); } finally { window.requestAnimationFrame = raf; } }, get M() { return M; }, get anchors() { return anchors; } };
+window.heartLab = { PARTS, TOUR, setSel, reveal, tourGo, anchorFor, toScreen, setUi: u => { ui = u; }, ready: () => !!hero, S, B, pick, setMode, setView, onPick, cam, setBody, relabel: () => measureLabels(), flyTo, toast, thump, enableSound, setDriver: d => { driver = d; }, step: () => { const n = performance.now(); last = n - 16; const raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; try { tick(n); } finally { window.requestAnimationFrame = raf; } }, get M() { return M; }, get anchors() { return anchors; } };
 })();

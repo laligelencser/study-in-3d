@@ -23,6 +23,12 @@ const HU = {
   "This browser could not start 3D graphics.": "Ez a böngésző nem tudta elindítani a 3D grafikát.",
   "View": "Nézet", "Whole": "Egész", "Cut open": "Felvágva", "See-through": "Átlátszó", "Cut depth": "Vágás mélysége",
   "Show": "Megjelenítés", "Names": "Nevek", "Textbook colours": "Tankönyvi színek", "Body": "Test",
+  // ---- heart: the new look (prototype)
+  "The heart: new look": "A szív: új felület", "Prototype": "Prototípus",
+  "Drag to cut open": "Húzd a felvágáshoz", "Drag to cut the heart open": "Húzd, és felvágod a szívet",
+  "Slower": "Lassabban", "Faster": "Gyorsabban", "Settings": "Beállítások", "Close": "Bezárás",
+  "More": "Bővebben", "Less": "Kevesebb", "Classic view": "Régi felület",
+  "The blood goes on to": "A vér innen ide megy tovább:", "Through the lungs to": "A tüdőn át ide jut:", "Through the body to": "A testen át ide jut:",
   "One heartbeat": "Egy szívverés", "Heartbeat": "Szívverés", "Pause": "Szünet", "Play": "Indítás",
   "beats a minute ·": "ütés percenként ·", "resting": "nyugalom", "Slow motion": "Lassítás", "Sound": "Hang",
   "The atria squeeze and top up the ventricles.": "A pitvarok összehúzódnak, és teletöltik a kamrákat.",

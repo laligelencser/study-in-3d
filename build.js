@@ -16,6 +16,7 @@ const page = [
   '<script>', r('pump.js'), '</script>',
   '<script>', r('app.js'), '</script>',
   '<script>', r('game.js'), '</script>',
+  '<script>', r('focus.js'), '</script>',
   '<script>', r('land.js'), '</script>',
   '<script>', r('seasons.js'), '</script>',
   '<script>', r('matter.js'), '</script>',
