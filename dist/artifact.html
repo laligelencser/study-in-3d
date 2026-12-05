@@ -3521,7 +3521,7 @@ const pinName = () => (S.place >= 0 ? PLACES[S.place][0] : 'Your pin');
 const pinWhere = () => Math.abs(S.lat).toFixed(0) + '°' + (S.lat >= 0 ? 'N' : 'S') + ', ' + Math.abs(S.lon).toFixed(0) + '°' + (S.lon >= 0 ? 'E' : 'W');
 
 // ------------------------------------------------------------------ 3D
-let renderer, scene, camera, earth, tiltG, spinG, globe, ring, pin, rays, beads, heatTex, started = false;
+let renderer, scene, camera, earth, tiltG, spinG, globe, ring, pin, rays, beads, marks, stars, heatTex, started = false;
 let V, cam;                                       // scratch vectors and camera state, created once THREE is known to exist
 const tags = {};
 
@@ -3557,7 +3557,7 @@ function init() {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   scene = new THREE.Scene();
-  camera = new THREE.PerspectiveCamera(32, 1, 0.1, 400);
+  camera = new THREE.PerspectiveCamera(32, 1, 0.1, 700);
 
   // the Sun
   const gc = document.createElement('canvas'); gc.width = gc.height = 256;
@@ -3568,18 +3568,35 @@ function init() {
   glow.scale.set(9.5, 9.5, 1);
   scene.add(glow, new THREE.Mesh(new THREE.SphereGeometry(1.7, 40, 24), new THREE.MeshBasicMaterial({ color: 0xffc93c })));
 
-  // the orbit, with a bead for the first day of each month
+  // Far-off stars that stay put. Close up the camera turns with the Earth, so they drift past: something fixed to measure the Earth's journey against.
+  const dc = document.createElement('canvas'); dc.width = dc.height = 32;
+  const dx = dc.getContext('2d'); dx.fillStyle = '#fff'; dx.beginPath(); dx.arc(16, 16, 14, 0, 7); dx.fill();
+  const dotTex = new THREE.CanvasTexture(dc), pr = renderer.getPixelRatio();
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  stars = new THREE.Group(); stars.renderOrder = -1; scene.add(stars);
+  for (const [n, px, op] of [[1500, 2.6, 0.55], [480, 3.8, 0.7], [110, 5.4, 0.85]]) {
+    const p = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { const y = rnd() * 2 - 1, a = rnd() * Math.PI * 2, r = Math.sqrt(1 - y * y) * 320; p[i * 3] = Math.cos(a) * r; p[i * 3 + 1] = y * 320; p[i * 3 + 2] = Math.sin(a) * r; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+    stars.add(new THREE.Points(g, new THREE.PointsMaterial({ map: dotTex, size: px * pr, sizeAttenuation: false, transparent: true, opacity: op, alphaTest: 0.2, depthWrite: false })));
+  }
+
+  // the orbit, with a bead for the first day of each month and a small mark every five days
   const op = [];
   for (let i = 0; i <= 256; i++) { const a = (i / 256) * Math.PI * 2; op.push(new THREE.Vector3(Math.cos(a) * R_ORBIT, 0, Math.sin(a) * R_ORBIT)); }
   scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(op), new THREE.LineBasicMaterial({ color: 0x8796a5 })));
-  beads = new THREE.Group(); scene.add(beads);
+  beads = new THREE.Group(); marks = new THREE.Group(); scene.add(beads, marks);
   const bead = new THREE.SphereGeometry(0.11, 12, 8), beadMat = new THREE.MeshBasicMaterial({ color: 0x8796a5 });
   const box = $('#eLabels');
   const tag = (key, text, cls) => { const e = document.createElement('span'); e.className = 'tag ' + (cls || ''); e.textContent = text; e.hidden = true; box.appendChild(e); tags[key] = { el: e, p: new THREE.Vector3() }; return tags[key]; };
   for (let m = 0; m < 12; m++) {
     const lam = sunAt(doyOf(m, 1), REAL_TILT).lam, b = new THREE.Mesh(bead, beadMat);
     b.position.set(-Math.cos(lam) * R_ORBIT, 0, Math.sin(lam) * R_ORBIT); beads.add(b);
-    tag('m' + m, MONTHS[m].slice(0, 3)).p.copy(b.position).multiplyScalar(1.09);
+    tag('m' + m, MONTHS[m].slice(0, 3)).b = b.position;
+    for (let d = 6; d < 28; d += 5) {
+      const l = sunAt(doyOf(m, d), REAL_TILT).lam, k = new THREE.Mesh(bead, beadMat);
+      k.position.set(-Math.cos(l) * R_ORBIT, 0, Math.sin(l) * R_ORBIT); marks.add(k);
+    }
   }
   tag('sun', 'Sun').p.set(0, 2.3, 0);
   tag('pole', 'North Pole');
@@ -3655,7 +3672,10 @@ function apply() {
   earth.position.copy(V.sun).multiplyScalar(-R_ORBIT);
   tiltG.rotation.x = -S.tilt * DEG; spinG.rotation.y = S.spin;
   rays.position.copy(earth.position); rays.quaternion.setFromUnitVectors(V.a.set(1, 0, 0), V.sun);
-  rays.visible = S.view === 'close'; beads.visible = S.view === 'orbit';
+  const close = S.view === 'close';
+  rays.visible = close;
+  // the orbit marks are drawn smaller close up, where they pass right by the camera
+  if (beads.userData.close !== close) { beads.userData.close = close; for (const b of beads.children) b.scale.setScalar(close ? 0.55 : 1); for (const k of marks.children) k.scale.setScalar(close ? 0.26 : 0.42); }
   earth.scale.setScalar(S.view === 'orbit' ? 1.7 : 1);
   // sunlight direction in the Earth's own frame gives the clock time at the pin
   V.q.copy(tiltG.quaternion).multiply(spinG.quaternion).invert();
@@ -3698,7 +3718,9 @@ function tick(now) {
   requestAnimationFrame(tick);
 }
 
+let starTick = 0;
 function placeCamera(dt) {
+  if (starTick++ % 90 === 0) { const c = getComputedStyle(document.documentElement).getPropertyValue('--ink-2').trim() || '#4b5d6a'; for (const s of stars.children) s.material.color.set(c); }
   const k = dt ? 1 - Math.exp(-dt * 6) : 1;
   cam.th += (cam.tth - cam.th) * k; cam.ph += (cam.tph - cam.ph) * k; cam.zoom += (cam.tzoom - cam.zoom) * k; cam.dist += (cam.goal - cam.dist) * k;
   // Close up, the camera rides along with the Earth and keeps the Sun on the same side,
@@ -3720,7 +3742,18 @@ function updateTags() {
     t.el.style.transform = 'translate(' + ((V.a.x * 0.5 + 0.5) * w).toFixed(1) + 'px,' + ((-V.a.y * 0.5 + 0.5) * h + dy).toFixed(1) + 'px) translate(-50%,-50%)';
   };
   const far = S.view === 'orbit';
-  for (let m = 0; m < 12; m++) put(tags['m' + m], S.names && far, 0);
+  // month names: outside the orbit in the far view, under their bead close up (and out of the way while the Earth passes)
+  for (let m = 0; m < 12; m++) {
+    const t = tags['m' + m];
+    t.p.copy(t.b).multiplyScalar(far ? 1.09 : 1);
+    let on = S.names;
+    if (on && !far) {                                // not while its bead is inside or behind the Earth
+      V.b.copy(t.b).sub(camera.position); const len = V.b.length(); V.b.divideScalar(len);
+      const along = V.a.copy(earth.position).sub(camera.position).dot(V.b), off = Math.sqrt(Math.max(0, V.a.lengthSq() - along * along));
+      on = !(off < 1.25 && len > along - 1.3);
+    }
+    put(t, on, far ? 0 : 13);
+  }
   put(tags.sun, S.names && far, 0);
   tiltG.updateWorldMatrix(true, false);
   tags.pole.p.set(0, 1.95, 0).applyMatrix4(tiltG.matrixWorld);
