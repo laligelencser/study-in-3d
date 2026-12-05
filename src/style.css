@@ -394,3 +394,14 @@ kbd { display: inline-block; min-width: 1.3em; padding: 0 6px; border: 1px solid
 }
 .lookback { margin-left: auto; }
 .lookback:not([hidden]) + .lang { margin-left: 0; }
+/* phones: the top bar is two short rows (name and language, then the subjects in one row that scrolls sideways), so the model gets the height */
+@media (max-width: 700px) {
+  .top { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px 8px; }
+  .top .lookback { grid-row: 1; grid-column: 2; padding: 4px 12px; font-size: 13px; }
+  .top .lang { grid-row: 1; grid-column: 3; }
+  .subjects { grid-row: 2; grid-column: 1 / -1; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .subjects::-webkit-scrollbar { display: none; }
+  .subjects button { flex: 0 0 auto; padding: 6px 11px; font-size: 14px; }
+  .subjects button span { display: none; }
+  .app.focus .stage { height: calc(100svh - 100px); }
+}

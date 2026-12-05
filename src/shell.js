@@ -12,7 +12,11 @@ function show(route) {
   if (!apps[name]) name = 'heart';
   LAB.active = name; LAB.focus = !classic; LAB.route = name + (classic ? '-classic' : '');
   for (const k in apps) document.getElementById(apps[k]).hidden = k !== name;
-  for (const b of document.querySelectorAll('#subjects button')) b.setAttribute('aria-pressed', String(b.dataset.subject === name));
+  for (const b of document.querySelectorAll('#subjects button')) {
+    b.setAttribute('aria-pressed', String(b.dataset.subject === name));
+    // on a phone the subjects are one row that scrolls sideways: keep the chosen one in view
+    if (b.dataset.subject === name && b.parentNode.scrollWidth > b.parentNode.clientWidth) b.parentNode.scrollLeft = b.offsetLeft - b.parentNode.offsetLeft - (b.parentNode.clientWidth - b.offsetWidth) / 2;
+  }
   back.hidden = !classic;
   if (LAB.on[name]) LAB.on[name]();
   if (LAB.look[name]) LAB.look[name](LAB.focus);
