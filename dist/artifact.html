@@ -3552,7 +3552,7 @@ function earthTexture() {
 
 function init() {
   V = { sun: new THREE.Vector3(1, 0, 0), a: new THREE.Vector3(), b: new THREE.Vector3(), q: new THREE.Quaternion(), tgt: new THREE.Vector3() };
-  cam = { th: Math.PI / 2 - 0.4, ph: 0.16, zoom: 1, tth: Math.PI / 2 - 0.4, tph: 0.16, tzoom: 1, dist: 8, goal: 8 };
+  cam = { th: Math.PI / 2 - 0.4, ph: 0.16, zoom: 1, tth: Math.PI / 2 - 0.4, tph: 0.16, tzoom: 1, dist: 8, goal: 8, near: 1 };
   const canvas = $('#eGl');
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -3701,11 +3701,13 @@ function tick(now) {
 function placeCamera(dt) {
   const k = dt ? 1 - Math.exp(-dt * 6) : 1;
   cam.th += (cam.tth - cam.th) * k; cam.ph += (cam.tph - cam.ph) * k; cam.zoom += (cam.tzoom - cam.zoom) * k; cam.dist += (cam.goal - cam.dist) * k;
-  // Close up, the camera follows the Earth but does not turn with it: the axis keeps pointing the same way on screen
-  // and changing the date carries the Earth round the Sun, so the sunlight comes from a different side.
-  if (S.view === 'orbit') V.tgt.lerp(V.a.set(0, 0, 0), k); else V.tgt.lerp(earth.position, dt ? Math.min(1, k * 2.5) : 1);
+  // Close up, the camera rides along with the Earth and keeps the Sun on the same side,
+  // so changing the date swings the axis toward or away from the Sun instead of swinging the view round.
+  cam.near += ((S.view === 'close' ? 1 : 0) - cam.near) * k;
+  V.tgt.copy(earth.position).multiplyScalar(cam.near);
+  const th = cam.th + cam.near * Math.atan2(V.sun.x, V.sun.z);
   const d = cam.dist * cam.zoom, cp = Math.cos(cam.ph);
-  camera.position.set(V.tgt.x + d * Math.sin(cam.th) * cp, V.tgt.y + d * Math.sin(cam.ph), V.tgt.z + d * Math.cos(cam.th) * cp);
+  camera.position.set(V.tgt.x + d * Math.sin(th) * cp, V.tgt.y + d * Math.sin(cam.ph), V.tgt.z + d * Math.cos(th) * cp);
   camera.lookAt(V.tgt);
 }
 
