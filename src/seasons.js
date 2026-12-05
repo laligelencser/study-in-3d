@@ -132,6 +132,7 @@ const pinWhere = () => Math.abs(S.lat).toFixed(0) + '°' + (S.lat >= 0 ? 'N' : '
 // ------------------------------------------------------------------ 3D
 let renderer, scene, camera, earth, tiltG, spinG, globe, ring, pin, rays, beads, marks, stars, heatTex, started = false;
 let V, cam;                                       // scratch vectors and camera state, created once THREE is known to exist
+let ui = null;                                    // the model-first look (focus-seasons.js) takes over taps and some drags while it is on
 const tags = {};
 
 function earthTexture() {
@@ -208,7 +209,7 @@ function init() {
     }
   }
   tag('sun', 'Sun').p.set(0, 2.3, 0);
-  tag('pole', 'North Pole');
+  tag('pole', 'North Pole', 'pole');
   tag('pin', '', 'pill pin');
   tag('g0', '', 'pill goal'); tag('g1', '', 'pill goal');
 
@@ -461,7 +462,9 @@ function bindStage(canvas) {
   const pts = new Map(); let moved = 0, pinch = 0;
   const touched = () => { if (!S.touched) { S.touched = true; $('#eHint').classList.add('gone'); } };
   canvas.addEventListener('pointerdown', e => {
-    canvas.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; touched();
+    touched();
+    if (ui && ui.grab && ui.grab(e)) return;                     // the look moves something on the model with this pointer
+    canvas.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); moved = 0;
     if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); }
     canvas.classList.add('grabbing');
   });
@@ -479,7 +482,7 @@ function bindStage(canvas) {
   const up = e => {
     if (!pts.has(e.pointerId)) return;
     pts.delete(e.pointerId); canvas.classList.remove('grabbing');
-    if (e.type === 'pointerup' && moved < 6 && pts.size === 0) pickGlobe(e.clientX, e.clientY);
+    if (e.type === 'pointerup' && moved < 6 && pts.size === 0) { if (ui && ui.pick) ui.pick(e.clientX, e.clientY); else pickGlobe(e.clientX, e.clientY); }
   };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
   canvas.addEventListener('wheel', e => { e.preventDefault(); touched(); cam.tzoom = clamp(cam.tzoom * Math.exp(e.deltaY * 0.0012), 0.45, 1.8); }, { passive: false });
@@ -682,5 +685,8 @@ if (LAB.active === 'seasons') LAB.on.seasons();
 
 // test hooks
 window.earthLab = { S, sunAt, dayHours, tempAt, yearOf, GOALS, get G() { return G; }, get heatTex() { return heatTex; }, get globe() { return globe; }, setMode, setView, setPlace, setDate, pickGlobe, TASKS, redraw: () => { dirty = true; },
+  // for the model-first look: the parts of the scene it puts its controls on, and the texts and helpers it shares with this page
+  ready: () => !!rays, get three() { return { camera, earth, tiltG, spinG, pin }; }, get cam() { return cam; }, setUi: u => { ui = u; },
+  PLACES, TOUR, REAL_TILT, dateOf, doyOf, hm, seasonsOf: seasons, pinName, pinWhere, setPin, sync: syncControls,
   step: () => { const n = performance.now(); last = n - 16; const raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; try { tick(n); } finally { window.requestAnimationFrame = raf; } } };
 })();

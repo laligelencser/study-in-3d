@@ -220,7 +220,8 @@ function create(o) {
     put(cap, box.x, box.y);
     if (!seen) { lead.style.display = 'none'; return; }
     let ex, ey;
-    if (narrow) { ex = clamp(A.x, box.x + 24, box.x + box.w - 24); ey = box.y; }
+    // on a phone the caption is docked at the bottom: only a short tail points down to it, so the line does not run across the controls under the model
+    if (narrow) { ex = A.x; ey = Math.min(A.y + 30, box.y); }
     else { ex = A.x < box.x ? box.x : box.x + box.w; ey = clamp(A.y, box.y + 22, box.y + box.h - 22); }
     lead.style.display = '';
     lead.firstElementChild.setAttribute('d', `M${A.x.toFixed(1)} ${A.y.toFixed(1)}L${ex.toFixed(1)} ${ey.toFixed(1)}`);

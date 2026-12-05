@@ -401,7 +401,172 @@ kbd { display: inline-block; min-width: 1.3em; padding: 0 6px; border: 1px solid
 }
 .lookback { margin-left: auto; }
 .lookback:not([hidden]) + .lang { margin-left: 0; }
+/* phones: the top bar is two short rows (name and language, then the subjects in one row that scrolls sideways), so the model gets the height */
+@media (max-width: 700px) {
+  .top { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px 8px; }
+  .top .lookback { grid-row: 1; grid-column: 2; padding: 4px 12px; font-size: 13px; }
+  .top .lang { grid-row: 1; grid-column: 3; }
+  .subjects { grid-row: 2; grid-column: 1 / -1; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .subjects::-webkit-scrollbar { display: none; }
+  .subjects button { flex: 0 0 auto; padding: 6px 11px; font-size: 14px; }
+  .subjects button span { display: none; }
+  .app.focus .stage { height: calc(100svh - 106px); }
+}
 
+/* ---- the seasons, model-first look (focus-seasons.js): the tilt handle on the axis, the date under the Earth, the pin chip */
+#earthApp.focus .tag.pin { display: none; }                     /* the look has its own pin chip, with the day length on it */
+#earthApp.focus .tag.pole { margin-top: -12px; }                /* clear of the handle on the tip of the axis */
+#earthApp.focus .elegend { bottom: 12px; }
+#eStage:has(.fx.narrow.busy) .hint { opacity: 0; }              /* on a phone the lifted Earth needs the top of the window */
+#eStage .fx-more, #eStage .fx-menu { z-index: 2; }              /* above the controls that ride on the model */
+#eStage .fx.narrow .fx-cap { max-height: 58%; overflow-y: auto; }
+.fs-tilt, .fs-date, .fs-pin { position: absolute; top: 0; left: 0; transition: opacity 0.2s; }
+.fs-tilt { width: 36px; height: 36px; }
+/* a ring round the tip of the red arrow: the tip shows through, so it reads as "take hold here" */
+.fs-grip {
+  display: block; width: 100%; height: 100%; padding: 0; border-radius: 50%; border: 3px solid var(--hi);
+  background: color-mix(in srgb, var(--card) 30%, transparent); box-shadow: 0 0 0 1px var(--card), 0 2px 8px rgba(0, 0, 0, 0.28);
+  cursor: grab; touch-action: none; user-select: none;
+}
+.fs-grip:hover { background: color-mix(in srgb, var(--hi) 30%, transparent); }
+.fs-grip:active { cursor: grabbing; }
+.fs-deg {
+  position: absolute; left: calc(100% + 6px); top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; gap: 8px;
+  padding: 2px 9px; white-space: nowrap; border: 1px solid var(--line); border-radius: 999px;
+  background: color-mix(in srgb, var(--card) 92%, transparent); font-size: 12.5px;
+}
+.fs-tilt.flip .fs-deg { left: auto; right: calc(100% + 6px); }  /* out of the caption's way */
+.fs-deg b { font-family: var(--font-display); font-size: 15px; font-variant-numeric: tabular-nums; }
+.fs-deg .fx-link { padding: 0; font-size: 12.5px; }
+.fs-date { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--card) 92%, transparent); }
+.fs-date button { border: 0; background: transparent; min-width: 36px; height: 36px; padding: 0; border-radius: 999px; font-size: 22px; line-height: 1; touch-action: manipulation; user-select: none; }
+.fs-date button:hover { background: var(--line-2); }
+.fs-date .fs-day { min-width: 132px; padding: 0 6px; font-family: var(--font-display); font-size: 17px; font-variant-numeric: tabular-nums; cursor: ew-resize; touch-action: none; }
+.fs-run { display: inline-grid; place-items: center; }
+.fs-run i { display: block; box-sizing: border-box; width: 0; height: 0; margin-left: 3px; border-left: 11px solid currentColor; border-top: 7px solid transparent; border-bottom: 7px solid transparent; }
+.fs-run[aria-pressed="true"] i { width: 11px; height: 13px; margin: 0; border: 0; border-left: 4px solid currentColor; border-right: 4px solid currentColor; }
+.fs-date .fs-run[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.fs-pin {
+  display: inline-flex; align-items: baseline; gap: 6px; padding: 2px 9px; white-space: nowrap; border: 1px solid var(--hi); border-radius: 999px;
+  background: color-mix(in srgb, var(--card) 92%, transparent); color: var(--ink); font-size: 12.5px; font-weight: 700;
+}
+.fs-pin b { font-weight: 400; font-variant-numeric: tabular-nums; }
+.fs-pin.back { border-style: dashed; }                         /* the pin is round the back of the globe just now */
+.fs-view { position: absolute; left: 12px; top: 10px; font-size: 13.5px; }
+.fs-view button { padding: 5px 10px; }
+.fx.narrow .fs-view { top: 76px; }                              /* under the hint, which runs to three lines in Hungarian */
+.fx.narrow.busy .fs-view, .fx.task .fs-view { display: none; }
+/* during a task only the control that task needs stays on the model */
+.fx.task .fs-tilt, .fx.task .fs-date { display: none; }
+.fx.task[data-need~="tilt"] .fs-tilt { display: block; }
+.fx.task[data-need~="date"] .fs-date { display: inline-flex; }
+/* the caption of the pin */
+.fs-facts div { padding-bottom: 4px; }
+.fs-why { color: var(--ink-2); font-size: 14px; }
+.fs-chart { display: block; width: 100%; height: 66px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+@media (max-width: 900px) { .fs-pin { font-size: 11.5px; padding: 1px 7px; } .fs-date .fs-day { min-width: 118px; font-size: 16px; } }
+
+/* ---- states of matter, model-first look: the heater knob under the box, the thermometer on top of it */
+#matterApp.focus .mreadout, #matterApp.focus .mlegend { display: none; }
+
+/* the heater: a knob on a short track; up is heat, down is cold, the middle is off */
+.mx-heat {
+  --p: 0; --a: 0; --t: 28px;
+  position: absolute; top: 0; left: 0; width: 44px; height: 100px; box-sizing: border-box;
+  border: 1px solid var(--line); border-radius: 22px; background: color-mix(in srgb, var(--card) 92%, transparent);
+  cursor: ns-resize; touch-action: none; user-select: none; -webkit-user-select: none; transition: opacity 0.2s;
+}
+.mx-heat svg { display: block; width: 100%; height: 100%; }
+.mx-end { position: absolute; left: 50%; width: 14px; height: 14px; margin-left: -7px; opacity: 0.8; pointer-events: none; }
+.mx-end.hot { top: 7px; color: var(--rich); }
+.mx-end.cold { bottom: 7px; color: var(--poor); }
+.mx-fill { position: absolute; left: 50%; width: 6px; margin-left: -3px; height: calc(var(--a) * var(--t)); border-radius: 3px; pointer-events: none; }
+.mx-heat[data-mode="hot"] .mx-fill { bottom: 50%; background: var(--rich); }
+.mx-heat[data-mode="cold"] .mx-fill { top: 50%; background: var(--poor); }
+.mx-knob {
+  position: absolute; left: 1px; top: calc(50% - 20px); width: 40px; height: 40px; box-sizing: border-box; padding: 9px; border-radius: 50%;
+  background: var(--ink); color: var(--bg); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  transform: translateY(calc(var(--p) * -1 * var(--t)));
+}
+.mx-knob svg { display: none; transform: scale(calc(0.8 + var(--a) * 0.5)); }
+.mx-heat[data-mode="off"] .mx-knob .g, .mx-heat[data-mode="hot"] .mx-knob .f, .mx-heat[data-mode="cold"] .mx-knob .s { display: block; }
+.mx-heat[data-mode="hot"] .mx-knob { background: var(--rich); color: #fff; }
+.mx-heat[data-mode="cold"] .mx-knob { background: var(--poor); color: #fff; }
+.mx-heat:hover .mx-knob, .mx-heat.drag .mx-knob { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22), 0 0 0 3px color-mix(in srgb, var(--hi) 55%, transparent); }
+.mx-word {
+  position: absolute; right: calc(100% + 8px); top: 50%; transform: translateY(-50%); width: max-content; max-width: 250px; pointer-events: none;
+  padding: 2px 10px; border-radius: 12px; background: color-mix(in srgb, var(--card) 88%, transparent); color: var(--ink-2); font-size: 12.5px; line-height: 1.3; text-align: right;
+}
+.mx-word:empty { display: none; }
+.fx.narrow .mx-heat { height: 84px; --t: 20px; }
+.fx.narrow .mx-word { max-width: 104px; }
+/* during a task only the control that task needs stays on the model */
+.fx.task .mx-heat { display: none; }
+.fx.fx.task[data-need="heat"] .mx-heat { display: block; }
+
+/* the thermometer: temperature, what is in the box, and how much of it is ice, water and steam */
+.fx > .mx-read {
+  position: absolute; top: 0; left: 0; display: grid; grid-template-columns: auto auto; align-items: baseline; gap: 4px 8px; padding: 5px 12px 6px; white-space: nowrap;
+  border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--card) 88%, transparent); pointer-events: none;
+}
+.mx-read b { font-family: var(--font-display); font-size: 21px; line-height: 1; font-variant-numeric: tabular-nums; }
+.mx-read span { font-size: 12.5px; color: var(--ink-2); }
+.mx-share { grid-column: 1 / -1; display: flex; min-width: 96px; height: 5px; border-radius: 3px; overflow: hidden; background: var(--line); }
+.mx-share i { flex: 0 0 auto; height: 100%; }
+.mx-share .ice { background: #a9dcf7; }
+.mx-share .water { background: var(--poor); }
+.mx-share .steam { background: color-mix(in srgb, var(--ink-2) 40%, transparent); }
+
+/* a molecule in the steam flies too fast for the caption to chase: the caption waits beside the box and only this line follows it */
+.mx-lead { display: none; }
+.fx.mx-free > .fx-lead:not(.mx-lead) { display: none !important; }
+.mx-curve { display: block; width: 100%; height: 66px; }
+@media (max-width: 900px) { .mx-read b { font-size: 18px; } }
+
+
+/* ---- moving plates, model-first look (focus-plates.js) */
+#platesApp.focus .mreadout { display: none; }                 /* the clock is in the time pill under the block */
+#platesApp.focus .tag.fp-on { background: var(--hi); border-color: var(--hi); color: var(--hi-ink); font-weight: 700; }
+.fp-name::first-letter { text-transform: uppercase; }
+.fp-real b::after { content: ":"; }
+.fx-cap .facts { font-size: 14px; }
+
+/* a plate's chip stands on the far edge of its plate */
+.fp-plate { position: absolute; top: 0; left: 0; white-space: nowrap; background: color-mix(in srgb, var(--card) 92%, transparent); transition: opacity 0.2s; touch-action: manipulation; user-select: none; }
+.fp-plate.sea::before { background: #3f8fd4; }
+.fp-plate.land::before { background: #c9a874; }
+.fp-plate [data-noi18n] { color: var(--ink-2); font-size: 15px; line-height: 1; }
+
+/* the arrows lie on the plates; the round area around each one is what a finger grabs */
+.fx .fp-arrows { position: absolute; inset: 0; pointer-events: none; }
+.fp-arrows svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; touch-action: none; }
+.fp-arrow { pointer-events: auto; cursor: grab; touch-action: none; outline: none; transition: opacity 0.2s; }
+.fp-arrow .hit { fill: transparent; stroke: transparent; stroke-width: 2; stroke-dasharray: 4 5; }
+.fp-arrow polygon { fill: var(--hi); stroke: var(--hi-ink); stroke-width: 1.5; stroke-linejoin: round; fill-opacity: 0.94; }
+.fp-arrow:hover .hit, .fp-arrow:focus-visible .hit, .fp-arrow.drag .hit { stroke: var(--hi); fill: color-mix(in srgb, var(--hi) 16%, transparent); }
+.fp-arrow.drag { cursor: grabbing; }
+.fp-arrow.drag polygon { stroke-width: 2.5; }
+.fp-arrow.fixed { pointer-events: none; }
+.fp-arrow.under { opacity: 0; pointer-events: none; }
+.fx .fp-word { left: 0; top: 0; z-index: 1; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-weight: 700; }
+
+/* speed (above the block) and time (under it) */
+.fp-pill { position: absolute; top: 0; left: 0; display: inline-flex; align-items: center; gap: 2px; padding: 3px; white-space: nowrap; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--card) 92%, transparent); transition: opacity 0.2s; }
+.fp-pill button { display: inline-grid; place-items: center; border: 0; background: transparent; min-width: 34px; height: 34px; border-radius: 999px; font-size: 20px; line-height: 1; touch-action: manipulation; user-select: none; }
+.fp-pill button:hover { background: var(--line-2); }
+.fp-speed b { padding: 0 4px; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.fp-speed button { min-width: 30px; height: 30px; }
+.fp-time { gap: 6px; }
+.fp-time input { width: 170px; margin: 0; accent-color: var(--rich); touch-action: none; }
+.fp-clock { min-width: 104px; font-family: var(--font-display); font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; text-align: center; }
+.fp-play i { display: block; box-sizing: border-box; width: 0; height: 0; margin-left: 3px; border-left: 12px solid currentColor; border-top: 8px solid transparent; border-bottom: 8px solid transparent; }
+.fp-play.on i { width: 12px; height: 14px; margin-left: 0; border: 0; border-left: 4px solid currentColor; border-right: 4px solid currentColor; }
+.fx.narrow .fp-time input { width: 96px; }
+.fx.narrow .fp-clock { min-width: 96px; font-size: 14px; }
+
+/* during a task only the controls that task needs stay on the model; in the tour only the time */
+.fx.task .fp-plate, .fx.task .fp-pill, .fx.fp-tour .fp-plate, .fx.fp-tour .fp-speed { display: none; }
+.fx.task[data-need~="plates"] .fp-plate, .fx.task[data-need~="speed"] .fp-speed, .fx.task[data-need~="time"] .fp-time { display: inline-flex; }
 
 </style>
 <div class="shell">
@@ -1398,7 +1563,11 @@ function show(route) {
   if (!apps[name]) name = 'heart';
   LAB.active = name; LAB.focus = !classic; LAB.route = name + (classic ? '-classic' : '');
   for (const k in apps) document.getElementById(apps[k]).hidden = k !== name;
-  for (const b of document.querySelectorAll('#subjects button')) b.setAttribute('aria-pressed', String(b.dataset.subject === name));
+  for (const b of document.querySelectorAll('#subjects button')) {
+    b.setAttribute('aria-pressed', String(b.dataset.subject === name));
+    // on a phone the subjects are one row that scrolls sideways: keep the chosen one in view
+    if (b.dataset.subject === name && b.parentNode.scrollWidth > b.parentNode.clientWidth) b.parentNode.scrollLeft = b.offsetLeft - b.parentNode.offsetLeft - (b.parentNode.clientWidth - b.offsetWidth) / 2;
+  }
   back.hidden = !classic;
   if (LAB.on[name]) LAB.on[name]();
   if (LAB.look[name]) LAB.look[name](LAB.focus);
@@ -1636,7 +1805,8 @@ function create(o) {
     put(cap, box.x, box.y);
     if (!seen) { lead.style.display = 'none'; return; }
     let ex, ey;
-    if (narrow) { ex = clamp(A.x, box.x + 24, box.x + box.w - 24); ey = box.y; }
+    // on a phone the caption is docked at the bottom: only a short tail points down to it, so the line does not run across the controls under the model
+    if (narrow) { ex = A.x; ey = Math.min(A.y + 30, box.y); }
     else { ex = A.x < box.x ? box.x : box.x + box.w; ey = clamp(A.y, box.y + 22, box.y + box.h - 22); }
     lead.style.display = '';
     lead.firstElementChild.setAttribute('d', `M${A.x.toFixed(1)} ${A.y.toFixed(1)}L${ex.toFixed(1)} ${ey.toFixed(1)}`);
@@ -4369,6 +4539,7 @@ const pinWhere = () => Math.abs(S.lat).toFixed(0) + '°' + (S.lat >= 0 ? 'N' : '
 // ------------------------------------------------------------------ 3D
 let renderer, scene, camera, earth, tiltG, spinG, globe, ring, pin, rays, beads, marks, stars, heatTex, started = false;
 let V, cam;                                       // scratch vectors and camera state, created once THREE is known to exist
+let ui = null;                                    // the model-first look (focus-seasons.js) takes over taps and some drags while it is on
 const tags = {};
 
 function earthTexture() {
@@ -4445,7 +4616,7 @@ function init() {
     }
   }
   tag('sun', 'Sun').p.set(0, 2.3, 0);
-  tag('pole', 'North Pole');
+  tag('pole', 'North Pole', 'pole');
   tag('pin', '', 'pill pin');
   tag('g0', '', 'pill goal'); tag('g1', '', 'pill goal');
 
@@ -4698,7 +4869,9 @@ function bindStage(canvas) {
   const pts = new Map(); let moved = 0, pinch = 0;
   const touched = () => { if (!S.touched) { S.touched = true; $('#eHint').classList.add('gone'); } };
   canvas.addEventListener('pointerdown', e => {
-    canvas.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; touched();
+    touched();
+    if (ui && ui.grab && ui.grab(e)) return;                     // the look moves something on the model with this pointer
+    canvas.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); moved = 0;
     if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); }
     canvas.classList.add('grabbing');
   });
@@ -4716,7 +4889,7 @@ function bindStage(canvas) {
   const up = e => {
     if (!pts.has(e.pointerId)) return;
     pts.delete(e.pointerId); canvas.classList.remove('grabbing');
-    if (e.type === 'pointerup' && moved < 6 && pts.size === 0) pickGlobe(e.clientX, e.clientY);
+    if (e.type === 'pointerup' && moved < 6 && pts.size === 0) { if (ui && ui.pick) ui.pick(e.clientX, e.clientY); else pickGlobe(e.clientX, e.clientY); }
   };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
   canvas.addEventListener('wheel', e => { e.preventDefault(); touched(); cam.tzoom = clamp(cam.tzoom * Math.exp(e.deltaY * 0.0012), 0.45, 1.8); }, { passive: false });
@@ -4919,7 +5092,586 @@ if (LAB.active === 'seasons') LAB.on.seasons();
 
 // test hooks
 window.earthLab = { S, sunAt, dayHours, tempAt, yearOf, GOALS, get G() { return G; }, get heatTex() { return heatTex; }, get globe() { return globe; }, setMode, setView, setPlace, setDate, pickGlobe, TASKS, redraw: () => { dirty = true; },
+  // for the model-first look: the parts of the scene it puts its controls on, and the texts and helpers it shares with this page
+  ready: () => !!rays, get three() { return { camera, earth, tiltG, spinG, pin }; }, get cam() { return cam; }, setUi: u => { ui = u; },
+  PLACES, TOUR, REAL_TILT, dateOf, doyOf, hm, seasonsOf: seasons, pinName, pinWhere, setPin, sync: syncControls,
   step: () => { const n = performance.now(); last = n - 16; const raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; try { tick(n); } finally { window.requestAnimationFrame = raf; } } };
+})();
+
+</script>
+<script>
+/* The seasons with the model-first look (#seasons; #seasons-classic is the earlier page). The Earth fills the window and what you can
+   change sits on it: the tip of the red axis is dragged to change the tilt, the date hangs under the Earth (in the whole-orbit view the
+   Earth itself is dragged along its orbit), and a tap on the globe moves the pin. The one caption is tied to the circle the pin travels
+   in a day, because that circle is what every number in it is about. Same model as the classic page: everything goes through
+   window.earthLab (seasons.js) and the shared kit (fxkit.js). */
+(function () {
+'use strict';
+const E = window.earthLab, LAB = window.LAB, FX = window.FX, THREE = window.THREE, LANG = window.LANG;
+if (!E || !LAB || !FX || !THREE) return;
+const root = document.getElementById('earthApp'), stage = document.getElementById('eStage'), canvas = document.getElementById('eGl');
+const S = E.S, DEG = Math.PI / 180, REAL = E.REAL_TILT, AMS = 1, TIP = 1.74;
+const clamp = FX.clamp, esc = FX.esc;
+const MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+// ------------------------------------------------------------------ Hungarian for the texts of this look
+if (LANG) LANG.add({
+  'Drag to tilt the axis': 'Húzd, és megdöntöd a tengelyt', 'Previous day': 'Előző nap', 'Next day': 'Következő nap',
+  'Drag to change the date': 'Húzd a dátum változtatásához', 'Drag the Earth along its orbit': 'Húzd a Földet a pályája mentén',
+  'no daylight': 'nincs nappal', 'Tromsø': 'Tromsø', 'Budapest': 'Budapest', 'Sydney': 'Sydney', 'Ushuaia': 'Ushuaia',
+  'Daylight': 'Nappal hossza', 'Sun at midday': 'A Nap délben', 'Warmth (model)': 'Hőmérséklet (modell)',
+  'Daylight here through the year': 'A nappal hossza itt az év során',
+  'The Sun does not set here today. The whole circle through the pin stays in the light.': 'Itt ma nem nyugszik le a Nap. A jelölőn átmenő kör végig fényben marad.',
+  'The Sun does not rise here today. The whole circle through the pin stays in the dark.': 'Itt ma nem kel fel a Nap. A jelölőn átmenő kör végig sötétben marad.',
+  'Near the equator half of the circle is always in the light. The day is about 12 hours long all year.': 'Az Egyenlítő közelében a kör fele mindig fényben van. A nappal egész évben körülbelül 12 órás.',
+  'This half of the Earth leans toward the Sun now. More than half of the circle is in the light: long days and a high Sun.': 'A Földnek ez a fele most a Nap felé dől. A kör több mint fele fényben van: hosszú a nappal, és magasan jár a Nap.',
+  'This half of the Earth leans away from the Sun now. More than half of the circle is in the dark: short days and a low Sun.': 'A Földnek ez a fele most elfordul a Naptól. A kör több mint fele sötétben van: rövid a nappal, és alacsonyan jár a Nap.',
+  'Many people think summer comes when the Earth is closer to the Sun. Look at the distance under the date: it is closest in early January, in the middle of the northern winter.': 'Sokan azt hiszik, akkor van nyár, amikor a Föld közelebb van a Naphoz. Nézd meg a távolságot a dátum alatt: január elején van a legközelebb, az északi tél közepén.',
+  'Drag the tip of the red axis upright. Day length stops changing and the seasons disappear. Then try a bigger tilt and see what happens to an Amsterdam winter.': 'Húzd a piros tengely csúcsát függőlegesre! A nappalok hossza többé nem változik, és eltűnnek az évszakok. Aztán próbálj ki nagyobb dőlést, és nézd meg, mi történik az amszterdami téllel.',
+  'Back to the Earth': 'Vissza a Földhöz',
+  'That is why there are seasons': 'Ezért vannak évszakok',
+  'The Earth leans, and the lean always points the same way. So each half gets its turn to lean toward the Sun: long days and a high Sun make summer. How far away the Sun is does not matter.': 'A Föld tengelye ferde, és mindig ugyanarra mutat. Így mindkét félgömb sorra kerül, hogy a Nap felé dőljön: a hosszú nappalok és a magasan járó Nap hozzák a nyarat. Az, hogy milyen messze van a Nap, nem számít.',
+  'The pin stays where it is in this task. Change the date under the Earth.': 'Ebben a feladatban a jelölő a helyén marad. A Föld alatti dátumot állítsd!',
+  'The pin stays where it is in this task. Drag the Earth along its orbit.': 'Ebben a feladatban a jelölő a helyén marad. A Földet húzd a pályája mentén!',
+  'The longest day': 'A leghosszabb nappal',
+  'The pin is on Amsterdam. The number on it tells how long the day is there. Change the date under the Earth until the day in Amsterdam is as long as it can get.': 'A jelölő Amszterdamon áll. A rajta lévő szám azt mutatja, milyen hosszú ott a nappal. Állítsd a Föld alatti dátumot addig, amíg Amszterdamban a lehető leghosszabb nem lesz a nappal!',
+  'Not yet. From this date on the days in Amsterdam are still getting longer. Go on to a later date.': 'Még nem. Ettől a naptól Amszterdamban még hosszabbodnak a nappalok. Menj tovább egy későbbi dátumra!',
+  'Not yet. From this date on the days in Amsterdam are getting shorter. Go back to an earlier date.': 'Még nem. Ettől a naptól Amszterdamban már rövidülnek a nappalok. Menj vissza egy korábbi dátumra!',
+  'Look at the circle through Amsterdam: most of it is yellow. The north leans toward the Sun, so Amsterdam spends most of each spin in the light.': 'Nézd meg az Amszterdamon átmenő kört: a nagy része sárga. Észak a Nap felé dől, ezért Amszterdam minden fordulat nagy részét fényben tölti.',
+  'The other half': 'A másik félgömb',
+  'It is 21 June, the longest day in Amsterdam. Somewhere else it is the middle of winter today. Tap the globe to put the pin there.': 'Június 21. van, Amszterdamban ez a leghosszabb nappal. Máshol viszont ma a tél közepe van. Koppints a földgömbre, és tedd oda a jelölőt!',
+  'Yes. The southern half leans away from the Sun now. More than half of the circle through the pin is in the dark: a short day and a low Sun, so it is winter.': 'Igen. A déli félgömb most elfordul a Naptól. A jelölőn átmenő kör több mint fele sötétben van: rövid a nappal, alacsonyan jár a Nap, vagyis tél van.',
+  'When one half has summer, the other half has winter. In half a year they swap.': 'Amikor az egyik félgömbön nyár van, a másikon tél. Fél év múlva helyet cserélnek.',
+  'That place is in the northern half too. The whole northern half leans toward the Sun now, so it has summer as well.': 'Ez a hely is az északi félgömbön van. Most az egész északi félgömb a Nap felé dől, ezért ott is nyár van.',
+  'Near the equator the day is about 12 hours all year, so there is hardly any summer or winter. Look further away from the equator.': 'Az Egyenlítő közelében egész évben nagyjából 12 órás a nappal, ezért ott alig van nyár vagy tél. Keress távolabb az Egyenlítőtől!',
+  'The Sun that does not set': 'A Nap, amely nem nyugszik le',
+  'It is still 21 June. The circle through the pin is the path of that place in one day: yellow in sunlight, dark blue at night. Put the pin where the Sun does not set at all today.': 'Még mindig június 21. van. A jelölőn átmenő kör az az út, amelyet a hely egy nap alatt megtesz: napfényben sárga, éjszaka sötétkék. Tedd a jelölőt oda, ahol ma egyáltalán nem nyugszik le a Nap!',
+  'Here the Sun does not rise at all today: the whole circle is in the dark. Try the other end of the Earth.': 'Itt ma fel sem kel a Nap: az egész kör sötétben van. Próbáld a Föld másik végén!',
+  'This half leans away from the Sun now, so the days here are short. Look in the half that leans toward the Sun.': 'Ez a félgömb most elfordul a Naptól, ezért itt rövidek a nappalok. Azon a félgömbön keress, amelyik a Nap felé dől!',
+  'Not yet. Part of this circle is still dark, so the Sun does set here. Go further north.': 'Még nem. Ennek a körnek egy része még sötét, vagyis itt lenyugszik a Nap. Menj északabbra!',
+  'Equal day and night': 'Egyforma nappal és éjszaka',
+  'Find a date when day and night are the same length in Amsterdam. Watch the circle through the pin: half of it should be yellow and half dark.': 'Keress olyan dátumot, amikor Amszterdamban egyforma hosszú a nappal és az éjszaka! Figyeld a jelölőn átmenő kört: a fele legyen sárga, a fele sötét.',
+  'Not yet. More than half of the circle is yellow: the north still leans toward the Sun.': 'Még nem. A kör több mint fele sárga: észak még a Nap felé dől.',
+  'Not yet. More than half of the circle is dark: the north still leans away from the Sun.': 'Még nem. A kör több mint fele sötét: észak még elfordul a Naptól.',
+  'This is an equinox. Neither half leans toward the Sun, so day and night are about 12 hours each, here and everywhere else on Earth.': 'Ez a napéjegyenlőség. Egyik félgömb sem dől a Nap felé, ezért a nappal és az éjszaka körülbelül 12-12 órás, itt és a Földön mindenütt.',
+  'It happens twice a year, around 20 March and 22 September.': 'Évente kétszer fordul elő, március 20. és szeptember 22. körül.',
+  'Is the Sun closer in summer?': 'Nyáron közelebb van a Nap?',
+  'Many people think it is summer when the Earth is closest to the Sun. Check it. Drag the Earth along its orbit to the place where the distance under the date is smallest.': 'Sokan azt hiszik, akkor van nyár, amikor a Föld a legközelebb van a Naphoz. Nézz utána! Húzd a Földet a pályája mentén oda, ahol a dátum alatti távolság a legkisebb.',
+  'This is about as far from the Sun as the Earth gets. And the pin says summer. Now look for the closest point.': 'Ennél távolabb nemigen kerül a Föld a Naptól. A jelölő mégis nyarat mutat. Most keresd meg a legközelebbi pontot!',
+  'Not yet. Watch the distance under the date while you drag. Go on as long as it gets smaller.': 'Még nem. Húzás közben figyeld a dátum alatti távolságot. Addig menj, amíg csökken!',
+  'This is as close as the Earth gets, in early January. And the pin says winter: Amsterdam has its shortest days.': 'Ennél közelebb nem kerül a Föld a Naphoz: ez január eleje. A jelölő mégis telet mutat: Amszterdamban most a legrövidebbek a nappalok.',
+  'So distance is not what makes summer. It changes by only about 3 percent over the year. And the whole Earth is closer at once, yet the south has summer while the north has winter.': 'Tehát nem a távolságtól lesz nyár. Az év során csak nagyjából 3 százalékot változik. Ráadásul az egész Föld egyszerre kerül közelebb, mégis délen nyár van, északon pedig tél.',
+  'Switch the seasons off': 'Kapcsold ki az évszakokat!',
+  'Now make the seasons go away. Change the model so that the day in Amsterdam is just as long in June as in December.': 'Most tüntesd el az évszakokat! Változtasd meg úgy a modellt, hogy Amszterdamban júniusban ugyanolyan hosszú legyen a nappal, mint decemberben.',
+  'The date only moves the Earth along its orbit, and the seasons stay. Try the red axis: drag its tip.': 'A dátum csak a pályája mentén viszi tovább a Földet, az évszakok megmaradnak. Próbáld a piros tengelyt: húzd a csúcsát!',
+  'That is more lean, not less. Now summer days are even longer and winter days even shorter. Try the other way.': 'Ez több dőlés, nem kevesebb. Így a nyári nappalok még hosszabbak, a téliek még rövidebbek. Próbáld a másik irányba!',
+  'Not yet. While the axis leans at all, the north still leans toward the Sun in June. Stand it up straight, along the dashed line.': 'Még nem. Amíg a tengely egy kicsit is dől, észak júniusban a Nap felé dől. Állítsd teljesen egyenesre, a szaggatott vonal mentén!',
+  'Moving the pin only shows another place. The seasons are still there.': 'A jelölő áthelyezése csak egy másik helyet mutat. Az évszakok megmaradnak.',
+  'The year is running now. Watch the number on the pin: it stays at 12 hours, month after month.': 'Most telik az év. Figyeld a jelölőn lévő számot: hónapról hónapra 12 óra marad.'
+}, [
+  [/^(\d+) h (\d+) min$/, m => m[1] + ' óra ' + m[2] + ' perc'],
+  [/^([\d.]+) million km from the Sun$/, m => m[1].replace('.', ',') + ' millió km-re a Naptól'],
+  [/^(\d+)°([NS]), (\d+)°([EW])$/, m => m[1] + '°' + (m[2] === 'N' ? 'É' : 'D') + ', ' + m[3] + '°' + (m[4] === 'E' ? 'K' : 'Ny')]
+]);
+
+// ------------------------------------------------------------------ where things are, in the scene and on the screen
+let T = null, upLine = null;                      // the scene's camera, Earth and pin (once the model has started); the "no tilt" line
+const V3 = () => new THREE.Vector3();
+const P = { earth: V3(), tip: V3(), up: V3(), pin: V3(), under: V3(), edge: V3(), dist: V3(), sun: new THREE.Vector3(0, -1.7, 0) };
+const vs = V3(), va = V3(), vb = V3(), right = V3(), upv = V3(), axis = V3();
+const A = { x: 0, y: 0, ok: false }, B = { x: 0, y: 0, ok: false }, C = { x: 0, y: 0, ok: false };
+let pinSeen = false, edgeSide = 1, dateUp = false;
+function toScreen(p, out) {
+  vs.set(p.x, p.y, p.z).project(T.camera);
+  out.x = (vs.x * 0.5 + 0.5) * stage.clientWidth; out.y = (-vs.y * 0.5 + 0.5) * stage.clientHeight; out.ok = vs.z < 1;
+  return out;
+}
+function geometry() {
+  const e = T.earth.position, sc = T.earth.scale.x, t = S.tilt * DEG, cam = T.camera;
+  right.set(1, 0, 0).applyQuaternion(cam.quaternion); upv.set(0, 1, 0).applyQuaternion(cam.quaternion);
+  axis.set(0, Math.cos(t), -Math.sin(t));                       // the axis leans toward -z (seasons.js)
+  P.earth.copy(e);
+  P.tip.copy(axis).multiplyScalar(TIP * sc).add(e);
+  P.up.set(0, TIP * sc, 0).add(e);
+  P.under.copy(upv).multiplyScalar(-1.97 * sc).add(e);           // just below the south end of the axis, whichever way the camera looks
+  // on the near side of the orbit the Earth is at the bottom of the window: there the date goes above it
+  const low = stage.clientHeight - toScreen(P.under, A).y;
+  if (S.view !== 'orbit' || low > 92) dateUp = false; else if (low < 64) dateUp = true;
+  if (dateUp) P.under.copy(upv).multiplyScalar(2.25 * sc).add(e);
+  // on a phone the date is wider than the far view has room for beside the small Earth: there it sits under the whole orbit
+  if (S.view === 'orbit' && K.narrow) { const r = e.length(); P.under.set(cam.position.x, 0, cam.position.z).normalize().multiplyScalar(r).addScaledVector(upv, -0.32 * r); }
+  P.pin.copy(T.pin.position).applyQuaternion(T.spinG.quaternion).applyQuaternion(T.tiltG.quaternion);
+  // while the pin is round the back, its chip waits at the edge of the globe, at the point nearest to it
+  const back = va.copy(cam.position).sub(e).normalize().dot(P.pin.normalize());
+  pinSeen = back > 0.05;
+  if (!pinSeen) P.pin.addScaledVector(va, -back).normalize();
+  P.pin.multiplyScalar(1.012 * sc).add(e);
+  // The caption is tied to the pin's daily circle where it meets the edge of the globe, on the side away from the Sun. The pin itself
+  // goes round once every few seconds, and a caption that chased it could not be read.
+  const sun = va.copy(e).multiplyScalar(-1).normalize().dot(right), lat = S.lat * DEG;
+  if (Math.abs(sun) > 0.2) edgeSide = sun > 0 ? -1 : 1;
+  vb.copy(right).addScaledVector(axis, -right.dot(axis));
+  if (vb.lengthSq() < 1e-4) vb.copy(upv);
+  P.edge.copy(axis).multiplyScalar(Math.sin(lat) * sc).addScaledVector(vb.normalize(), edgeSide * Math.max(0.04, Math.cos(lat)) * sc * 1.01).add(e);
+  // the end of the date pill on the caption's side: a caption about the date or the distance points there without covering the pill
+  toScreen(e, A); toScreen(va.copy(e).add(right), B);
+  P.dist.copy(P.under).addScaledVector(right, (K.box.side < 0 ? -1 : 1) * (dateEl.offsetWidth / 2 + 4) / Math.max(1, Math.hypot(B.x - A.x, B.y - A.y)));
+}
+const tipAt = (t, out) => { const e = T.earth.position, k = TIP * T.earth.scale.x; return toScreen(va.set(e.x, e.y + Math.cos(t * DEG) * k, e.z - Math.sin(t * DEG) * k), out); };
+
+const K = FX.create({ name: 'seasons', root, stage, toScreen, active: () => LAB.active === 'seasons' && E.ready() });
+
+// ------------------------------------------------------------------ the controls on the model
+function make(html) { const d = document.createElement('div'); d.innerHTML = html.trim(); const n = d.firstElementChild; K.el.appendChild(n); return n; }
+const tiltEl = make(`<div class="fs-tilt">
+    <button type="button" class="fs-grip" role="slider" aria-label="Drag to tilt the axis" aria-valuemin="0" aria-valuemax="45" aria-valuenow="23.4"></button>
+    <span class="fs-deg"><b></b><button type="button" class="fx-link" hidden>Real tilt</button></span></div>`);
+const dateEl = make(`<div class="fs-date" role="group" aria-label="Date">
+    <button type="button" class="fs-prev" aria-label="Previous day"><span data-noi18n aria-hidden="true">&lsaquo;</span></button>
+    <button type="button" class="fs-day" aria-label="Drag to change the date"><b></b></button>
+    <button type="button" class="fs-next" aria-label="Next day"><span data-noi18n aria-hidden="true">&rsaquo;</span></button>
+    <button type="button" class="fs-run" aria-label="Run the year" aria-pressed="false"><i aria-hidden="true"></i></button>
+    <span class="fx-word"></span></div>`);
+const pinEl = make('<button type="button" class="fs-pin"><span></span><b></b></button>');
+const viewEl = make(`<div class="seg fs-view" role="group" aria-label="View"><button type="button" data-view="orbit" aria-pressed="false">Whole orbit</button><button type="button" data-view="close" aria-pressed="true">Close to Earth</button></div>`);
+const grip = tiltEl.querySelector('.fs-grip'), degEl = tiltEl.querySelector('b'), realBtn = tiltEl.querySelector('.fx-link');
+const dayBtn = dateEl.querySelector('.fs-day'), dateText = dayBtn.firstElementChild, runBtn = dateEl.querySelector('.fs-run'), word = dateEl.querySelector('.fx-word');
+const tiltIt = K.place(tiltEl, () => P.tip, { pad: 22, hw: 20, hh: 20, need: 'tilt' });
+const dateIt = K.place(dateEl, () => P.under, { pad: 28, hw: 128, hh: 22, need: 'date' });
+K.place(pinEl, () => P.pin, { dy: -24, pad: 14, hw: 50, hh: 12, keep: true });
+
+let tryBy = '';                                   // which control the learner has just used; the tasks answer every finished try
+function tried(by) { tryBy = by; if (tasks.state()) tasks.pick(by); }
+const set = (el, text) => { if (el._t !== text) { el._t = text; el.textContent = text; } };
+
+// ---- the tilt: the tip of the red axis is the handle
+function setTilt(v) { S.tilt = clamp(Math.round(v * 10) / 10, 0, 45); E.sync(); }
+// Seen end-on, the lean has nowhere to go on the screen. Then the view swings round to show it from the side while the tip is held.
+function sideOn() {
+  tipAt(0, A); tipAt(45, B); toScreen(P.earth, C);
+  if (Math.hypot(A.x - B.x, A.y - B.y) > 0.5 * Math.hypot(A.x - C.x, A.y - C.y)) return false;
+  const cam = E.cam, e = T.earth.position, base = S.view === 'close' ? Math.atan2(-e.x, -e.z) : 0;
+  let best = cam.tth, bd = Infinity;
+  for (const s of [-1, 1]) {
+    let c = s * Math.PI / 2 - base; c += 2 * Math.PI * Math.round((cam.tth - c) / (2 * Math.PI));
+    if (Math.abs(c - cam.tth) < bd) { bd = Math.abs(c - cam.tth); best = c; }
+  }
+  cam.tth = best;
+  return true;
+}
+let tdrag = null;
+grip.addEventListener('pointerdown', e => {
+  try { grip.setPointerCapture(e.pointerId); } catch (err) {}
+  tipAt(S.tilt, A);                                             // the tip keeps its place under the finger: remember how far off the grab was
+  tdrag = { id: e.pointerId, x: e.clientX, y: e.clientY, ox: e.clientX - A.x, oy: e.clientY - A.y, moved: 0, on: false, wait: 0, th: E.cam.tth, turned: false };
+});
+grip.addEventListener('pointermove', e => {
+  const d = tdrag;
+  if (!d || e.pointerId !== d.id) return;
+  d.moved += Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y); d.x = e.clientX; d.y = e.clientY;
+  if (d.moved < 4) return;
+  if (!d.on) { d.on = true; d.turned = sideOn(); if (d.turned) { d.wait = performance.now() + 450; d.ox = NaN; } }
+  if (performance.now() < d.wait) return;                       // the view is still swinging round
+  if (isNaN(d.ox)) { tipAt(S.tilt, A); d.ox = e.clientX - A.x; d.oy = e.clientY - A.y; }   // and the tip is somewhere else on the screen now
+  // the tilt whose tip is nearest to the pointer on the screen: works from any side the Earth is looked at
+  const x = e.clientX - d.ox, y = e.clientY - d.oy;
+  let best = S.tilt, bd = Infinity;
+  const near = (a, b, step) => { for (let t = a; t <= b + 1e-6; t += step) { tipAt(t, A); const q = (A.x - x) * (A.x - x) + (A.y - y) * (A.y - y); if (q < bd) { bd = q; best = t; } } };
+  near(0, 45, 1); const mid = best; bd = Infinity; near(Math.max(0, mid - 1), Math.min(45, mid + 1), 0.1);
+  if (Math.abs(best - REAL) < 0.7) best = REAL; else if (best < 0.8) best = 0;   // the two tilts worth landing on exactly
+  setTilt(best);
+});
+const tiltUp = e => {
+  const d = tdrag;
+  if (!d || e.pointerId !== d.id) return;
+  tdrag = null;
+  if (d.turned) E.cam.tth = d.th;                               // back to where you were looking from
+  if (d.on) tried('tilt');
+};
+grip.addEventListener('pointerup', tiltUp); grip.addEventListener('pointercancel', tiltUp);
+grip.addEventListener('keydown', e => {
+  const to = { ArrowLeft: S.tilt - 1, ArrowDown: S.tilt - 1, ArrowRight: S.tilt + 1, ArrowUp: S.tilt + 1, Home: 0, End: 45 }[e.key];
+  if (to === undefined) return;
+  e.preventDefault(); setTilt(to); tried('tilt');
+});
+realBtn.addEventListener('click', () => { setTilt(REAL); tried('tilt'); });
+
+// ---- the date: a day at a time, a drag across the date, or the year running by itself
+const wrap = d => ((d - 1) % 365 + 365) % 365 + 1;
+const setDoy = d => E.setDate(wrap(d));
+function hold(b, step) {
+  let timer = 0;
+  const go = () => setDoy(Math.round(S.doy) + step), stop = () => { clearTimeout(timer); clearInterval(timer); };
+  b.addEventListener('pointerdown', () => { go(); stop(); timer = setTimeout(() => { timer = setInterval(go, 70); }, 380); });
+  for (const ev of ['pointerleave', 'pointercancel']) b.addEventListener(ev, stop);
+  b.addEventListener('pointerup', () => { stop(); tried('date'); });
+  b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); tried('date'); } });
+}
+hold(dateEl.querySelector('.fs-prev'), -1); hold(dateEl.querySelector('.fs-next'), 1);
+let sdrag = null;
+dayBtn.addEventListener('pointerdown', e => {
+  try { dayBtn.setPointerCapture(e.pointerId); } catch (err) {}
+  sdrag = { id: e.pointerId, x: e.clientX, d: S.doy, on: false };
+});
+dayBtn.addEventListener('pointermove', e => {
+  if (!sdrag || e.pointerId !== sdrag.id) return;
+  const dx = e.clientX - sdrag.x;
+  if (!sdrag.on && Math.abs(dx) < 4) return;
+  sdrag.on = true;
+  setDoy(sdrag.d + dx * 365 / Math.max(340, Math.min(stage.clientWidth, 900) * 0.8));   // most of the window's width is one year
+});
+const dayUp = e => {
+  if (!sdrag || e.pointerId !== sdrag.id) return;
+  const on = sdrag.on; sdrag = null;
+  if (on) { setDoy(Math.round(S.doy)); tried('date'); }
+};
+dayBtn.addEventListener('pointerup', dayUp); dayBtn.addEventListener('pointercancel', dayUp);
+dayBtn.addEventListener('keydown', e => {
+  const step = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key];
+  if (step) { e.preventDefault(); setDoy(Math.round(S.doy) + step); tried('date'); }
+});
+runBtn.addEventListener('click', () => {
+  S.running = !S.running;
+  if (S.running) E.sync(); else { setDoy(Math.round(S.doy)); tried('date'); }
+});
+for (const b of viewEl.querySelectorAll('button')) b.addEventListener('click', () => { K.closeMenu(); E.setView(b.dataset.view); });
+
+// ---- the pin, and in the whole-orbit view the Earth itself
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), ball = new THREE.Sphere(), hit = V3(), quat = new THREE.Quaternion();
+function locate(cx, cy) {                                       // the place on the globe under a point of the window
+  const r = canvas.getBoundingClientRect();
+  ray.setFromCamera(ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1), T.camera);
+  ball.center.copy(T.earth.position); ball.radius = T.earth.scale.x;
+  if (!ray.ray.intersectSphere(ball, hit)) return null;
+  quat.copy(T.tiltG.quaternion).multiply(T.spinG.quaternion).invert();
+  hit.sub(T.earth.position).applyQuaternion(quat).normalize();
+  return { lat: Math.asin(clamp(hit.y, -1, 1)) / DEG, lon: Math.atan2(-hit.z, hit.x) / DEG };
+}
+const apart = (a, b, c, d) => Math.acos(clamp(Math.sin(a * DEG) * Math.sin(c * DEG) + Math.cos(a * DEG) * Math.cos(c * DEG) * Math.cos((b - d) * DEG), -1, 1)) / DEG;
+function movePin(h) {                                           // a tap close to a named place means that place
+  const i = E.PLACES.findIndex(p => apart(h.lat, h.lon, p[1], p[2]) < 4);
+  if (i >= 0) E.setPlace(i); else E.setPin(h.lat, h.lon, -1);
+}
+let odrag = null, orbHint = true;
+const ui = {
+  pick(cx, cy) {
+    K.closeMenu();
+    const h = locate(cx, cy), run = tasks.state();
+    if (run) {
+      if (!h || run.end || run.solved) return;
+      if (LIST[run.i].pin) movePin(h);
+      tried('pin');
+      return;
+    }
+    if (!h) { if (capOn) closePin(); return; }
+    if (apart(h.lat, h.lon, S.lat, S.lon) < 5) { if (tour < 0) capOn ? closePin() : showPin(); return; }   // a tap on the pin itself
+    movePin(h);
+    if (tour < 0) showPin();
+  },
+  // in the whole-orbit view a drag that starts on the Earth takes it along its orbit; anywhere else it turns the view as before
+  grab(e) {
+    if (!K.on || S.view !== 'orbit') return false;
+    const run = tasks.state();
+    if (run && !run.end && !/date/.test(LIST[run.i].need)) return false;
+    const r = stage.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    toScreen(P.earth, A); toScreen(va.copy(P.earth).addScaledVector(upv, T.earth.scale.x), B);
+    if (Math.hypot(x - A.x, y - A.y) > Math.hypot(A.x - B.x, A.y - B.y) + 12) return false;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    odrag = { id: e.pointerId, ox: x - A.x, oy: y - A.y, x: e.clientX, y: e.clientY, moved: 0 };
+    return true;
+  }
+};
+canvas.addEventListener('pointermove', e => {
+  const d = odrag;
+  if (!d || e.pointerId !== d.id) return;
+  d.moved += Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y); d.x = e.clientX; d.y = e.clientY;
+  if (d.moved < 6) return;
+  // the day whose place on the orbit is nearest to the pointer; only days near today, so the far side of the orbit cannot steal the Earth
+  const r = stage.getBoundingClientRect(), x = e.clientX - r.left - d.ox, y = e.clientY - r.top - d.oy, R = T.earth.position.length();
+  let best = S.doy, bd = Infinity;
+  for (let k = -40; k <= 40; k += 0.25) {
+    const lam = E.sunAt(S.doy + k, 0).lam;
+    toScreen(va.set(-Math.cos(lam) * R, 0, Math.sin(lam) * R), A);
+    const q = (A.x - x) * (A.x - x) + (A.y - y) * (A.y - y);
+    if (q < bd) { bd = q; best = S.doy + k; }
+  }
+  setDoy(best);
+});
+const orbUp = e => {
+  const d = odrag;
+  if (!d || e.pointerId !== d.id) return;
+  odrag = null;
+  if (d.moved < 6) { if (e.type === 'pointerup') ui.pick(e.clientX, e.clientY); return; }
+  setDoy(Math.round(S.doy)); orbHint = false; tried('date');
+};
+canvas.addEventListener('pointerup', orbUp); canvas.addEventListener('pointercancel', orbUp);
+
+// ------------------------------------------------------------------ the caption of the pin: what this place gets today, and why
+let capOn = false, moreOn = false, chartKey = '';
+const cq = s => K.cap.querySelector(s);
+function showPin() {
+  capOn = true; chartKey = '';
+  K.show(`<p class="kicker"><span id="fcWhere"></span><span id="fcDate"></span></p><h2 id="fcName"></h2>
+    <dl class="facts fs-facts">
+      <div><dt id="fcHalf"></dt><dd id="fcSeason"></dd></div>
+      <div><dt>Daylight</dt><dd id="fcDay"></dd></div>
+      <div><dt>Sun at midday</dt><dd id="fcNoon"></dd></div>
+      <div><dt>Warmth (model)</dt><dd id="fcTemp"></dd></div>
+    </dl>
+    <p class="fs-why" id="fcWhy"></p>
+    <div class="fx-long" id="fcLong" ${moreOn ? '' : 'hidden'}>
+      <p class="note">Daylight here through the year</p><canvas class="fs-chart" id="fcChart"></canvas>
+      <dl class="facts fs-facts"><div><dt>Distance to the Sun</dt><dd id="fcDist"></dd></div></dl>
+      <div class="fx-next"><span>Put your pin on</span>${E.PLACES.map((p, i) => `<button type="button" class="chip" data-act="place" data-place="${i}">${esc(p[0])}</button>`).join('')}</div>
+    </div>
+    <button type="button" class="fx-link" data-act="more" aria-expanded="${moreOn}">${moreOn ? 'Less' : 'More'}</button>`, () => P.edge);
+  fillPin();
+}
+function closePin() { capOn = false; K.hide(); }
+function why(dec, hours) {
+  if (S.tilt < 1) return 'With no tilt the Sun stays above the equator. Every place gets 12 hours of daylight all year, and the seasons are gone.';
+  if (hours >= 24) return 'The Sun does not set here today. The whole circle through the pin stays in the light.';
+  if (hours <= 0) return 'The Sun does not rise here today. The whole circle through the pin stays in the dark.';
+  if (Math.abs(dec) < 3) return 'Neither half leans toward the Sun right now. Day and night are almost the same length everywhere.';
+  if (Math.abs(S.lat) < 10) return 'Near the equator half of the circle is always in the light. The day is about 12 hours long all year.';
+  return S.lat * dec > 0 ? 'This half of the Earth leans toward the Sun now. More than half of the circle is in the light: long days and a high Sun.'
+    : 'This half of the Earth leans away from the Sun now. More than half of the circle is in the dark: short days and a low Sun.';
+}
+function fillPin() {
+  if (!cq('#fcName')) return;
+  const a = E.sunAt(S.doy, S.tilt), dec = a.dec / DEG, hours = E.dayHours(S.lat, a.dec), d = Math.round(S.doy);
+  set(cq('#fcWhere'), E.pinWhere()); set(cq('#fcDate'), E.dateOf(S.doy)); set(cq('#fcName'), E.pinName());
+  set(cq('#fcHalf'), S.lat >= 0 ? 'Northern half' : 'Southern half'); set(cq('#fcSeason'), E.seasonsOf(a.lam, S.tilt)[S.lat >= 0 ? 0 : 1]);
+  set(cq('#fcDay'), hours <= 0 ? 'none' : hours >= 24 ? '24 hours' : 'about ' + E.hm(hours));
+  set(cq('#fcNoon'), hours <= 0 ? 'below the horizon' : Math.round(90 - Math.abs(S.lat - dec)) + '° high');
+  set(cq('#fcTemp'), '≈ ' + Math.round(E.tempAt(S.lat, d, S.tilt)) + ' °C');
+  set(cq('#fcWhy'), why(dec, hours));
+  set(cq('#fcDist'), (a.r * 149.6).toFixed(1) + ' million km');
+  for (const c of K.cap.querySelectorAll('.chip')) c.classList.toggle('on', +c.dataset.place === S.place);
+  if (moreOn) drawChart(d);
+}
+function drawChart(d) {                                         // day length at the pin through the year, with today marked
+  const c = cq('#fcChart'), w = c.clientWidth, h = c.clientHeight, r = Math.min(window.devicePixelRatio || 1, 2);
+  const key = [w, S.lat.toFixed(1), S.tilt.toFixed(1), d, LANG && LANG.lang, document.documentElement.dataset.theme].join('|');
+  if (!w || key === chartKey) return;
+  chartKey = key;
+  c.width = Math.round(w * r); c.height = Math.round(h * r);
+  const x = c.getContext('2d'), cs = getComputedStyle(document.documentElement), col = n => cs.getPropertyValue(n).trim();
+  const px = k => ((k - 1) / 364) * w, py = hr => h - 3 - (hr / 24) * (h - 6), len = k => E.dayHours(S.lat, E.sunAt(k, S.tilt).dec);
+  x.setTransform(r, 0, 0, r, 0, 0); x.clearRect(0, 0, w, h);
+  x.strokeStyle = col('--line'); x.lineWidth = 1; x.fillStyle = col('--ink-2'); x.font = '10px sans-serif'; x.textBaseline = 'top';
+  for (let m = 0; m < 12; m++) {
+    const mx = px(E.doyOf(m, 1));
+    if (m) { x.beginPath(); x.moveTo(mx, 0); x.lineTo(mx, h); x.stroke(); }
+    x.fillText((LANG ? LANG.t(MON3[m]) : MON3[m])[0].toUpperCase(), mx + 3, 2);
+  }
+  x.setLineDash([4, 4]); x.strokeStyle = col('--ink-2'); x.beginPath(); x.moveTo(0, py(12)); x.lineTo(w, py(12)); x.stroke(); x.setLineDash([]);
+  x.textBaseline = 'bottom'; x.textAlign = 'right'; x.fillText(LANG ? LANG.t('12 h') : '12 h', w - 3, py(12) - 1); x.textAlign = 'left';
+  x.beginPath(); x.moveTo(0, h);
+  for (let k = 1; k <= 365; k += 2) x.lineTo(px(k), py(len(k)));
+  x.lineTo(w, h); x.closePath(); x.globalAlpha = 0.22; x.fillStyle = col('--hi'); x.fill(); x.globalAlpha = 1;
+  x.beginPath();
+  for (let k = 1; k <= 365; k += 2) k === 1 ? x.moveTo(px(k), py(len(k))) : x.lineTo(px(k), py(len(k)));
+  x.strokeStyle = col('--hi'); x.lineWidth = 2; x.stroke();
+  x.fillStyle = col('--rich'); x.beginPath(); x.arc(px(clamp(d, 1, 365)), py(len(d)), 4.5, 0, 7); x.fill();
+}
+pinEl.addEventListener('click', () => { if (tour < 0 && !tasks.state()) capOn ? closePin() : showPin(); });
+
+// ------------------------------------------------------------------ "Why seasons?": the tour of the classic page, one step at a time in the caption
+// two steps talk about controls of the classic page, so they are told again for this one
+const TOUR_TEXT = {
+  5: 'Many people think summer comes when the Earth is closer to the Sun. Look at the distance under the date: it is closest in early January, in the middle of the northern winter.',
+  6: 'Drag the tip of the red axis upright. Day length stops changing and the seasons disappear. Then try a bigger tilt and see what happens to an Amsterdam winter.'
+};
+const TOUR_AT = [() => P.tip, () => P.edge, () => P.edge, () => P.edge, () => P.sun, () => P.dist, () => P.tip];   // what each step points at
+let tour = -1, showUp = false, capSide = 0;        // capSide: the side of its anchor a caption has to keep to (0: wherever there is room)
+function tourShow(i) {
+  const n = E.TOUR.length;
+  tour = clamp(i, 0, n - 1);
+  const st = E.TOUR[tour];
+  S.tilt = REAL; S.running = !!st.run; S.spinning = true;
+  if (st.doy !== undefined) S.doy = st.doy;
+  E.setPlace(st.place); E.setView(st.view); E.sync();
+  showUp = tour === 0 || tour === 6; capSide = tour === 4 ? 1 : 0;
+  K.unplace();
+  K.show(`<p class="kicker">Step ${tour + 1} of ${n}</p><h2>${esc(st.title)}</h2><p>${esc(TOUR_TEXT[tour] || st.text)}</p>
+    <ol class="dots" aria-hidden="true">${E.TOUR.map((_, k) => `<li class="${k < tour ? 'done' : k === tour ? 'now' : ''}"></li>`).join('')}</ol>
+    <div class="row"><button type="button" class="btn" data-act="prev" ${tour ? '' : 'disabled'}>Back</button>
+    <button type="button" class="btn primary" data-act="next">${tour === n - 1 ? 'Start again' : 'Next step'}</button></div>`, TOUR_AT[tour]);
+}
+function startTour() { capOn = false; K.setThread(true); tourShow(0); }
+function endTour() {
+  if (tour < 0) return;
+  tour = -1; showUp = false; capSide = 0; S.running = false; E.sync();
+  K.setThread(false); K.hide();
+}
+K.escape = () => { if (tour < 0) return false; endTour(); return true; };
+K.onAct((act, b) => {
+  if (act === 'close') { if (tour >= 0) { endTour(); return true; } capOn = false; return false; }
+  if (act === 'prev') tourShow(tour - 1);
+  else if (act === 'next') tourShow(tour === E.TOUR.length - 1 ? 0 : tour + 1);
+  else if (act === 'place') { E.setPlace(+b.dataset.place); fillPin(); }
+  else if (act === 'more') {
+    moreOn = !moreOn; cq('#fcLong').hidden = !moreOn;
+    b.textContent = moreOn ? 'Less' : 'More'; b.setAttribute('aria-expanded', String(moreOn));
+    chartKey = ''; fillPin();
+  }
+});
+
+// ------------------------------------------------------------------ tasks: each is done on the model, and each try gets a reason
+const sunNow = () => E.sunAt(S.doy, S.tilt);
+const dayAt = d => E.dayHours(S.lat, E.sunAt(d, S.tilt).dec);
+const km = d => (E.sunAt(d, 0).r * 149.6).toFixed(1);
+let KM_MIN = '';
+const PIN_STAYS = 'The pin stays where it is in this task. Change the date under the Earth.';
+let dateTries = 0;
+const LIST = [
+  { title: 'The longest day', need: 'date',
+    done: 'Look at the circle through Amsterdam: most of it is yellow. The north leans toward the Sun, so Amsterdam spends most of each spin in the light.',
+    enter() { E.setPlace(AMS); E.setDate(E.doyOf(2, 1)); },
+    steps: [{ anchor: () => P.edge,
+      ask: 'The pin is on Amsterdam. The number on it tells how long the day is there. Change the date under the Earth until the day in Amsterdam is as long as it can get.',
+      gate: () => (tryBy !== 'date' ? PIN_STAYS : E.TASKS[0].check() ? '' : dayAt(S.doy + 1) > dayAt(S.doy)
+        ? 'Not yet. From this date on the days in Amsterdam are still getting longer. Go on to a later date.'
+        : 'Not yet. From this date on the days in Amsterdam are getting shorter. Go back to an earlier date.'),
+      ok: () => true, yes: () => E.TASKS[0].yes() }] },
+  { title: 'The other half', need: 'pin', pin: true,
+    done: 'When one half has summer, the other half has winter. In half a year they swap.',
+    enter() { E.setPlace(AMS); E.setDate(172); },
+    steps: [{ anchor: () => P.edge,
+      ask: 'It is 21 June, the longest day in Amsterdam. Somewhere else it is the middle of winter today. Tap the globe to put the pin there.',
+      ok: () => S.lat < -15,
+      yes: 'Yes. The southern half leans away from the Sun now. More than half of the circle through the pin is in the dark: a short day and a low Sun, so it is winter.',
+      miss: () => (S.lat > 15 ? 'That place is in the northern half too. The whole northern half leans toward the Sun now, so it has summer as well.'
+        : 'Near the equator the day is about 12 hours all year, so there is hardly any summer or winter. Look further away from the equator.') }] },
+  { title: 'The Sun that does not set', need: 'pin', pin: true,
+    enter() { E.setPlace(AMS); E.setDate(172); },
+    steps: [{ anchor: () => P.edge,
+      ask: 'It is still 21 June. The circle through the pin is the path of that place in one day: yellow in sunlight, dark blue at night. Put the pin where the Sun does not set at all today.',
+      ok: () => E.TASKS[3].check(), yes: () => E.TASKS[3].yes(),
+      miss: () => (dayAt(S.doy) <= 0 ? 'Here the Sun does not rise at all today: the whole circle is in the dark. Try the other end of the Earth.'
+        : S.lat < 0 ? 'This half leans away from the Sun now, so the days here are short. Look in the half that leans toward the Sun.'
+        : 'Not yet. Part of this circle is still dark, so the Sun does set here. Go further north.') }] },
+  { title: 'Equal day and night', need: 'date',
+    done: 'It happens twice a year, around 20 March and 22 September.',
+    enter() { E.setPlace(AMS); E.setDate(E.doyOf(0, 15)); },
+    steps: [{ anchor: () => P.edge,
+      ask: 'Find a date when day and night are the same length in Amsterdam. Watch the circle through the pin: half of it should be yellow and half dark.',
+      gate: () => (tryBy !== 'date' ? PIN_STAYS : E.TASKS[2].check() ? '' : sunNow().dec > 0
+        ? 'Not yet. More than half of the circle is yellow: the north still leans toward the Sun.'
+        : 'Not yet. More than half of the circle is dark: the north still leans away from the Sun.'),
+      ok: () => true,
+      yes: 'This is an equinox. Neither half leans toward the Sun, so day and night are about 12 hours each, here and everywhere else on Earth.' }] },
+  { title: 'Is the Sun closer in summer?', need: 'date', view: 'orbit',
+    done: 'So distance is not what makes summer. It changes by only about 3 percent over the year. And the whole Earth is closer at once, yet the south has summer while the north has winter.',
+    enter() { E.setPlace(AMS); E.setDate(172); capSide = 1; },
+    steps: [{ anchor: () => P.sun,
+      ask: 'Many people think it is summer when the Earth is closest to the Sun. Check it. Drag the Earth along its orbit to the place where the distance under the date is smallest.',
+      gate: () => (tryBy !== 'date' ? 'The pin stays where it is in this task. Drag the Earth along its orbit.' : km(S.doy) === KM_MIN ? '' : +km(S.doy) > 151.5
+        ? 'This is about as far from the Sun as the Earth gets. And the pin says summer. Now look for the closest point.'
+        : 'Not yet. Watch the distance under the date while you drag. Go on as long as it gets smaller.'),
+      ok: () => true,
+      yes: 'This is as close as the Earth gets, in early January. And the pin says winter: Amsterdam has its shortest days.' }] },
+  { title: 'Switch the seasons off', need: 'tilt date', up: true,
+    done: 'The year is running now. Watch the number on the pin: it stays at 12 hours, month after month.',
+    enter() { E.setPlace(AMS); E.setDate(172); dateTries = 0; },
+    solved() { S.running = true; E.sync(); },
+    steps: [{ anchor: () => P.up,
+      ask: 'Now make the seasons go away. Change the model so that the day in Amsterdam is just as long in June as in December.',
+      gate: () => (tryBy === 'pin' ? 'Moving the pin only shows another place. The seasons are still there.' : tryBy !== 'tilt' || E.TASKS[5].check() ? ''
+        : S.tilt > REAL + 0.5 ? 'That is more lean, not less. Now summer days are even longer and winter days even shorter. Try the other way.'
+        : 'Not yet. While the axis leans at all, the north still leans toward the Sun in June. Stand it up straight, along the dashed line.'),
+      ok: by => by === 'tilt', yes: () => E.TASKS[5].yes(),
+      miss: () => (dateTries++ ? 'The date only moves the Earth along its orbit, and the seasons stay. Try the red axis: drag its tip.' : E.TASKS[5].hint()) }] }
+];
+const tasks = K.tasks({
+  list: LIST, endTitle: 'That is why there are seasons', backLabel: 'Back to the Earth',
+  endText: 'The Earth leans, and the lean always points the same way. So each half gets its turn to lean toward the Sun: long days and a high Sun make summer. How far away the Sun is does not matter.',
+  enter(t) {
+    capOn = false; tryBy = ''; showUp = !!t.up; capSide = 0;
+    S.tilt = REAL; S.running = false; S.spinning = true;
+    // a control this task uses stays on the model even where the caption lands on it
+    tiltIt.need = /tilt/.test(t.need) ? t.need : 'tilt'; dateIt.need = /date/.test(t.need) ? t.need : 'date';
+    E.setView(t.view || 'close'); E.sync();
+  },
+  leave() { S.tilt = REAL; S.running = false; E.sync(); },
+  finish() { showUp = false; capSide = 0; E.setView('close'); },
+  end() { showUp = false; capSide = 0; tiltIt.need = 'tilt'; dateIt.need = 'date'; E.setView('close'); }
+});
+
+// ------------------------------------------------------------------ corner buttons and the few switches about the whole model
+// The view is not in the menu: it is a small switch on the stage, because going between the two scales is part of using the model
+// (the Earth can only be dragged along its orbit in the far view) and should not be two taps away.
+K.go([{ label: 'Why seasons?', click: startTour }, { label: 'Tasks', primary: true, click: () => { if (tour >= 0) endTour(); tasks.start(); } }]);
+K.menu([
+  ['Spin', () => S.spinning, v => { S.spinning = v; E.sync(); }],
+  ['Names', () => S.names, v => { S.names = v; E.sync(); }],
+  ['Warmth', () => S.heat, v => { S.heat = v; E.sync(); }]
+]);
+
+// ------------------------------------------------------------------ every frame: the controls say what the model is doing
+let lift = 0, lifted = 0;
+K.frame((now, w, h) => {
+  // a caption beside the Sun stays on the side where the Earth is not (the kit would follow the Sun across the window while the view flies out)
+  if (capSide) K.box.side = capSide;
+  geometry();
+  const a = sunNow(), orbit = S.view === 'orbit', run = tasks.state();
+  set(dateText, E.dateOf(S.doy));
+  if (runBtn._on !== S.running) { runBtn._on = S.running; runBtn.setAttribute('aria-pressed', String(S.running)); }
+  set(degEl, S.tilt.toFixed(1) + '°');
+  const off = Math.abs(S.tilt - REAL) > 0.05;
+  if (realBtn.hidden === off) realBtn.hidden = !off;
+  if (grip._v !== S.tilt) { grip._v = S.tilt; grip.setAttribute('aria-valuenow', S.tilt.toFixed(1)); }
+  // far away the Earth is too small to carry the tilt handle; there it is the Earth itself that is dragged
+  if (tiltEl.hidden !== orbit) tiltEl.hidden = orbit;
+  tiltEl.classList.toggle('flip', !K.cap.hidden && K.box.side > 0);
+  pinEl.classList.toggle('back', !pinSeen);
+  set(pinEl.firstElementChild, E.pinName());
+  set(pinEl.lastElementChild, orbit ? E.seasonsOf(a.lam, S.tilt)[S.lat >= 0 ? 0 : 1] : E.hm(E.dayHours(S.lat, a.dec)));
+  // under the date, in the far view: how far the Sun is (and, until it has been tried, that the Earth can be dragged)
+  set(word, !orbit ? '' : orbHint && !run && tour < 0 ? 'Drag the Earth along its orbit' : (a.r * 149.6).toFixed(1) + ' million km from the Sun');
+  word.classList.toggle('on', orbit);
+  for (const b of viewEl.children) { const on = String(b.dataset.view === S.view); if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on); }
+  if (upLine) upLine.visible = !orbit && (!!tdrag || showUp || off);
+  if (capOn) fillPin();
+  // On a phone the caption is docked at the bottom. The picture moves up, so that the Earth sits in what is left of the window.
+  const want = K.narrow && !K.cap.hidden ? Math.min(h * 0.3, (K.box.h + 8) / 2) : 0;
+  lift += (want - lift) * 0.2; if (Math.abs(want - lift) < 0.6) lift = want;
+  const px = Math.round(lift), key = px + '|' + w + '|' + h;
+  if (key !== lifted) { lifted = key; if (px) T.camera.setViewOffset(w, h, 0, px, w, h); else T.camera.clearViewOffset(); }
+});
+
+// ------------------------------------------------------------------ switching the look on and off
+function build() {
+  T = E.three;
+  // a dashed line straight up through the Earth: where the axis would be with no tilt
+  upLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, -TIP, 0), new THREE.Vector3(0, TIP, 0)]),
+    new THREE.LineDashedMaterial({ color: 0x8796a5, dashSize: 0.07, gapSize: 0.05 }));
+  upLine.computeLineDistances(); upLine.visible = false; T.earth.add(upLine);
+  let lo = Infinity;
+  for (let d = 1; d <= 365; d++) lo = Math.min(lo, +km(d));
+  KM_MIN = lo.toFixed(1);
+}
+function enter() {
+  if (!E.ready()) { setTimeout(() => { if (LAB.focus && LAB.active === 'seasons') enter(); }, 120); return; }
+  if (K.on) return;
+  if (!T) build();
+  if (S.mode !== 'explore') E.setMode('explore');
+  tour = -1; capOn = false; showUp = false; capSide = 0; lifted = 0;
+  K.enter(); E.setUi(ui);
+}
+function leave() {
+  if (!K.on) return;
+  endTour(); K.leave(); E.setUi(null);
+  capOn = false; tdrag = sdrag = odrag = null; lift = 0; lifted = 0;
+  if (upLine) upLine.visible = false;
+  if (T) T.camera.clearViewOffset();
+}
+LAB.look.seasons = on => (on ? enter() : leave());
+if (LAB.active === 'seasons') LAB.look.seasons(LAB.focus);
+
+window.earthFocus = { K, P, LIST, tasks, ui, tried, setTilt, setDoy, showPin, closePin, startTour, endTour, tourShow, locate, toScreen,
+  state: () => ({ on: K.on, capOn, moreOn, tour, tryBy, lift, task: tasks.state() }) };
 })();
 
 </script>
@@ -5018,8 +5770,8 @@ const px = new Float32Array(N), py = new Float32Array(N), pz = new Float32Array(
 const st = new Int8Array(N), site = new Int16Array(N), ph = new Float32Array(N);   // 0 ice, 1 water, 2 steam; the ice site it sits on
 const sx = new Float32Array(N), sy = new Float32Array(N), sz = new Float32Array(N), occ = new Int16Array(N), nbr = [];
 let renderer, scene, camera, oMesh, hMesh, bondLines, bondPos, trail, trailPos, heater, quats = [], siteQ = [], axes = [], started = false, cam, tgt;
-const MAXB = 1200, TRAIL = 140, FOLLOW = 0;
-let trailBuf = [], seed = 0;
+const MAXB = 1200, TRAIL = 140;
+let trailBuf = [], seed = 0, FOLLOW = 0;                        // FOLLOW: the molecule that Follow one marks (the model-first look lets you choose it)
 
 function buildSites() {
   let k = 0;
@@ -5275,10 +6027,10 @@ function sizeChart() {
   c.width = Math.round(cW * r); c.height = Math.round(cH * r);
   chartCtx = c.getContext('2d'); chartCtx.setTransform(r, 0, 0, r, 0, 0);
 }
-function drawChart() {
-  if (!chartCtx || !cW) return;
+function drawChart(c = chartCtx, w = cW, h = cH) {                 // also draws the small curve of the model-first look (focus-matter.js)
+  if (!c || !w) return;
   const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue(n).trim();
-  const c = chartCtx, w = cW, h = cH, L = 30, X = e => L + (e / EMAX) * (w - L - 6), Y = T => h - 6 - ((T - T0) / (T_MAX - T0)) * (h - 14);
+  const L = 30, X = e => L + (e / EMAX) * (w - L - 6), Y = T => h - 6 - ((T - T0) / (T_MAX - T0)) * (h - 14);
   c.clearRect(0, 0, w, h);
   c.font = '10px sans-serif'; c.fillStyle = v('--ink-2'); c.strokeStyle = v('--line'); c.lineWidth = 1;
   for (const T of [0, 100]) { c.setLineDash([3, 4]); c.beginPath(); c.moveTo(L, Y(T)); c.lineTo(w, Y(T)); c.stroke(); c.setLineDash([]); c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillText(T + ' °C', L - 3, Y(T)); }
@@ -5393,10 +6145,486 @@ LAB.on.matter = () => {
 };
 if (LAB.active === 'matter') LAB.on.matter();
 
+// ------------------------------------------------------------------ for the model-first look (focus-matter.js)
+function toScreen(v, out) {
+  const s = $('#mStage'); _p.set(v.x, v.y, v.z).project(camera);
+  out.x = (_p.x * 0.5 + 0.5) * s.clientWidth; out.y = (-_p.y * 0.5 + 0.5) * s.clientHeight; out.ok = _p.z < 1;
+  return out;
+}
+// the molecule under a point of the stage, the one nearest to the eye; slop (pixels) makes small ones easier to hit with a finger
+function pickAt(x, y, slop) {
+  const s = $('#mStage'), w = s.clientWidth, h = s.clientHeight, f = h / (2 * Math.tan((camera.fov * Math.PI) / 360));
+  let best = -1, bd = 1e9;
+  for (let i = 0; i < N; i++) {
+    const d = _p.set(px[i], py[i], pz[i]).distanceTo(camera.position);
+    _p.project(camera);
+    const r = Math.max((0.45 * f) / d, slop || 0), dx = (_p.x * 0.5 + 0.5) * w - x, dy = (-_p.y * 0.5 + 0.5) * h - y;
+    if (_p.z < 1 && dx * dx + dy * dy < r * r && d < bd) { bd = d; best = i; }
+  }
+  return best;
+}
+function followOne(i, on) { FOLLOW = i; S.follow = !!on; trailBuf = []; syncControls(); }
+
 // test hooks
 window.matterLab = { S, N, st, stateOf, energyAt, setTemp, setEnergy, setMode, TASKS, E: { E1, E2, E3, E4, EMAX },
+  TOUR, TITLE, tourGo, phase: phaseName, reset: resetIce, toScreen, pick: pickAt, follow: followOne, curve: drawChart,
+  pos: (i, out) => { out.x = px[i]; out.y = py[i]; out.z = pz[i]; return out; },
+  ready: () => !!renderer, get cam() { return cam; }, get tgt() { return tgt; }, get who() { return FOLLOW; }, box: { BW, BH },
   redraw: () => { if (renderer) readouts(); },
   step: () => { const n = performance.now(); last = n - 16; const raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; try { tick(n); } finally { window.requestAnimationFrame = raf; } } };
+})();
+
+</script>
+<script>
+/* States of matter with the model-first look (#matter; #matter-classic is the earlier page). The box of molecules fills the
+   window. The heater is a knob under the box (drag it up to heat, down to cool, tap it to switch off), the thermometer sits on
+   top of the box, and tapping a molecule follows that one and says what it is doing right now. The only text is one caption.
+   Same model as the classic page: everything goes through window.matterLab (matter.js) and the kit in fxkit.js. */
+(function () {
+'use strict';
+const M = window.matterLab, LAB = window.LAB, FX = window.FX, LANG = window.LANG;
+const root = document.getElementById('matterApp');
+if (!M || !LAB || !FX || !root) return;
+const $ = s => root.querySelector(s);
+const S = M.S, E = M.E, BW = M.box.BW, BH = M.box.BH, clamp = FX.clamp, esc = FX.esc;
+const TR = s => (LANG ? LANG.t(s) : s);
+const stage = $('#mStage'), canvas = $('#mGl'), hint = $('#mHint');
+const HINT_OLD = 'Drag to turn · scroll or pinch to zoom', HINT_NEW = 'Drag to turn · tap a molecule to follow it';
+const TIP = 'Drag up to heat, down to cool';
+const BASE_Y = BH * 0.42, FOV_T = Math.tan((32 * Math.PI) / 360);     // where the camera of matter.js looks, and half its opening
+
+if (LANG) LANG.add({
+  'Heater: drag up to heat, down to cool': 'Főzőlap: húzd felfelé a melegítéshez, lefelé a hűtéshez',
+  'Drag up to heat, down to cool': 'Felfelé húzva melegít, lefelé húzva hűt',
+  'Drag to turn · tap a molecule to follow it': 'Húzd a forgatáshoz · koppints egy molekulára, hogy kövesd',
+  'Heating curve': 'Melegítési görbe',
+  // a molecule that was tapped
+  'The molecule you picked': 'A kiválasztott molekula',
+  'Shaking in its place': 'A helyén rezeg',
+  'Its neighbours hold it with bonds, so it cannot leave its place. It can only shake, and the warmer the ice, the harder it shakes.': 'A szomszédai kötésekkel tartják, ezért nem tud elmozdulni a helyéről. Csak rezegni tud, és minél melegebb a jég, annál erősebben rezeg.',
+  'Heat the box and see when it breaks free.': 'Melegítsd a dobozt, és figyeld meg, mikor szabadul ki!',
+  'Sliding past its neighbours': 'Elcsúszik a szomszédai mellett',
+  'It moves too fast for one neighbour to hold it for long. A bond breaks, the next neighbour catches it, and so it wanders through the water.': 'Túl gyorsan mozog ahhoz, hogy egy szomszédja sokáig megtartsa. Egy kötés felszakad, a következő szomszéd elkapja, és így vándorol a vízben.',
+  'Keep heating and see if it is among the first to fly off.': 'Melegíts tovább, és figyeld meg, az elsők között repül-e ki!',
+  'Flying free': 'Szabadon repül',
+  'It is so fast that no neighbour can catch it. It flies in a straight line until it hits a wall or another molecule.': 'Olyan gyors, hogy egyetlen szomszédja sem tudja elkapni. Egyenes vonalban repül, amíg falnak vagy egy másik molekulának nem ütközik.',
+  'Cool the box and watch the water catch it again.': 'Hűtsd le a dobozt, és nézd, ahogy a víz újra elkapja!',
+  // what has just started in the box
+  'Happening now': 'Most történik',
+  'The ice is melting': 'Olvad a jég',
+  'The thermometer has stopped at 0 °C. The heat now breaks the bonds that hold the molecules in their places, so none of it is left to make them faster.': 'A hőmérő megállt 0 °C-nál. A hő most azokat a kötéseket bontja fel, amelyek a molekulákat a helyükön tartják, így a gyorsításukra már nem jut belőle.',
+  'The water is boiling': 'Forr a víz',
+  'The thermometer has stopped again, at 100 °C. Now the heat tears molecules right out of the water, one by one. That takes much more heat than melting.': 'A hőmérő megint megállt, most 100 °C-nál. A hő most egyenként szakítja ki a molekulákat a vízből. Ehhez sokkal több hő kell, mint az olvadáshoz.',
+  'The steam is turning back into water': 'A gőz visszaalakul vízzé',
+  'Slow molecules that touch the water get caught by their neighbours again. The thermometer waits at 100 °C until all of them are back.': 'A lassú molekulákat, amelyek a vízhez érnek, újra elkapják a szomszédaik. A hőmérő 100 °C-on vár, amíg mind vissza nem kerül.',
+  'The water is freezing': 'Fagy a víz',
+  'The molecules are now slow enough for the bonds to hold them in one place. The pattern of ice builds itself again, starting at the bottom.': 'A molekulák már elég lassúak ahhoz, hogy a kötések egy helyben tartsák őket. A jég mintázata újra felépül, alulról kezdve.',
+  // tasks
+  'Melt the ice': 'Olvaszd meg a jeget!',
+  'The box is full of cold ice. Push the knob under the box up to heat it, and keep heating until all the ice has turned into water.': 'A doboz tele van hideg jéggel. Told felfelé a doboz alatti gombot, hogy melegítsd, és melegíts addig, amíg az összes jég vízzé nem válik.',
+  'All water. The heat made the molecules shake harder and harder, until they shook themselves out of their places. That is what melting is.': 'Csupa víz. A hőtől a molekulák egyre erősebben rezegtek, míg végül kirázódtak a helyükről. Ez az olvadás.',
+  'That takes heat away, and the molecules shake even less. Push the knob up.': 'Így hőt vonsz el, és a molekulák még kevésbé rezegnek. Told felfelé a gombot!',
+  '0 °C. The molecules at the edges break free first, because they have the fewest neighbours to hold them. Keep heating.': '0 °C. Először a széleken lévő molekulák szabadulnak ki, mert őket tartja a legkevesebb szomszéd. Melegíts tovább!',
+  'Ice and water are waiting together at 0 °C. Switch the heater back on to melt the rest.': 'A jég és a víz együtt várakozik 0 °C-on. Kapcsold vissza a főzőlapot, hogy a maradék is megolvadjon!',
+  'The ice is warming up. Its molecules shake harder, but the bonds still hold them in place.': 'A jég melegszik. A molekulái erősebben rezegnek, de a kötések még a helyükön tartják őket.',
+  'The heater is off. Push the knob up.': 'A főzőlap ki van kapcsolva. Told felfelé a gombot!',
+  'The thermometer stops': 'Megáll a hőmérő',
+  'Heat the ice again, but this time watch the thermometer on top of the box. When about half of the ice has melted, tap the knob to switch the heater off.': 'Melegítsd újra a jeget, de most figyeld a hőmérőt a doboz tetején. Amikor a jég nagyjából fele megolvadt, koppints a gombra, hogy kikapcsold a főzőlapot.',
+  'Half ice, half water, and still 0 °C. While ice melts, the heat goes into breaking bonds, not into making the molecules faster. That is why the thermometer stood still, and why the curve is flat there.': 'Fele jég, fele víz, és még mindig 0 °C. Amíg a jég olvad, a hő a kötések felbontására megy el, nem a molekulák gyorsítására. Ezért állt a hőmérő, és ezért vízszintes ott a görbe.',
+  'The thermometer is climbing: the heat makes the molecules shake harder.': 'A hőmérő emelkedik: a hőtől a molekulák erősebben rezegnek.',
+  'That takes heat away. Push the knob up to heat the ice.': 'Így hőt vonsz el. Told felfelé a gombot, hogy melegítsd a jeget!',
+  'The thermometer has stopped at 0 °C, although the heater is still on. Keep heating until half of the ice is gone.': 'A hőmérő megállt 0 °C-nál, pedig a főzőlap még megy. Melegíts tovább, amíg a jég fele el nem fogy!',
+  'Most of it is still ice. Heat it a little more.': 'A nagy része még jég. Melegítsd még egy kicsit!',
+  'Cooling makes the water freeze again. Push the knob up.': 'A hűtéstől a víz újra megfagy. Told felfelé a gombot!',
+  'About half ice, half water. Tap the knob now to switch it off.': 'Nagyjából fele jég, fele víz. Most koppints a gombra, hogy kikapcsold!',
+  'Too much has melted. Pull the knob down: the water freezes again, still at 0 °C. Stop at about half.': 'Túl sok olvadt meg. Húzd lefelé a gombot: a víz újra megfagy, még mindig 0 °C-on. Állj meg nagyjából a felénél!',
+  'It is freezing again: the molecules lock back into their places. Stop at about half.': 'Újra fagy: a molekulák visszakapaszkodnak a helyükre. Állj meg nagyjából a felénél!',
+  'All the ice has melted, and only now does the thermometer climb again. Pull the knob down to cool the water back to 0 °C.': 'Az összes jég megolvadt, és a hőmérő csak most kezd újra emelkedni. Húzd lefelé a gombot, és hűtsd vissza a vizet 0 °C-ra!',
+  'The water is cooling back toward 0 °C. Keep going until half of it has frozen.': 'A víz hűl vissza 0 °C felé. Folytasd, amíg a fele meg nem fagy!',
+  'The first to escape': 'Az első szökevények',
+  'The water is boiling at 100 °C, shown in slow motion. Most molecules are still in the water, but a few have already escaped. Tap one that has escaped.': 'A víz 100 °C-on forr, lassítva látod. A legtöbb molekula még a vízben van, de néhány már kiszökött. Koppints egy olyanra, amelyik kiszökött!',
+  'Yes. It got enough energy to break every bond to its neighbours, and now it flies alone. In steam the molecules are far apart, which is why steam needs so much more room than water.': 'Igen. Annyi energiát kapott, hogy minden kötése felszakadt, amely a szomszédaihoz fűzte, és most egyedül repül. A gőzben a molekulák messze vannak egymástól, ezért kell a gőznek sokkal több hely, mint a víznek.',
+  'This one is still in the water: its neighbours keep pulling it back. Look higher up, where molecules fly alone.': 'Ez még a vízben van: a szomszédai mindig visszahúzzák. Nézz feljebb, ahol a molekulák egyedül repülnek!',
+  'Boil it all away': 'Forrald el az egészet!',
+  'Now heat the water until every molecule has escaped into steam. Watch the thermometer and the curve: how long do they wait at 100 °C?': 'Most melegítsd a vizet addig, amíg minden molekula gőzzé nem válik. Figyeld a hőmérőt és a görbét: meddig várnak 100 °C-nál?',
+  'All steam. Boiling took almost seven times as much heat as melting. To melt, a molecule only has to get out of its place. To boil, it has to break away from every neighbour.': 'Csupa gőz. A forráshoz majdnem hétszer annyi hő kellett, mint az olvadáshoz. Az olvadáshoz a molekulának csak a helyéről kell kimozdulnia. A forráshoz minden szomszédjától el kell szakadnia.',
+  'Cooling slows the molecules down, and a slow molecule cannot escape. Push the knob up.': 'A hűtés lelassítja a molekulákat, a lassú molekula pedig nem tud kiszökni. Told felfelé a gombot!',
+  'The thermometer waits at 100 °C. Every molecule that leaves needs enough energy to break all its bonds at once. Keep heating.': 'A hőmérő 100 °C-on vár. Minden távozó molekulának annyi energia kell, hogy az összes kötése egyszerre felszakadjon. Melegíts tovább!',
+  'Water and steam are waiting together at 100 °C. Switch the heater back on to free the rest.': 'A víz és a gőz együtt várakozik 100 °C-on. Kapcsold vissza a főzőlapot, hogy a többi is kiszabaduljon!',
+  'The water is getting hotter: its molecules slide past each other faster and faster.': 'A víz egyre forróbb: a molekulái egyre gyorsabban csúsznak el egymás mellett.',
+  'And back to water': 'És vissza vízzé',
+  'The box is full of steam. Pull the knob down to cool it, and keep cooling until all the steam has turned back into water.': 'A doboz tele van gőzzel. Húzd lefelé a gombot, hogy hűtsd, és hűtsd addig, amíg az összes gőz vissza nem alakul vízzé.',
+  'All water again. Cooling took energy away, the molecules slowed down, and slow molecules get caught by their neighbours. Cool it further and the same happens again at 0 °C: the water locks into ice.': 'Újra csupa víz. A hűtés energiát vont el, a molekulák lelassultak, a lassú molekulákat pedig elkapják a szomszédaik. Ha tovább hűtöd, 0 °C-on ugyanez történik újra: a víz jéggé dermed.',
+  'Heating makes the molecules even faster, and a fast molecule cannot be caught. Pull the knob down.': 'A melegítéstől a molekulák még gyorsabbak lesznek, a gyors molekulát pedig nem lehet elkapni. Húzd lefelé a gombot!',
+  'At 100 °C the slowest molecules get caught by the water again. Each one gives back the heat it once took to escape. Keep cooling.': '100 °C-on a leglassabb molekulákat újra elkapja a víz. Mindegyik visszaadja azt a hőt, amelyet a kiszökéshez felvett. Hűtsd tovább!',
+  'Steam and water are waiting together at 100 °C. Keep cooling to catch the rest.': 'A gőz és a víz együtt várakozik 100 °C-on. Hűtsd tovább, hogy a többit is elkapja a víz!',
+  'The steam is cooling: its molecules fly more slowly.': 'A gőz hűl: a molekulái lassabban repülnek.',
+  'The cooling is off. Pull the knob down.': 'A hűtés ki van kapcsolva. Húzd lefelé a gombot!',
+  'That is how heat changes water': 'Így változtatja meg a hő a vizet',
+  'Heat makes the molecules move. In ice they shake in their places, in water they slide past each other, in steam they fly free. And while bonds are breaking, the thermometer stands still.': 'A hőtől mozognak a molekulák. A jégben a helyükön rezegnek, a vízben elcsúsznak egymás mellett, a gőzben szabadon repülnek. Amíg pedig a kötések szakadnak, a hőmérő áll.',
+  'Back to the box': 'Vissza a dobozhoz'
+});
+
+const K = FX.create({ name: 'matter', root, stage, toScreen: (p, out) => M.toScreen(p, out), active: () => LAB.active === 'matter' && M.ready() });
+const A = { x: 0, y: 0, ok: false }, B = { x: 0, y: 0, ok: false };
+const pt = () => ({ x: 0, y: 0, z: 0 });
+
+// ------------------------------------------------------------------ points of the model that things hang on
+// The box turns about its upright middle line. A point pushed toward the eye from that line stays in the middle of the screen,
+// and pushed as far as the corners reach it is level with the lowest (or highest) thing you can see of the box.
+const HP = pt(), HS = pt(), RP = pt(), RS = pt(), XP = pt(), MP = pt(), UP = pt();
+const reach = () => { const c = M.cam; return (Math.abs(Math.sin(c.th)) + Math.abs(Math.cos(c.th))) * clamp(c.ph / 0.05, -1, 1); };
+const along = (o, r, y) => { const c = M.cam; o.x = Math.sin(c.th) * r; o.y = y; o.z = Math.cos(c.th) * r; return o; };
+const aside = (o, p, d) => { const c = M.cam; o.x = p.x + Math.cos(c.th) * d; o.y = p.y; o.z = p.z - Math.sin(c.th) * d; return o; };
+const heatAt = () => along(HP, (BW + 0.4) * reach(), -0.4);            // the near edge of the heater: the knob hangs from it
+const readAt = () => along(RP, 0, BH);                                 // the middle of the lid: the thermometer lies on it
+const farTop = () => along(UP, -BW * reach(), BH);                     // the highest thing you can see of the box
+// captions about the heater or the thermometer point a little to the right of them, so they always open on the same side
+const heatSide = () => aside(HS, heatAt(), 1.5), readSide = () => aside(RS, readAt(), 1.6);
+const sideAt = () => aside(XP, along(UP, 0, BH * 0.6), 6);             // beside the box, where a caption can wait
+const molAt = i => () => (M.st[i] === 2 && !K.narrow ? sideAt() : M.pos(i, MP));
+
+// ------------------------------------------------------------------ the heater: a knob under the box
+const FLAME = '<svg class="f" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.6 2.2c.5 3.2 5.4 5.6 5.4 11a6 6 0 0 1-12 0c0-2.2 1-3.9 2.2-5 .1 1.9.9 3 2 3.2-.6-3 .3-6.6 2.4-9.2z"/></svg>';
+const SNOW = '<svg class="s" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.6 12 7l2.5-2.4M9.5 19.4 12 17l2.5 2.4"/></svg>';
+const GRIP = '<svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M7.5 9.5 12 5l4.5 4.5M7.5 14.5 12 19l4.5-4.5"/></svg>';
+const travel = () => (K.narrow ? 20 : 28);                             // how far the knob slides each way (the track is shorter on a phone, see the styles)
+const heat = document.createElement('div');
+heat.className = 'mx-heat'; heat.tabIndex = 0; heat.dataset.mode = 'off';
+heat.setAttribute('role', 'slider'); heat.setAttribute('aria-orientation', 'vertical');
+heat.setAttribute('aria-label', 'Heater: drag up to heat, down to cool');
+heat.setAttribute('aria-valuemin', '-100'); heat.setAttribute('aria-valuemax', '100'); heat.setAttribute('aria-valuenow', '0');
+heat.innerHTML = `<span class="mx-end hot" aria-hidden="true">${FLAME}</span><span class="mx-end cold" aria-hidden="true">${SNOW}</span>
+  <i class="mx-fill" aria-hidden="true"></i><span class="mx-knob" aria-hidden="true">${FLAME}${SNOW}${GRIP}</span><span class="mx-word"></span>`;
+const read = document.createElement('div');
+read.className = 'mx-read';
+read.innerHTML = '<b data-noi18n></b><span></span><i class="mx-share" aria-hidden="true"><i class="ice"></i><i class="water"></i><i class="steam"></i></i>';
+const own = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+own.setAttribute('class', 'fx-lead mx-lead'); own.setAttribute('aria-hidden', 'true');
+own.innerHTML = '<path></path><circle r="4.5"></circle>';
+for (const n of [own, heat, read]) K.el.insertBefore(n, K.cap);        // under the caption, so the caption is never written over
+const heatIt = K.place(heat, heatAt, { dy: 62, hw: 30, hh: 54, pad: 60, need: 'heat' });
+K.place(read, readAt, { hw: 62, pad: 30, keep: true });
+
+let used = false, nudge = 0, drag = null;
+const powerWord = p => (p < -60 ? 'strong cooling' : p < 0 ? 'cooling' : p <= 60 ? 'heating' : 'strong heating');
+// the classic slider owns the number; a little play around the middle makes Off easy to find
+function setPower(v) { const el = $('#mPower'); el.value = Math.abs(v) < 12 ? 0 : Math.round(v); el.dispatchEvent(new Event('input')); }
+const touched = () => { used = true; S.touched = true; hint.classList.add('gone'); };
+heat.addEventListener('pointerdown', e => {
+  try { heat.setPointerCapture(e.pointerId); } catch (err) {}
+  drag = { id: e.pointerId, y: e.clientY, p: S.power, far: 0 }; heat.classList.add('drag'); K.closeMenu();
+});
+heat.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dy = e.clientY - drag.y;
+  drag.far = Math.max(drag.far, Math.abs(dy));
+  if (drag.far < 4) return;
+  touched(); setPower(clamp(drag.p - dy * (100 / travel()), -100, 100));   // the knob stays under the finger
+});
+const heatUp = e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const d = drag; drag = null; heat.classList.remove('drag');
+  if (d.far >= 4 || e.type === 'pointercancel') return;
+  if (S.power) { touched(); setPower(0); } else nudge = performance.now() + 2600;   // a tap switches it off; when it is off already, say how it works
+};
+heat.addEventListener('pointerup', heatUp); heat.addEventListener('pointercancel', heatUp);
+heat.addEventListener('keydown', e => {
+  const k = e.key, step = k === 'ArrowUp' || k === 'ArrowRight' ? 20 : k === 'ArrowDown' || k === 'ArrowLeft' ? -20 : 0;
+  if (step) setPower(clamp(S.power + step, -100, 100));
+  else if (k === 'Enter' || k === ' ' || k === '0') setPower(0);
+  else if (k === 'Home') setPower(-100); else if (k === 'End') setPower(100);
+  else return;
+  e.preventDefault(); touched();
+});
+const wordEl = heat.lastElementChild, seenHeat = { p: NaN, word: null };
+function drawHeat(now) {
+  const p = S.power, word = p ? powerWord(p) : !used || now < nudge ? TIP : '';
+  if (p !== seenHeat.p) {
+    seenHeat.p = p; heat.dataset.mode = p > 0 ? 'hot' : p < 0 ? 'cold' : 'off';
+    heat.style.setProperty('--p', (p / 100).toFixed(2)); heat.style.setProperty('--a', (Math.abs(p) / 100).toFixed(2));
+    heat.setAttribute('aria-valuenow', String(p));
+  }
+  if (word !== seenHeat.word) { seenHeat.word = word; wordEl.textContent = word; heat.setAttribute('aria-valuetext', TR(p ? word : 'off')); }
+}
+
+// ------------------------------------------------------------------ the thermometer on the box
+const seenRead = { deg: '', name: '', key: '' }, share = read.lastElementChild.children;
+function drawRead() {
+  const s = S.st, deg = Math.round(s.T) + ' °C', name = M.TITLE[M.phase()], key = Math.round(s.melt * 100) + ' ' + Math.round(s.boil * 100);
+  if (deg !== seenRead.deg) read.children[0].textContent = seenRead.deg = deg;
+  if (name !== seenRead.name) read.children[1].textContent = seenRead.name = name;
+  if (key === seenRead.key) return;
+  seenRead.key = key;
+  share[0].style.width = ((1 - s.melt) * 100).toFixed(1) + '%'; share[1].style.width = ((s.melt - s.boil) * 100).toFixed(1) + '%'; share[2].style.width = (s.boil * 100).toFixed(1) + '%';
+}
+
+// The knob needs room under the heater, and on a phone the caption is docked at the bottom as well.
+// So the whole model is lifted (the camera looks a little lower) until the knob fits, as long as the top of the box stays in view.
+let lift = 0, fit = 1, tight = 0;
+function makeRoom(h) {
+  const half = K.narrow ? 42 : 50, top = K.narrow ? 24 : 44, room = 2 * half + 24;
+  heatIt.dy = 12 + half; heatIt.pad = half + 10; heatIt.hh = half + 4;
+  const at = heatAt(); M.toScreen(at, A); UP.x = at.x; UP.y = at.y + 1; UP.z = at.z; M.toScreen(UP, B);
+  const unit = Math.max(6, A.y - B.y);                                 // one unit of height, in pixels
+  const floor = !K.narrow ? h : !K.cap.hidden && K.box.placed ? K.box.y - 8 : h - 62;   // on a phone: above the caption, or above the corner buttons
+  M.toScreen(farTop(), B);
+  // on a phone a tall caption leaves too little height for the box and the knob: then the camera also steps back a little (see fitNow)
+  const z = K.narrow && floor < h - 62 ? (M.cam.zoom * (A.y - B.y)) / Math.max(120, floor - top - room) : 0;
+  tight = z > 1.08 ? 1.25 : z < 0.98 ? 0 : tight;                      // one step, so the model does not breathe with every line of text
+  const more = Math.min((A.y + room - floor) / unit, Math.max(0, (B.y - top) / unit));
+  lift += (clamp(lift + more, 0, 14) - lift) * 0.2; M.tgt.y = BASE_Y - lift;   // also in a task without the knob: the box should not jump between tasks
+}
+
+// ------------------------------------------------------------------ the one caption
+// note: what the caption is about when it tells of a change of state; lead: the molecule the caption belongs to (or -1)
+let who = -1, whoSt = -1, tour = -1, note = '', lead = -1, lastPhase = '', seen = {};
+const CURVE = '<canvas class="mx-curve" aria-hidden="true"></canvas>';
+const kitShow = K.show;
+// tasks about the flat parts of the heating curve get the small curve in their caption
+K.show = (html, at) => {
+  const t = R.state();
+  kitShow(t && !t.end && LIST[t.i].chart ? html.replace('<ol class="dots"', CURVE + '<ol class="dots"') : html, at);
+};
+function say(html, at, about) { note = about || ''; K.show(html, at); }
+function drawCurve() {
+  const c = K.cap.querySelector('.mx-curve');
+  if (!c || K.cap.hidden) return;
+  const w = c.clientWidth, h = c.clientHeight, r = Math.min(window.devicePixelRatio || 1, 2);
+  if (!w) return;
+  if (c._w !== w) { c._w = w; c.width = Math.round(w * r); c.height = Math.round(h * r); c._ctx = c.getContext('2d'); c._ctx.setTransform(r, 0, 0, r, 0, 0); }
+  M.curve(c._ctx, w, h);
+}
+
+// a molecule that was tapped: what it is doing right now, and why
+const MOL = [
+  ['Shaking in its place', 'Its neighbours hold it with bonds, so it cannot leave its place. It can only shake, and the warmer the ice, the harder it shakes.', 'Heat the box and see when it breaks free.'],
+  ['Sliding past its neighbours', 'It moves too fast for one neighbour to hold it for long. A bond breaks, the next neighbour catches it, and so it wanders through the water.', 'Keep heating and see if it is among the first to fly off.'],
+  ['Flying free', 'It is so fast that no neighbour can catch it. It flies in a straight line until it hits a wall or another molecule.', 'Cool the box and watch the water catch it again.']
+];
+function capMol() {
+  const m = MOL[whoSt = M.st[who]];
+  say(`<p class="kicker">The molecule you picked</p><h2>${m[0]}</h2><p>${m[1]}</p><p class="note">${m[2]}</p>`, molAt(who));
+}
+function follow(i) { who = lead = i; M.follow(i, true); capMol(); }
+function release() { who = lead = -1; note = ''; M.follow(0, false); K.hide(); }
+
+// the first time something new starts in the box while the learner is heating or cooling, one caption says what it is
+const NOTES = {
+  melting: ['The ice is melting', 'The thermometer has stopped at 0 °C. The heat now breaks the bonds that hold the molecules in their places, so none of it is left to make them faster.', readSide, true],
+  boiling: ['The water is boiling', 'The thermometer has stopped again, at 100 °C. Now the heat tears molecules right out of the water, one by one. That takes much more heat than melting.', readSide, true],
+  condensing: ['The steam is turning back into water', 'Slow molecules that touch the water get caught by their neighbours again. The thermometer waits at 100 °C until all of them are back.', readSide, true],
+  freezing: ['The water is freezing', 'The molecules are now slow enough for the bonds to hold them in one place. The pattern of ice builds itself again, starting at the bottom.', () => along(UP, 0, 0.6)]
+};
+function watchPhase() {
+  const ph = M.phase();
+  if (ph === lastPhase) return;
+  lastPhase = ph;
+  if (note) release();                                                  // what the caption told about is over
+  const n = NOTES[ph];
+  if (!n || seen[ph] || !S.power || tour >= 0 || R.state() || !K.cap.hidden) return;
+  seen[ph] = true;
+  say(`<p class="kicker">Happening now</p><h2>${n[0]}</h2><p>${n[1]}</p>${n[3] ? '<button type="button" class="fx-link" data-act="curve" aria-expanded="false">Heating curve</button>' : ''}`, n[2], ph);
+}
+
+// ------------------------------------------------------------------ Why? the tour of the classic page, one step at a time in the caption
+// The tour points at the top corner of the ice that faces you (matter.js: 6 x 5 x 6 places, 1.2 apart), and follows the molecule nearest to it.
+const CORNER = pt();
+let hero = 0;
+const heroAt = () => molAt(hero)();
+const TOUR_AT = [() => CORNER, heatSide, readSide, heroAt, readSide, heroAt, heatSide];
+function tourGo(i) {
+  const n = M.TOUR.length, st = M.TOUR[tour = clamp(i, 0, n - 1)], c = M.cam;
+  CORNER.x = Math.sin(c.th) < 0 ? -3 : 3; CORNER.y = 5.27; CORNER.z = Math.cos(c.th) < 0 ? -3 : 3;
+  let best = 1e9;
+  for (let k = 0; k < M.N; k++) { M.pos(k, MP); const d = (MP.x - CORNER.x) ** 2 + (MP.y - CORNER.y) ** 2 + (MP.z - CORNER.z) ** 2; if (d < best) { best = d; hero = k; } }
+  M.tourGo(tour); M.follow(hero, st.follow);
+  lead = st.follow ? hero : -1; K.unplace();
+  say(`<p class="kicker">Step ${tour + 1} of ${n}</p><h2>${esc(st.title)}</h2><p>${esc(st.text)}</p>${tour === 4 ? CURVE : ''}
+    <ol class="dots" aria-hidden="true">${M.TOUR.map((_, k) => `<li class="${k < tour ? 'done' : k === tour ? 'now' : ''}"></li>`).join('')}</ol>
+    <div class="row"><button type="button" class="btn" data-act="prev" ${tour ? '' : 'disabled'}>Back</button>
+    <button type="button" class="btn primary" data-act="next">${tour === n - 1 ? 'Start again' : 'Next step'}</button></div>`, TOUR_AT[tour]);
+}
+function startTour() { release(); hint.classList.add('gone'); K.setThread(true); tourGo(0); }
+function endTour() {
+  if (tour < 0) return;
+  tour = -1; K.setThread(false); setPower(0); release();               // the tour switched the heater on, so it switches it off again
+}
+
+// ------------------------------------------------------------------ tasks: find out how it works by doing it on the model
+// A task done with the heater is checked as the model runs. Its probe() says where the learner stands right now: true (done),
+// ['hint', text] for a half-way state or ['bad', text] for a wrong try, each with the reason. They reach the caption through the
+// kit's pick(): a hint is the step's gate, a wrong try its miss.
+let told = null, toldKey = '', okAt = 0, acted = false, slowOn = false;
+const OFF = ['hint', 'The heater is off. Push the knob up.'];
+const heatStep = (ask, yes, anchor, probe) => ({ ask, yes, anchor, probe, ok: v => v === true, gate: () => (told && told[0] === 'hint' ? told[1] : ''), miss: () => told[1] });
+const off = () => setPower(0);
+const LIST = [
+  { title: 'Melt the ice', need: 'heat', enter: () => { M.setTemp(-20); M.reset(); }, solved: off,
+    steps: [heatStep('The box is full of cold ice. Push the knob under the box up to heat it, and keep heating until all the ice has turned into water.',
+      'All water. The heat made the molecules shake harder and harder, until they shook themselves out of their places. That is what melting is.', heatSide,
+      () => (S.st.melt >= 1 ? true : S.power < 0 ? ['bad', 'That takes heat away, and the molecules shake even less. Push the knob up.']
+        : S.st.phase === 'melting' ? ['hint', S.power ? '0 °C. The molecules at the edges break free first, because they have the fewest neighbours to hold them. Keep heating.' : 'Ice and water are waiting together at 0 °C. Switch the heater back on to melt the rest.']
+        : S.power ? ['hint', 'The ice is warming up. Its molecules shake harder, but the bonds still hold them in place.'] : OFF))] },
+  { title: 'The thermometer stops', need: 'heat', chart: true, enter: () => { M.setTemp(-12); M.reset(); }, solved: off,
+    steps: [heatStep('Heat the ice again, but this time watch the thermometer on top of the box. When about half of the ice has melted, tap the knob to switch the heater off.',
+      'Half ice, half water, and still 0 °C. While ice melts, the heat goes into breaking bonds, not into making the molecules faster. That is why the thermometer stood still, and why the curve is flat there.', readSide,
+      () => {
+        const m = S.st.melt, p = S.power;
+        if (m >= 1) return ['hint', p < 0 ? 'The water is cooling back toward 0 °C. Keep going until half of it has frozen.' : 'All the ice has melted, and only now does the thermometer climb again. Pull the knob down to cool the water back to 0 °C.'];
+        if (m >= 0.72) return ['hint', p < 0 ? 'It is freezing again: the molecules lock back into their places. Stop at about half.' : 'Too much has melted. Pull the knob down: the water freezes again, still at 0 °C. Stop at about half.'];
+        if (m > 0.28) return p ? ['hint', 'About half ice, half water. Tap the knob now to switch it off.'] : true;
+        if (m > 0) return ['hint', p > 0 ? 'The thermometer has stopped at 0 °C, although the heater is still on. Keep heating until half of the ice is gone.' : p < 0 ? 'Cooling makes the water freeze again. Push the knob up.' : 'Most of it is still ice. Heat it a little more.'];
+        return p > 0 ? ['hint', 'The thermometer is climbing: the heat makes the molecules shake harder.'] : p < 0 ? ['bad', 'That takes heat away. Push the knob up to heat the ice.'] : OFF;
+      })] },
+  { title: 'The first to escape', need: 'pick', slow: true, enter: () => { M.setEnergy(E.E3 + 0.12 * (E.E4 - E.E3)); off(); },
+    steps: [{ tap: true, ok: i => M.st[i] === 2,
+      ask: 'The water is boiling at 100 °C, shown in slow motion. Most molecules are still in the water, but a few have already escaped. Tap one that has escaped.',
+      yes: 'Yes. It got enough energy to break every bond to its neighbours, and now it flies alone. In steam the molecules are far apart, which is why steam needs so much more room than water.',
+      miss: () => 'This one is still in the water: its neighbours keep pulling it back. Look higher up, where molecules fly alone.' }] },
+  { title: 'Boil it all away', need: 'heat', chart: true, enter: () => M.setTemp(85), solved: off,
+    steps: [heatStep('Now heat the water until every molecule has escaped into steam. Watch the thermometer and the curve: how long do they wait at 100 °C?',
+      'All steam. Boiling took almost seven times as much heat as melting. To melt, a molecule only has to get out of its place. To boil, it has to break away from every neighbour.', readSide,
+      () => (S.st.boil >= 1 ? true : S.power < 0 ? ['bad', 'Cooling slows the molecules down, and a slow molecule cannot escape. Push the knob up.']
+        : S.st.phase === 'boiling' ? ['hint', S.power ? 'The thermometer waits at 100 °C. Every molecule that leaves needs enough energy to break all its bonds at once. Keep heating.' : 'Water and steam are waiting together at 100 °C. Switch the heater back on to free the rest.']
+        : S.power ? ['hint', 'The water is getting hotter: its molecules slide past each other faster and faster.'] : OFF))] },
+  { title: 'And back to water', need: 'heat', enter: () => M.setTemp(112), solved: off,
+    steps: [heatStep('The box is full of steam. Pull the knob down to cool it, and keep cooling until all the steam has turned back into water.',
+      'All water again. Cooling took energy away, the molecules slowed down, and slow molecules get caught by their neighbours. Cool it further and the same happens again at 0 °C: the water locks into ice.', heatSide,
+      () => (S.st.boil <= 0 ? true : S.power > 0 ? ['bad', 'Heating makes the molecules even faster, and a fast molecule cannot be caught. Pull the knob down.']
+        : S.st.phase === 'boiling' ? ['hint', S.power ? 'At 100 °C the slowest molecules get caught by the water again. Each one gives back the heat it once took to escape. Keep cooling.' : 'Steam and water are waiting together at 100 °C. Keep cooling to catch the rest.']
+        : S.power ? ['hint', 'The steam is cooling: its molecules fly more slowly.'] : ['hint', 'The cooling is off. Pull the knob down.']))] }
+];
+const R = K.tasks({
+  list: LIST, endTitle: 'That is how heat changes water', backLabel: 'Back to the box',
+  endText: 'Heat makes the molecules move. In ice they shake in their places, in water they slide past each other, in steam they fly free. And while bonds are breaking, the thermometer stands still.',
+  enter(T) {
+    told = null; toldKey = ''; okAt = 0; acted = false; lead = -1; M.follow(0, false);
+    if (T.slow && !S.slow) { $('#mSlow').click(); slowOn = true; }
+  },
+  leave() { if (slowOn && S.slow) $('#mSlow').click(); slowOn = false; lead = -1; M.follow(0, false); },
+  finish: off, end: off
+});
+function startTasks() { endTour(); release(); hint.classList.add('gone'); R.start(); }
+function taskWatch(now) {
+  const t = R.state();
+  if (!t || t.solved || t.end) return;
+  const st = LIST[t.i].steps[t.s];
+  if (!st.probe) return;
+  if (S.power) acted = true;                                            // nothing is said before the learner has tried something
+  if (!acted) return;
+  const r = st.probe();
+  if (r === true) {
+    if (!okAt) okAt = now;
+    if (now - okAt > 700) { told = null; R.pick(true); }
+    return;
+  }
+  okAt = 0;
+  if (r[1] === toldKey) return;
+  toldKey = r[1]; told = r; R.pick(false);
+}
+// a tap on a molecule answers a task that asks for one; the answer appears next to what was tapped
+function taskTap(i) {
+  const t = R.state(), st = LIST[t.i].steps[t.s];
+  if (!st.tap || t.solved || t.end || i < 0) return;
+  lead = i; M.follow(i, true); R.setAnchor(molAt(i)); R.pick(i);
+}
+
+// ------------------------------------------------------------------ taps on the model
+function tap(x, y, slop) {
+  K.closeMenu();
+  const i = M.pick(x, y, slop);
+  if (R.state()) { taskTap(i); return; }
+  if (tour >= 0) return;
+  if (i < 0 || i === who) release(); else follow(i);
+}
+const canPick = () => { const t = R.state(); return K.on && tour < 0 && (!t || (!t.end && !t.solved && !!LIST[t.i].steps[t.s].tap)); };
+let down = null;
+canvas.addEventListener('pointerdown', e => { down = e.isPrimary ? { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, far: 0 } : null; });   // a second finger is a pinch
+canvas.addEventListener('pointermove', e => {
+  if (down && e.pointerId === down.id) { down.far = Math.max(down.far, Math.hypot(e.clientX - down.x, e.clientY - down.y)); return; }
+  if (e.pointerType !== 'mouse' || e.buttons || !K.on || !M.ready()) return;
+  const r = canvas.getBoundingClientRect();
+  canvas.classList.toggle('pointing', canPick() && M.pick(e.clientX - r.left, e.clientY - r.top, 0) >= 0);
+});
+canvas.addEventListener('pointerup', e => {
+  const d = down; down = null;
+  if (!d || e.pointerId !== d.id || d.far > 6 || e.timeStamp - d.t > 600 || !K.on || !M.ready()) return;
+  const r = canvas.getBoundingClientRect();
+  tap(e.clientX - r.left, e.clientY - r.top, e.pointerType === 'mouse' ? 0 : 14);
+});
+canvas.addEventListener('pointercancel', () => { down = null; });
+
+// ------------------------------------------------------------------ caption buttons, corner buttons, menu
+K.onAct((act, b) => {
+  if (act === 'close') { if (tour >= 0) endTour(); else release(); return true; }
+  if (act === 'prev') tourGo(tour - 1);
+  else if (act === 'next') tourGo(tour === M.TOUR.length - 1 ? 0 : tour + 1);
+  else if (act === 'curve') {
+    const c = K.cap.querySelector('.mx-curve');
+    if (c) c.remove(); else b.insertAdjacentHTML('beforebegin', CURVE);
+    b.setAttribute('aria-expanded', String(!c));
+  }
+});
+K.escape = () => { if (tour >= 0) endTour(); else if (who >= 0 || note) release(); else return false; return true; };
+K.go([{ label: 'Why?', click: startTour }, { label: 'Tasks', primary: true, click: startTasks }]);
+K.menu([
+  ['Bonds', () => S.bonds, () => $('#mBonds').click()],
+  ['Slow motion', () => S.slow, () => $('#mSlow').click()],
+  // not a switch: it puts the box back to how it was at the start, and ends whatever was running
+  ['Start again as ice', () => false, () => { if (R.state()) R.end(); endTour(); release(); $('#mReset').click(); K.closeMenu(); }]
+]);
+
+// ------------------------------------------------------------------ every frame
+K.frame((now, w, h) => {
+  makeRoom(h); drawHeat(now); drawRead(); watchPhase();
+  if (who >= 0 && M.st[who] !== whoSt) capMol();                        // the molecule being followed has just changed what it does
+  taskWatch(now); drawCurve();
+  // the default distance follows the shape of the window until the learner zooms
+  const f = fitNow();
+  if (Math.abs(f - fit) > 0.01) { if (M.cam.tzoom === fit) M.cam.tzoom = f; fit = f; }
+  // the line to a molecule in the steam (see molAt)
+  const free = lead >= 0 && !K.cap.hidden && !K.narrow && K.box.placed && M.st[lead] === 2;
+  K.el.classList.toggle('mx-free', free);
+  if (free) M.toScreen(M.pos(lead, MP), A);
+  if (!free || !A.ok) { own.style.display = 'none'; return; }
+  const bx = K.box, ex = A.x < bx.x + bx.w / 2 ? bx.x : bx.x + bx.w, ey = clamp(A.y, bx.y + 22, bx.y + bx.h - 22);
+  own.style.display = 'block';
+  own.firstElementChild.setAttribute('d', `M${A.x.toFixed(1)} ${A.y.toFixed(1)}L${ex.toFixed(1)} ${ey.toFixed(1)}`);
+  own.lastElementChild.setAttribute('cx', A.x.toFixed(1)); own.lastElementChild.setAttribute('cy', A.y.toFixed(1));
+});
+
+// ------------------------------------------------------------------ switching the look on and off
+// a little further back than the classic page, so the knob and the thermometer have room under and over the box
+const fitNow = () => clamp(Math.max(8.5 / (FOV_T * M.cam.dist), tight), 1, 1.6);
+let newHint = false;
+function enter() {
+  if (!M.ready()) { setTimeout(() => { if (LAB.focus && LAB.active === 'matter') enter(); }, 120); return; }
+  if (K.on) return;
+  K.enter();
+  if (S.mode !== 'explore') M.setMode('explore');
+  who = lead = tour = -1; note = ''; used = false; seen = {}; lastPhase = M.phase(); lift = tight = 0;
+  M.follow(0, false);
+  fit = fitNow();
+  if (M.cam.tzoom === 1) M.cam.tzoom = fit;
+  if (!S.touched) { hint.textContent = HINT_NEW; newHint = true; }
+}
+function leave() {
+  if (!K.on) return;
+  if (tour >= 0) endTour();
+  K.leave(); release();
+  K.el.classList.remove('mx-free'); canvas.classList.remove('pointing');
+  lift = 0; M.tgt.y = BASE_Y;
+  if (M.cam.tzoom === fit) M.cam.tzoom = 1;
+  if (newHint) { hint.textContent = HINT_OLD; newHint = false; }
+  if (!S.touched) hint.classList.remove('gone');
+}
+LAB.look.matter = v => (v ? enter() : leave());
+if (LAB.active === 'matter') LAB.look.matter(LAB.focus);
+
+window.matterFocus = { K, tasks: R, LIST, tap, follow, release, setPower, startTour, endTour, tourGo, startTasks, heatAt, readAt,
+  run(n, each) { for (let i = 0; i < (n || 1); i++) { M.step(); if (!each || i % each === 0 || i === n - 1) K.layout(); } },
+  state: () => ({ on: K.on, who, lead, tour, note, lift, used, fit }) };
 })();
 
 </script>
@@ -5720,6 +6948,7 @@ const TASKS = [
 // ------------------------------------------------------------------ state
 const S = { L: 0, R: 1, move: 'together', speed: 5, t: 0, d: 0, run: true, names: true, sea: true, quakes: true, mode: 'explore', tour: 0, quiz: null, touched: false, peak: 0, deep: 0 };
 let M = build(S.L, S.R, S.move, 0), dirty = true;
+let ui = null;                                                           // the model-first look (focus-plates.js) plugs in here: { glow(), arrows }
 
 // ------------------------------------------------------------------ 3D
 const NX = 160, NZ = 48, VX = NX + 1, VZ = NZ + 1, DX = 2 * X / NX;
@@ -5730,14 +6959,15 @@ const rgb = v => [(v >> 16 & 255) / 255, (v >> 8 & 255) / 255, (v & 255) / 255],
 const COL = { land: 0xc9a874, ocean: 0x55616d, fresh: 0x6b7885, stripe: 0x48545f, lith: 0x8a6248, soft0: 0xe8903f, soft1: 0xc4501e, water0: 0x6cb6e6, water1: 0x2a6ba6 };
 const CRUST = [COL.ocean, COL.land, COL.fresh];
 const PAL = { green: rgb(0x7fa85a), dry: rgb(0xa39063), rock: rgb(0x8c857f), snow: rgb(0xf5f7f9), sand: rgb(0xcdbf93), mud: rgb(0x707c80),
-  basalt: rgb(0x56626e), newA: rgb(0x48545f), newB: rgb(0x6b7885), ash: rgb(0x5b4c47), hot: rgb(0xff7a2e) };
+  basalt: rgb(0x56626e), newA: rgb(0x48545f), newB: rgb(0x6b7885), ash: rgb(0x5b4c47), hot: rgb(0xff7a2e), glow: rgb(0xffc233) };
 const softAt = y => { const t = clamp((-1 - y) / (-1 - YB), 0, 1), a = rgb(COL.soft0), b = rgb(COL.soft1); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; };
 const waterAt = y => { const t = clamp(-y / 2.6, 0, 1), a = rgb(COL.water0), b = rgb(COL.water1); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; };
 
 let renderer, scene, camera, cam, tgt, started = false;
 const tPos = new Float32Array(VX * VZ * 3), tCol = new Float32Array(VX * VZ * 3);
 let terrain, sides = [], water, faceTex, fctx, flagObj = [], arrowObj = [], ribbons = [], ventObj = [], puffs, labels = [], clock = 0;
-const cT = new Int8Array(VX), cS = new Int8Array(VX), cM = new Float32Array(VX), cZ = new Float32Array(VX), cHot = new Float32Array(VX);
+const cT = new Int8Array(VX), cS = new Int8Array(VX), cM = new Float32Array(VX), cZ = new Float32Array(VX), cHot = new Float32Array(VX), cG = new Float32Array(VX);
+const faces = [];
 const fTop = new Float32Array(VX), fMo = new Float32Array(VX), fLi = new Float32Array(VX), fFo = new Float32Array(VX);
 const CW = 1600, CH = Math.round(CW * (YT - YB) / (2 * X)), PX = CW / (2 * X);
 const fx = x => (x + X) * PX, fy = y => (YT - y) * PX;
@@ -5759,12 +6989,13 @@ function init() {
   tg.setIndex(idx); tg.setAttribute('position', new THREE.BufferAttribute(tPos, 3)); tg.setAttribute('color', new THREE.BufferAttribute(tCol, 3));
   terrain = new THREE.Mesh(tg, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 }));
   terrain.frustumCulled = false; scene.add(terrain);
+  tg.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, -1.5, 0), 14);   // for picking: the ground changes shape, so its sphere is set by hand
 
   // the cut faces at the front and the back share one drawing
   const cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; fctx = cv.getContext('2d');
   faceTex = new THREE.CanvasTexture(cv); faceTex.minFilter = THREE.LinearFilter; faceTex.generateMipmaps = false;
   const fm = new THREE.MeshBasicMaterial({ map: faceTex, alphaTest: 0.5, side: THREE.DoubleSide });
-  for (const z of [HW, -HW]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(2 * X, YT - YB), fm); m.position.set(0, (YT + YB) / 2, z); scene.add(m); }
+  for (const z of [HW, -HW]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(2 * X, YT - YB), fm); m.position.set(0, (YT + YB) / 2, z); scene.add(m); faces.push(m); }
   // the two ends: crust, plate, soft mantle and sea as four bands
   for (const x of [-X, X]) {
     const n = VZ * 8, g = new THREE.BufferGeometry(), id = [], o = { x, pos: new Float32Array(n * 3), col: new Float32Array(n * 3) };
@@ -5825,11 +7056,13 @@ function paint(k, x, z, y, i) {
     if (cHot[i] > 0) mixTo(PAL.hot, cHot[i]);
   }
   if (cone > 0.82) mixTo(PAL.hot, Math.min(1, (cone - 0.82) * 6));
+  if (cG[i] > 0) mixTo(PAL.glow, cG[i]);                                 // the strip of ground a caption is talking about
   const s = 0.95 + 0.05 * n;
   tCol[k] = pr * s; tCol[k + 1] = pg * s; tCol[k + 2] = pb * s;
 }
 function updateTerrain() {
-  for (let i = 0; i < VX; i++) { const x = xs[i]; cT[i] = M.col(x).t; cM[i] = M.mat(x); cZ[i] = M.zoff ? M.zoff(x) : 0; cS[i] = M.stripe ? M.stripe(x) : 0; cHot[i] = M.hot ? M.hot(x) : 0; }
+  const glow = ui && ui.glow ? ui.glow() : null;
+  for (let i = 0; i < VX; i++) { const x = xs[i]; cG[i] = glow ? glow(x) : 0; cT[i] = M.col(x).t; cM[i] = M.mat(x); cZ[i] = M.zoff ? M.zoff(x) : 0; cS[i] = M.stripe ? M.stripe(x) : 0; cHot[i] = M.hot ? M.hot(x) : 0; }
   let hi = -1e9, lo = 1e9, k = 0;
   for (let j = 0; j < VZ; j++) for (let i = 0; i < VX; i++, k += 3) {
     const x = xs[i], z = zs[j], y = M.h(x, z);
@@ -6001,7 +7234,7 @@ function updateProps() {
     o.g.position.set(f.x, y, f.z); o.pole.scale.y = len; o.pole.position.y = len / 2; o.cloth.position.y = len;
   });
   arrowObj.forEach((m, i) => {
-    const a = M.arrows[i]; m.visible = !!a; if (!a) return;
+    const a = M.arrows[i]; m.visible = !!a && !(ui && ui.arrows === false); if (!a) return;
     let y = 0; for (let k = -2; k <= 2; k++) y = Math.max(y, M.h(a.x + a.dx * k * 0.45, a.z + a.dz * k * 0.45));
     m.userData = { x: a.x, y: y + 0.45, z: a.z, dx: a.dx, dz: a.dz }; m.rotation.z = Math.atan2(-a.dz, a.dx);
   });
@@ -6048,6 +7281,27 @@ function updateTags() {
     n++;
   }
   for (let i = n; i < tagPool.length; i++) if (!tagPool[i].hidden) tagPool[i].hidden = true;
+}
+
+// for the model-first look: where a point of the model is in the stage, and what a tap lands on (the ground, or a cut face)
+function toScreen(p, out) {
+  const st = $('#pStage');
+  V3.set(p.x, p.y, p.z).project(camera);
+  out.x = (V3.x * 0.5 + 0.5) * st.clientWidth; out.y = (-V3.y * 0.5 + 0.5) * st.clientHeight; out.ok = V3.z < 1;
+  return out;
+}
+let RC, ND;
+function pickAt(cx, cy) {
+  if (!renderer) return null;
+  if (!RC) { RC = new THREE.Raycaster(); ND = new THREE.Vector2(); }
+  const r = renderer.domElement.getBoundingClientRect();
+  RC.setFromCamera(ND.set((cx - r.left) / r.width * 2 - 1, 1 - (cy - r.top) / r.height * 2), camera);
+  for (const hit of RC.intersectObjects([terrain, faces[0], faces[1]])) {
+    const p = hit.point, top = hit.object === terrain;
+    if (top || p.y < M.h(p.x, p.z > 0 ? HW : -HW)) return { x: p.x, y: p.y, z: p.z, top };
+    if (S.sea && p.y < 0) return { x: p.x, y: p.y, z: p.z, top: true };   // the sea, seen through its cut edge; higher up the face is see-through
+  }
+  return null;
 }
 
 function refresh() {
@@ -6268,9 +7522,625 @@ LAB.on.plates = () => {
 if (LAB.active === 'plates') LAB.on.plates();
 
 // test hooks
-window.platesLab = { S, TASKS, TOUR, build, set, setMode, refresh, get M() { return M; }, get cam() { return cam; },
+window.platesLab = { S, TASKS, TOUR, INFO, build, set, setMode, refresh, get M() { return M; }, get cam() { return cam; },
+  peakLine, fmt, toScreen, pick: pickAt, ready: () => started && !!renderer, get labels() { return labels; }, get tgt() { return tgt; },
+  setUi: u => { ui = u || null; dirty = true; },
   redraw: () => { dirty = true; },
   step: () => { const n = performance.now(); last = n - 16; const raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; try { tick(n); } finally { window.requestAnimationFrame = raf; } } };
+})();
+
+</script>
+<script>
+/* Moving plates with the model-first look (the default for #plates; #plates-classic is the earlier page). The block fills
+   the window and everything that can be changed sits on it: tap a plate to switch it between ocean and continent, drag one
+   of the two arrows to choose how the plates move, and scrub the time in the pill under the block. The only text is one
+   caption, tied to the thing it talks about, which also lights up on the ground. Same model as the classic page: everything
+   goes through window.platesLab (plates.js). Built on fxkit.js. */
+(function () {
+'use strict';
+const P = window.platesLab, LAB = window.LAB, FX = window.FX;
+if (!P || !FX || !LAB) return;
+const root = document.getElementById('platesApp'), stage = document.getElementById('pStage'), canvas = document.getElementById('pGl');
+const S = P.S, INFO = P.INFO, clamp = FX.clamp, esc = FX.esc;
+const HW = 4, YB = -6.5, T_MAX = 30, TGT_Y = -1.9;                        // the block, as plates.js builds it
+const AX = 6, AZ = 1.3;                                                  // where the arrows lie on the plates
+const MOVES = ['together', 'apart', 'past'], MOVE_NAME = { together: 'Push together', apart: 'Pull apart', past: 'Slide past' };
+const HINT = 'Tap a plate to change it · drag an arrow to move the plates', HINT_CLASSIC = 'Drag to turn · scroll or pinch to zoom';
+
+const K = FX.create({ name: 'plates', root, stage, toScreen: P.toScreen, active: () => LAB.active === 'plates' && P.ready() });
+const A = { x: 0, y: 0, ok: false }, B = { x: 0, y: 0, ok: false }, Q = { x: 0, y: 0, z: 0 };
+const el = (tag, cls, html) => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html || ''; K.el.insertBefore(e, K.cap); return e; };
+const NOI = s => `<span data-noi18n aria-hidden="true">${s}</span>`;
+
+// ------------------------------------------------------------------ what the captions say
+// what a thing is, in one line; why it forms here comes from the model's own texts (INFO), picked by `why`
+const FEAT = {
+  'fold mountains': { is: 'Mountains made of crust that was squeezed, folded and piled up.', why: st => (st === 'high' ? 'high' : 'crumple') },
+  'root of the range': { is: 'The part of a mountain range that reaches down into the mantle, like the part of an iceberg under the water.', why: () => 'high' },
+  'deep-sea trench': { is: 'A long, narrow valley in the sea floor. The deepest places of the oceans are trenches like this.', why: () => 'dive' },
+  'volcanoes': { is: 'Mountains built by magma that comes up from deep below.', why: st => (st === 'isl' ? 'isl' : 'volc') },
+  'magma': { is: 'Molten rock. It is lighter than the solid rock around it, so it rises.', why: () => 'volc' },
+  'sinking plate': { is: 'The edge of the ocean plate on its way down into the mantle. It is denser than the plate above it.', why: () => 'dive' },
+  'rift valley': { is: 'A long valley where a continent is being pulled apart.', why: st => (st === 'flood' ? 'flood' : 'rift') },
+  'mid-ocean ridge': { is: 'An underwater mountain range where new sea floor is made.', why: () => 'ocean' },
+  'new sea floor': { is: 'Crust that hardened from magma in the gap. The stripes show its age: the youngest strip is in the middle.', why: () => 'ocean' },
+  'rising hot mantle': { is: 'Hot mantle rock that wells up where the plates part. Near the top, part of it melts into magma.', why: st => (st === 'rift' || st === 'flood' ? st : 'ocean') },
+  'fault': { is: 'A break in the crust along which two plates move past each other.', why: () => 'slide' },
+  'oceanic crust': { is: 'Thin, dark and dense: about 7 km of heavy rock. When plates are pushed together, this is the kind that dives.' },
+  'continental crust': { is: 'Thick and light: 35 km or more of rock that floats high on the mantle, like cork on water. It is too light to sink.' },
+  'solid mantle (part of the plate)': { is: 'The cold, stiff top of the mantle. It moves together with the crust above it: the two make up the plate, about 100 km thick.' },
+  'soft, slowly flowing mantle': { is: 'Solid rock, but so hot that it creeps a few centimetres a year, like very thick honey. The plates ride on it.' }
+};
+// the model's opening lines tell you to press a button of the classic page; here time runs by itself
+const START = {
+  collide: 'Both plates carry thick, light continental crust. Watch what happens when they are pushed together.',
+  subL: 'Oceanic crust is thin but heavy. Continental crust is thick but light. Watch which one goes down.',
+  subO: INFO.subO.text.start,
+  spreadO: 'Watch the gap between the two plates.', spreadM: 'Watch the gap between the two plates.',
+  spreadL: 'Both plates are continents. Watch what happens when they are pulled apart.',
+  slide: 'The yellow line runs straight across both plates. Watch what happens to it.'
+};
+const stageNow = () => { const M = P.M; return M.info === 'subO' && M.stage === 'volc' && S.peak > 0 ? 'isl' : M.stage; };
+
+// ------------------------------------------------------------------ where things are on the model
+const ground = (x, z) => Math.max(P.M.h(x, z), S.sea ? 0 : -9);
+const hasLabel = key => P.M.labels.some(l => l.t === key);
+function mainFeat() {                                                     // the thing that is forming at the boundary right now
+  const M = P.M;
+  if (M.kind === 'subduct') return hasLabel('volcanoes') ? 'volcanoes' : 'deep-sea trench';
+  if (M.kind === 'slide') return 'fault';
+  const l = M.labels.find(l => !l.face);
+  return l ? l.t : '';
+}
+function featPoint(key) {
+  for (const l of P.labels) if (l.t === key) { Q.x = l.x; Q.y = l.face ? l.y : P.M.h(l.x, l.z); Q.z = l.face ? HW : l.z; return Q; }
+  return null;
+}
+// the layers run the whole length of the cut face; point at them away from the ends, so that the caption has room beside the spot
+function layerPoint(key, x) {
+  const top = P.M.h(x, HW), c = P.M.col(x), moho = Math.min(c.moho, top - 0.02), lith = Math.min(c.lith, moho - 0.02);
+  Q.x = x; Q.z = HW; Q.y = key.includes('crust') ? (top + moho) / 2 : key.startsWith('solid') ? (moho + lith) / 2 : Math.min(lith - 0.9, -5.2);
+  return Q;
+}
+function meetPoint() { const M = P.M, x = M.bounds.length === 1 ? M.bounds[0] : 0; Q.x = x; Q.y = ground(x, 0.6); Q.z = 0.6; return Q; }
+// the strip of ground a thing takes up: [middle, half width], for lighting it up and for taps
+function zone(key) {
+  const M = P.M, l = M.labels.find(l => l.t === key && !l.face);
+  switch (key) {
+    case 'fold mountains': return l ? [l.x, 0.85 * (1.2 + 0.2 * S.d)] : null;
+    case 'deep-sea trench': return M.kind === 'subduct' ? [M.bounds[0], 0.55] : null;
+    case 'volcanoes': return l ? [l.x - 0.1 * Math.sign(l.x), 0.95] : null;
+    case 'rift valley': return l ? [0, 1.2] : null;
+    case 'mid-ocean ridge': return l ? [0, 0.45] : null;
+    case 'new sea floor': return M.newFloor > 200 ? [0, M.newFloor / 400] : null;
+    case 'fault': return M.kind === 'slide' ? [0, 0.32] : null;
+  }
+  return null;
+}
+const inZone = (key, x) => { const z = zone(key); return !!z && Math.abs(x - z[0]) < z[1]; };
+function featTop(x, z) {
+  const M = P.M;
+  if (M.kind === 'subduct') { if (M.volcanoes && M.cone(x, z) > 0.1) return 'volcanoes'; return inZone('deep-sea trench', x) ? 'deep-sea trench' : ''; }
+  for (const k of ['fold mountains', 'rift valley', 'mid-ocean ridge', 'new sea floor', 'fault']) if (inZone(k, x)) return k;
+  return '';
+}
+function featFace(x, y) {
+  const M = P.M, c = M.col(x), moho = c.moho, lith = c.lith, kind = c.t;
+  for (const m of M.magma) if (m.rx && m.a > 0.3 && Math.pow((x - m.x) / m.rx, 2) + Math.pow((y - m.y) / m.ry, 2) < 1.4) return M.kind === 'spread' ? 'rising hot mantle' : 'magma';
+  if (M.slab && y < lith) {                                               // under the upper plate: is this the plate that went down?
+    let top = null;
+    for (const p of M.slab.top) if (Math.abs(p[0] - x) < 0.06) { top = p[1]; break; }
+    if (top !== null && y < top + 0.05 && y > top - 3) return 'sinking plate';
+  }
+  if (y > moho) return kind === 2 ? 'new sea floor' : kind === 0 ? 'oceanic crust' : M.kind === 'collide' && S.d > 1.2 && y < -2.5 ? 'root of the range' : 'continental crust';
+  return y > lith ? 'solid mantle (part of the plate)' : 'soft, slowly flowing mantle';
+}
+const tagBox = document.getElementById('pLabels');
+function tagAt(cx, cy) {                                                  // the name tags belong to plates.js; a tap on one counts as a tap on the thing
+  if (!S.names) return '';
+  for (const t of tagBox.children) {
+    if (t.hidden) continue;
+    const r = t.getBoundingClientRect();
+    if (cx > r.left - 4 && cx < r.right + 4 && cy > r.top - 4 && cy < r.bottom + 4) return t._t || '';
+  }
+  return '';
+}
+function whatAt(cx, cy) {
+  const tag = tagAt(cx, cy), hit = P.pick(cx, cy);
+  if (!hit) return tag ? { tag, feat: tag } : null;
+  return { x: hit.x, y: hit.y, z: hit.z, top: hit.top, side: hit.x < 0 ? 'L' : 'R', tag, feat: tag || (hit.top ? featTop(hit.x, hit.z) : featFace(hit.x, hit.y)) };
+}
+
+// ------------------------------------------------------------------ what lights up: a strip of the ground and the name tags
+let hots = [], hotKey = '';
+const ui = {
+  arrows: false,                                                          // this look draws its own arrows, which can be dragged
+  glow() {
+    let z = null;
+    for (const k of hots) if ((z = zone(k))) break;
+    if (!z) return null;
+    const c = z[0], w = z[1];
+    return x => { const u = Math.abs(x - c) / w; return u < 1 ? 0.45 * (1 - u * u * u) : 0; };
+  }
+};
+function setHot(list) {
+  const key = list.join();
+  if (key === hotKey) return;
+  hots = list; hotKey = key; P.redraw();
+}
+
+// ------------------------------------------------------------------ the caption while exploring
+let cur = null;                                                           // { feat, at } a thing that was tapped, or { now: true } what is forming
+const moved = () => P.fmt(Math.round(S.d * 20) * 10) + ' km';
+const years = () => { const t = Math.round(S.t); return t === 1 ? '1 million year' : t + ' million years'; };
+const factsHtml = () => `<div class="fx-long" hidden><dl class="facts">
+    <div><dt>Time</dt><dd data-f="time"></dd></div><div><dt>The plates have moved</dt><dd data-f="moved"></dd></div>
+    <div><dt>Highest point</dt><dd data-f="high"></dd></div><div><dt>Deepest point</dt><dd data-f="low"></dd></div></dl>
+    <p class="note" data-f="line"></p></div><button type="button" class="fx-link" data-act="more" aria-expanded="false">More</button>`;
+const realHtml = () => `<p class="fact fp-real"><b>In the real world</b> <span>${esc(INFO[P.M.info].real)}</span></p>`;
+function capSig() {
+  if (!cur) return '';
+  const st = stageNow(), F = cur.feat && FEAT[cur.feat];
+  return cur.now ? P.M.info + '/' + st : cur.feat + '/' + (F && F.why ? P.M.info + '/' + F.why(st) : '');
+}
+function capDraw() {
+  const I = INFO[P.M.info], st = stageNow(), open = !!K.cap.querySelector('.fx-long:not([hidden])');
+  let html, at;
+  if (cur.now) {
+    html = `<p class="kicker">Happening now</p><h2>${esc(I.title)}</h2><p>${esc(st === 'start' ? START[P.M.info] : I.text[st] || '')}</p>${realHtml()}${factsHtml()}`;
+    at = () => featPoint(mainFeat()) || meetPoint();
+  } else {
+    const key = cur.feat, F = FEAT[key], why = F.why ? I.text[F.why(st)] : '', p = cur.at;
+    html = `<p class="kicker">${esc(F.why ? I.title : 'Inside the Earth')}</p><h2 class="fp-name">${esc(key)}</h2><p class="does">${esc(F.is)}</p>` +
+      (why ? `<p>${esc(why)}</p>${realHtml()}${factsHtml()}` : '');
+    const x = clamp(p ? p.x : (P.labels.find(l => l.t === key) || { x: 0 }).x, -6.2, 6.2);
+    at = F.why ? () => featPoint(key) || p || meetPoint() : () => layerPoint(key, x);
+  }
+  cur.sig = capSig();
+  K.show(html, at);
+  if (open) more(true);
+  facts();
+}
+function more(open) {
+  const long = K.cap.querySelector('.fx-long'), b = K.cap.querySelector('[data-act="more"]');
+  if (!long) return;
+  long.hidden = !open; b.textContent = open ? 'Less' : 'More'; b.setAttribute('aria-expanded', String(open));
+}
+function facts() {                                                        // the numbers in an open caption keep up with the model
+  if (K.cap.hidden) return;
+  for (const e of K.cap.querySelectorAll('[data-f]')) {
+    const k = e.dataset.f, t = k === 'time' ? years() : k === 'moved' ? moved() : k === 'high' ? P.fmt(S.peak) + ' m' : k === 'low' ? P.fmt(S.deep) + ' m' : P.peakLine(S.peak);
+    if (e._t !== t) { e._t = t; e.textContent = t; }
+  }
+}
+function showFeat(key, at) { if (!FEAT[key]) return; cur = { feat: key, at: at ? { x: at.x, y: at.y, z: at.z } : null }; K.unplace(); capDraw(); }
+function showNow(side) {
+  cur = { now: true };
+  if (side) K.box.side = side;                                            // the caption goes to the far side of what was just touched
+  K.unplace(); capDraw();
+}
+function closeCap() { cur = null; K.hide(); }
+
+// ------------------------------------------------------------------ changing the model
+const needs = what => { const t = R.state(); return !t ? !tour : !t.end && !t.solved && (' ' + K.el.dataset.need + ' ').includes(' ' + what + ' '); };
+function hintGone() { if (!S.touched) { S.touched = true; document.getElementById('pHint').classList.add('gone'); } }
+// plates or movement: time starts again and runs, as on the classic page; side is the plate that was touched
+function change(cfg, side) {
+  hintGone(); K.closeMenu();
+  P.set(cfg, 0, true); P.refresh();
+  if (R.state()) { base = 0; touched = true; hush(); }
+  else if (!tour) showNow(side === 'L' ? 1 : side === 'R' ? -1 : 0);
+}
+const flip = side => change(side === 'L' ? { L: 1 - S.L } : { R: 1 - S.R }, side);
+function setSpeed(v) {
+  v = clamp(v, 2, 10); hintGone();
+  if (v !== S.speed) { P.set({ speed: v }); touched = true; }
+  word(speedWord, v <= 3 ? 'a slow plate' : v <= 6 ? 'about as fast as fingernails grow' : 'a fast plate');
+}
+const timers = new Map();
+function word(node, text) {                                               // a word that shows for a moment next to a control
+  node.textContent = text; node.classList.add('on');
+  clearTimeout(timers.get(node)); timers.set(node, setTimeout(() => node.classList.remove('on'), 2600));
+}
+function restart() {                                                      // the menu: back to how the page opens
+  if (R.state()) { setup(TASKS[R.state().i]); hush(); return; }
+  if (tour) { tourGo(ti); return; }
+  closeCap();
+  P.set({ L: 0, R: 1, move: 'together', speed: 5 }, 0, true);
+  Object.assign(P.cam, { tth: 0.5, tph: 0.4, tzoom: 1 });
+}
+
+// ------------------------------------------------------------------ on the model: the two plates
+const chips = ['L', 'R'].map(side => {
+  const b = el('button', 'chip fp-plate', `<span></span>${NOI('&#8644;')}`);
+  b.type = 'button'; b.dataset.side = side;
+  b.addEventListener('click', () => { if (needs('plates')) flip(side); });
+  const sx = side === 'L' ? -1 : 1;
+  K.place(b, () => { const z = Math.cos(P.cam.th) >= 0 ? -HW : HW; Q.x = sx * 6.4; Q.y = ground(Q.x, z); Q.z = z; return Q; }, { ay: -100, dy: -9, pad: 6, hw: 56, hh: -13 });   // hh below zero: it stands above its point, so the kit's overlap test looks at its middle
+  return b;
+});
+function syncChips() {
+  chips.forEach((b, i) => {
+    const land = i ? S.R : S.L, t = land ? 'Continent' : 'Ocean';
+    if (b._t !== t) { b._t = t; b.firstElementChild.textContent = t; b.classList.toggle('land', !!land); b.classList.toggle('sea', !land); }
+  });
+}
+
+// ------------------------------------------------------------------ on the model: the arrows (movement) and their speed
+// The arrows are drawn here, not in the 3D scene, so that they can be grabbed: each is the outline of a flat arrow lying on its plate.
+const SHAPE = [[-0.9, -0.14], [0.25, -0.14], [0.25, -0.36], [0.9, 0], [0.25, 0.36], [0.25, 0.14], [-0.9, 0.14]];
+const svg = el('div', 'fp-arrows', `<svg>${[0, 1].map(() => '<g class="fp-arrow" role="button" tabindex="0" aria-label="Movement"><circle class="hit" r="30"></circle><polygon></polygon></g>').join('')}</svg>`);
+const moveWord = el('span', 'fx-word fp-word', '');
+let drag = null, wordAt = -1;
+const arrows = [...svg.querySelectorAll('g')].map((g, i) => {
+  const a = { g, side: i ? 1 : -1, hit: g.firstElementChild, shape: g.lastElementChild, x: 0, y: 0 };
+  g.addEventListener('pointerdown', e => {
+    if (!needs('move')) return;
+    e.preventDefault(); try { g.setPointerCapture(e.pointerId); } catch (err) {}
+    drag = { id: e.pointerId, a, x: e.clientX, y: e.clientY, cand: S.move, far: false };
+    hintGone(); K.closeMenu();
+  });
+  g.addEventListener('pointermove', e => {
+    if (!drag || drag.id !== e.pointerId) return;
+    const vx = e.clientX - drag.x, vy = e.clientY - drag.y;
+    if (Math.hypot(vx, vy) < 12) { if (drag.far) drag.cand = S.move; return; }
+    // which way on the ground is the drag closest to: across the boundary (x) or along it (z)?
+    const c = centre(a);
+    P.toScreen(c, A); P.toScreen({ x: c.x + 1, y: c.y, z: c.z }, B); const xx = B.x - A.x, xy = B.y - A.y, xl = Math.hypot(xx, xy) || 1;
+    P.toScreen({ x: c.x, y: c.y, z: c.z + 1 }, B); const zx = B.x - A.x, zy = B.y - A.y, zl = Math.hypot(zx, zy) || 1;
+    const ax = (vx * xx + vy * xy) / xl, az = (vx * zx + vy * zy) / zl;
+    drag.far = true; drag.cand = Math.abs(ax) >= Math.abs(az) ? (ax * a.side < 0 ? 'together' : 'apart') : 'past';
+    wordAt = i; word(moveWord, MOVE_NAME[drag.cand]);
+  });
+  const up = e => {
+    if (!drag || drag.id !== e.pointerId) return;
+    const d = drag; drag = null;
+    if (e.type === 'pointercancel') return;
+    setMove(d.far ? d.cand : MOVES[(MOVES.indexOf(S.move) + 1) % 3], a);   // a tap goes on to the next kind of movement
+  };
+  g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
+  g.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && needs('move')) { e.preventDefault(); setMove(MOVES[(MOVES.indexOf(S.move) + 1) % 3], a); } });
+  return a;
+});
+function setMove(move, a) {
+  wordAt = arrows.indexOf(a); word(moveWord, MOVE_NAME[move]);
+  if (move !== S.move) change({ move }, a.side < 0 ? 'L' : 'R');
+}
+const C3 = { x: 0, y: 0, z: 0 };
+function centre(a) {
+  const M = P.M, x = a.side * AX;
+  let y = 0;
+  for (let k = -2; k <= 2; k++) y = Math.max(y, M.h(x + k * 0.45, AZ), M.h(x, AZ + k * 0.45));
+  C3.x = x; C3.y = y + 0.4; C3.z = AZ; return C3;
+}
+function drawArrows(now) {
+  const move = drag ? drag.cand : S.move, k = (K.narrow ? 1.6 : 1) * (0.8 + 0.045 * S.speed);
+  const sl = S.run && !drag ? ((now * 0.0009) % 1) * 0.7 - 0.35 : 0;      // while time runs the arrows keep sliding their way
+  const live = needs('move');
+  for (const a of arrows) {
+    const c = centre(a), cx = c.x, cy = c.y, cz = c.z;
+    const dx = move === 'together' ? -a.side : move === 'apart' ? a.side : 0, dz = move === 'past' ? -a.side : 0;
+    let pts = '';
+    for (const [u, v] of SHAPE) {
+      const s = u * k + sl, t = v * k;
+      P.toScreen({ x: cx + s * dx - t * dz, y: cy, z: cz + s * dz + t * dx }, A);
+      pts += A.x.toFixed(1) + ',' + A.y.toFixed(1) + ' ';
+    }
+    a.shape.setAttribute('points', pts);
+    P.toScreen({ x: cx, y: cy, z: cz }, A); a.x = A.x; a.y = A.y;
+    a.hit.setAttribute('cx', A.x.toFixed(1)); a.hit.setAttribute('cy', A.y.toFixed(1));
+    // an arrow the caption has landed on steps aside, like everything else the kit keeps on the model
+    const b = K.box, under = !K.cap.hidden && !K.narrow && A.x > b.x - 20 && A.x < b.x + b.w + 20 && A.y > b.y - 16 && A.y < b.y + b.h + 16;
+    a.g.classList.toggle('under', under && !(drag && drag.a === a));
+    a.g.classList.toggle('drag', !!drag && drag.a === a);
+    a.g.classList.toggle('fixed', !live);
+    if (a.g.tabIndex !== (live ? 0 : -1)) a.g.tabIndex = live ? 0 : -1;
+  }
+}
+K.place(moveWord, () => { const a = arrows[wordAt]; return a ? centre(a) : null; }, { dy: -34, pad: 6, hw: 50 });
+
+const speed = el('div', 'fp-pill fp-speed', `<button type="button" aria-label="Slower">${NOI('&minus;')}</button><b></b><button type="button" aria-label="Faster">${NOI('+')}</button><span class="fx-word"></span>`);
+speed.setAttribute('role', 'group'); speed.setAttribute('aria-label', 'Speed of the plates');
+const speedNum = speed.querySelector('b'), speedWord = speed.querySelector('.fx-word');
+speed.firstElementChild.addEventListener('click', () => setSpeed(S.speed - 1));
+speed.children[2].addEventListener('click', () => setSpeed(S.speed + 1));
+// above the far edge, in the middle, and above the highest ground so that no mountain stands in front of it
+const speedAt = K.place(speed, () => { const z = Math.cos(P.cam.th) >= 0 ? -HW : HW; Q.x = 0; Q.y = Math.max(ground(0, z), S.peak / 4000); Q.z = z; return Q; }, { ay: -100, dy: -12, pad: 6, hw: 76, hh: -17 });
+
+// ------------------------------------------------------------------ under the block: time
+const time = el('div', 'fp-pill fp-time', `<button type="button" class="fp-play" aria-label="Pause"><i aria-hidden="true"></i></button>
+  <input type="range" min="0" max="${T_MAX}" step="0.1" value="0" aria-label="Time"><span class="fp-clock"></span>
+  <button type="button" class="fp-again" aria-label="Start again">${NOI('&#8634;')}</button>`);
+time.setAttribute('role', 'group'); time.setAttribute('aria-label', 'Time');
+const play = time.querySelector('.fp-play'), scrub = time.querySelector('input'), clock = time.querySelector('.fp-clock');
+play.addEventListener('click', () => { hintGone(); if (!S.run && S.t >= T_MAX) P.set({}, 0, true); else P.set({}, undefined, !S.run); });
+scrub.addEventListener('input', () => { hintGone(); P.set({}, +scrub.value, false); });
+time.querySelector('.fp-again').addEventListener('click', () => { hintGone(); P.set({}, 0, true); });
+const timeAt = K.place(time, () => { Q.x = 0; Q.y = YB; Q.z = 0; return Q; }, { ay: -100, dy: 54, pad: 6, hw: 150, hh: -21 });
+function syncTime(w) {
+  if (play._on !== S.run) { play._on = S.run; play.classList.toggle('on', S.run); play.setAttribute('aria-label', S.run ? 'Pause' : 'Play'); }
+  if (+scrub.value !== S.t) scrub.value = S.t;
+  const t = years(); if (clock._t !== t) { clock._t = t; clock.textContent = t; }
+  if (speedNum._v !== S.speed) { speedNum._v = S.speed; speedNum.textContent = S.speed + ' cm a year'; }
+  speedAt.dy = K.narrow ? -50 : -12;                                      // on a phone there is no room between the two chips: one row up
+  // just under the lowest corner of the block that is near the middle of the window
+  P.toScreen({ x: 0, y: YB, z: 0 }, A);
+  let low = A.y; const y0 = A.y;
+  for (const x of [-3.4, 3.4]) for (const z of [-HW, HW]) { P.toScreen({ x, y: YB, z }, A); low = Math.max(low, A.y); }
+  timeAt.dy = low - y0 + 10 + (time.offsetHeight || 42); timeAt.hw = Math.min(time.offsetWidth / 2 || 150, w / 2 - 8);   // dy to its lower edge, which the kit keeps inside the window
+}
+
+// ------------------------------------------------------------------ taps on the model itself
+let down = null;
+canvas.addEventListener('pointerdown', e => { down = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() }; });
+canvas.addEventListener('pointerup', e => {
+  const d = down; down = null;
+  if (!K.on || !d || d.id !== e.pointerId || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6 || performance.now() - d.t > 600) return;
+  tap(e.clientX, e.clientY);
+});
+canvas.addEventListener('pointermove', e => {
+  if (!K.on || e.buttons || e.pointerType !== 'mouse') return;
+  const h = whatAt(e.clientX, e.clientY), t = R.state();
+  canvas.classList.toggle('pointing', !!h && (t ? !t.solved && !t.end && !!h.side && (!!TASKS[t.i].tap || (needs('plates') && h.top)) : !tour && (!!h.feat || h.top)));
+});
+function tap(cx, cy) {
+  K.closeMenu();
+  const h = whatAt(cx, cy), t = R.state();
+  if (t) {
+    if (!h || !h.side || t.solved || t.end) return;                       // in a task a name tag is not in the way: the tap goes to the ground behind it
+    if (TASKS[t.i].tap) R.pick(h); else if (h.top && needs('plates')) flip(h.side);
+    return;
+  }
+  if (tour) return;
+  if (!h) { closeCap(); return; }
+  if (h.feat) { if (cur && cur.feat === h.feat) closeCap(); else showFeat(h.feat, h.tag || !h.side ? null : h); return; }
+  if (h.top) flip(h.side);
+}
+
+// ------------------------------------------------------------------ How? the model's own tour, one step at a time in the caption
+let tour = false, ti = 0;
+const STEP = [                                                            // what each step is about: the tags to light, and where the caption points
+  { hot: ['solid mantle (part of the plate)'], at: () => layerPoint('solid mantle', -5.6) },
+  { hot: ['oceanic crust', 'continental crust'], at: () => layerPoint('oceanic crust', -5.6) },
+  { hot: [], at: () => { const f = P.M.flags[0]; Q.x = f.x; Q.y = ground(f.x, f.z) + 1; Q.z = f.z; return Q; } },
+  { hot: ['volcanoes', 'deep-sea trench', 'magma'], at: () => featPoint('volcanoes') || featPoint('deep-sea trench') },
+  { hot: ['fold mountains'] }, { hot: ['root of the range', 'fold mountains'] }, { hot: ['mid-ocean ridge', 'new sea floor'] }, { hot: ['fault'] }
+];
+function tourGo(i) {
+  ti = clamp(i, 0, P.TOUR.length - 1);
+  const t = P.TOUR[ti], n = P.TOUR.length, st = STEP[ti];
+  P.set({ L: t.L, R: t.R, move: t.move, speed: 5, names: true, sea: true }, t.t, t.run); P.refresh();
+  K.unplace();
+  K.show(`<p class="kicker">Step ${ti + 1} of ${n}</p><h2>${esc(t.title)}</h2><p>${esc(t.text)}</p>
+    <ol class="dots" aria-hidden="true">${P.TOUR.map((_, k) => `<li class="${k < ti ? 'done' : k === ti ? 'now' : ''}"></li>`).join('')}</ol>
+    <div class="row"><button type="button" class="btn" data-act="prev" ${ti ? '' : 'disabled'}>Back</button>
+    <button type="button" class="btn primary" data-act="${ti === n - 1 ? 'done' : 'next'}">${ti === n - 1 ? 'Finish' : 'Next step'}</button></div>`,
+    st.at || (() => featPoint(st.hot[0]) || meetPoint()));
+}
+function startTour() { hintGone(); cur = null; tour = true; K.el.classList.add('fp-tour'); K.setThread(true); tourGo(0); }
+function endTour() { if (!tour) return; tour = false; K.el.classList.remove('fp-tour'); K.setThread(false); K.hide(); }
+K.onAct(act => {
+  if (act === 'close') { if (tour) { endTour(); return true; } cur = null; return false; }
+  if (act === 'more') { more(K.cap.querySelector('.fx-long').hidden); return true; }
+  if (act === 'prev') { tourGo(ti - 1); return true; }
+  if (act === 'next') { tourGo(ti + 1); return true; }
+  if (act === 'done') { endTour(); return true; }
+  return false;
+});
+K.escape = () => { if (!tour) return false; endTour(); return true; };
+
+// ------------------------------------------------------------------ tasks: find out how it works by building it on the model
+// A task starts from a scene that stands still. The learner changes the model; time then shows what that does, and the caption says why
+// it is not there yet (bad: this can not work, wait: right idea, not finished) or why it worked. tap: tasks are answered by tapping the ground.
+const DIVE = 'Find two plates that both refuse to dive.';
+const TASKS = [
+  { title: 'Which one dives?', tap: true, need: '', start: { L: 0, R: 1, move: 'together' }, t0: 0,
+    solved: () => { P.set({}, undefined, true); R.setAnchor(() => featPoint('volcanoes') || featPoint('deep-sea trench')); },
+    steps: [
+      { ask: 'An ocean plate and a continent are pushed together. One of them has to go under the other. Tap the plate that will dive.',
+        ok: h => h.side === 'L',
+        yes: 'Yes. Ocean crust is thin but dense: heavy for its size. Continental crust is thick but light, like cork on water, so it stays on top.',
+        miss: () => 'Not this one. Continental crust is thick but light, like cork on water. It cannot sink into the heavier mantle.' },
+      { ask: 'Watch it dive. Deep down, the plate will make the mantle above it melt, and volcanoes will break through. Tap the ground where they will come up.',
+        enter: () => { P.set({}, 0, true); until = 9; },
+        ok: h => h.top && h.x > 0 && h.x < 2.5,
+        yes: 'Yes. About 100 km down, water from the sinking plate makes the mantle above it melt. The magma rises straight up, so the volcanoes stand in a row a few hundred km behind the trench.',
+        miss: h => (!h.top ? 'Tap the ground on top of the block, where the volcanoes will stand.'
+          : h.x < -1.1 ? 'Not on the ocean plate. It is the one going down. The melting happens above it, under the other plate.'
+          : h.x <= 0 ? 'Too close to the trench. Here the plate has only just started down. It has to get about 100 km deep first.'
+          : 'Too far inland. The plate is 100 km deep quite close to the edge, and the magma rises straight up from there.') }
+    ] },
+  { title: 'A chain of volcanoes', need: 'plates time', start: { L: 1, R: 1, move: 'together' }, t0: 14,
+    ask: 'This range has no volcanoes. Change the plates so that a chain of volcanoes grows on the edge of a continent.',
+    yes: P.TASKS[1].yes,
+    judge(M) {
+      if (M.kind === 'subduct' && M.over) return M.volcanoes >= 2 ? OK : stopped() ? { wait: 'The ocean plate is diving. It has to get about 100 km deep before the mantle above it melts. Let time run.' } : null;
+      if (M.kind === 'collide') return since() >= 6 ? { bad: 'Two continents pushed together do not make volcanoes: neither plate dives, so nothing melts.' } : null;
+      return since() >= 8 ? { bad: 'Volcanoes do grow here, but out in the ocean. For volcanoes on the edge of a continent, the ocean plate has to dive under a continent.' } : null;
+    } },
+  { title: 'As high as Everest', need: 'plates speed time', start: { L: 0, R: 1, move: 'together' }, t0: 16,
+    ask: 'These are high mountains, but the highest range on Earth was built another way. Build a range as high as Mount Everest (8,849 m).',
+    yes: 'Neither continent can dive: both are too light. The crust between them has nowhere to go but up, and down into a deep root. The Himalayas, with Mount Everest, grew like this.',
+    judge(M) {
+      if (M.kind === 'collide') return S.peak >= 8849 ? OK : S.t >= T_MAX ? { wait: 'Time is up and the range is not quite as high as Everest. How far the plates get is speed times time. So make the plates faster.' } : null;
+      if (since() < 8) return null;
+      return { bad: (M.over ? 'The ocean plate dives and is gone. Only the edge of the continent is squeezed, so the range stays lower. '
+        : 'One ocean plate dives under the other. Volcanoes grow from the sea floor, but no crust piles up. ') + DIVE };
+    } },
+  { title: 'A new ocean', need: 'move time', start: { L: 1, R: 1, move: 'together' }, t0: 10,
+    ask: 'This is one continent, squeezed from both sides. Tear it in two and open an ocean at least 500 km wide between the halves. Drag an arrow.',
+    yes: 'The continent was stretched thin, a rift valley sank in and the sea flooded it. Then magma filled the gap with new sea floor. The Atlantic Ocean opened like this, and it still grows a few centimetres wider every year.',
+    judge(M) {
+      if (M.kind === 'spread') return M.newFloor >= 500 ? OK : !stopped() ? null
+        : { wait: M.newFloor > 0 ? 'The continent has split and new sea floor is forming. Let time run until the ocean is 500 km wide.' : 'The crust is stretching and a rift valley is sinking in, but it has not torn through yet. Let time run.' };
+      if (since() < 5) return null;
+      return { bad: M.kind === 'slide' ? 'The two halves slide past each other, but no gap opens between them. An ocean needs a gap.'
+        : 'Pushed together, a continent only gets shorter and thicker. An ocean needs a gap: the crust has to be pulled apart.' };
+    } },
+  { title: 'Earthquakes without mountains', need: 'move time', start: { L: 0, R: 1, move: 'together' }, t0: 18,
+    ask: 'Wherever plates grind against each other, the ground shakes. Find the movement that shakes the ground but builds no mountains and no volcanoes.',
+    yes: 'Here crust is neither made nor destroyed, so nothing rises. The plates stick together, strain builds up, then they slip with a jolt. That jolt is an earthquake. The San Andreas Fault in California is like this.',
+    judge(M) {
+      if (M.kind === 'slide') return since() >= 6 ? OK : null;
+      if (since() < 5) return null;
+      return { bad: M.kind === 'spread' ? 'Pulled apart, hot mantle rises into the gap and builds a ridge. There is one more way for two plates to move.'
+        : 'Pushed together, one plate dives or the crust piles up. The ground shakes, but mountains grow as well.' };
+    } }
+];
+const OK = { ok: true };
+// a building task is one step for the kit: told what the model shows (ok, bad, wait) whenever that changes
+let said = '', gateText = '', base = 0, until = 0, touched = false;
+const since = () => S.t - base;                                           // million years since the task began or the model was last changed
+const stopped = () => !S.run && since() > 0;
+for (const T of TASKS) if (!T.tap) {
+  T.steps = [{ ask: T.ask, gate: () => gateText, ok: j => !!j && j.ok === true, yes: T.yes, miss: j => j.bad }];
+  T.solved = () => R.setAnchor(() => featPoint(mainFeat()) || meetPoint());
+}
+function setup(T) {
+  said = ''; base = T.t0; until = 0; touched = false; cur = null;
+  P.set(Object.assign({ speed: 5, names: true, sea: true, quakes: true }, T.start), T.t0, false); P.refresh();
+}
+const R = K.tasks({
+  list: TASKS, endTitle: 'That is how plates shape the Earth', backLabel: 'Back to the plates',
+  endText: 'Dense ocean plates dive and feed volcanoes. Light continents collide and pile up. Where plates part, new sea floor is made. Where they slide past, the ground only shakes.',
+  enter: setup, end: () => { cur = null; until = 0; }
+});
+// The kit has no way to take a verdict back, so an empty one is sent through the gate and its paragraph removed.
+function hush() {
+  const t = R.state();
+  said = '';
+  if (!t || t.solved || t.end || !t.say || TASKS[t.i].tap) return;
+  gateText = '​'; R.pick(null); gateText = '';
+  const v = K.cap.querySelector('.verdict'); if (v) v.remove();
+}
+function watchTask() {
+  const t = R.state();
+  if (!t || t.solved || t.end) return;
+  const T = TASKS[t.i];
+  if (S.t < base) base = S.t;
+  if (until && S.t >= until) { if (S.run) P.set({}, until, false); until = 0; }
+  if (!T.judge) return;
+  const j = T.judge(P.M), key = !j ? '' : j.ok ? 'ok' : j.bad || j.wait;
+  if (key === said) return;
+  said = key;
+  if (!j) return;
+  // watching what the opening scene does is not a wrong try: the same words, but not held against the learner
+  const soft = j.wait || (!touched && j.bad);
+  if (soft) { gateText = soft; R.pick(j); gateText = ''; } else R.pick(j);
+}
+
+// ------------------------------------------------------------------ menu and corner buttons
+K.menu([
+  ['Names', () => S.names, v => P.set({ names: v })],
+  ['Sea', () => S.sea, v => P.set({ sea: v })],
+  ['Earthquakes', () => S.quakes, v => P.set({ quakes: v })],
+  ['Start again', () => false, () => { restart(); K.closeMenu(); }]
+]);
+K.go([{ label: 'How?', click: startTour }, { label: 'Tasks', primary: true, click: () => { hintGone(); closeCap(); R.start(); } }]);
+
+// ------------------------------------------------------------------ every frame
+K.frame((now, w, h) => {
+  syncChips(); syncTime(w); drawArrows(now); watchTask(); facts();
+  // an open caption follows the model: its text moves on with what is forming
+  const t = R.state();
+  if (!t && !tour && cur && capSig() !== cur.sig) capDraw();
+  // what the caption is about lights up
+  setHot(tour ? STEP[ti].hot : t ? (!t.end && (t.solved || (t.say && t.say !== '​' && !TASKS[t.i].tap)) ? [mainFeat()] : []) : cur ? [cur.now ? mainFeat() : cur.feat] : []);
+  for (const e of tagBox.children) { const on = !e.hidden && hots.includes(e._t); if (e._on !== on) { e._on = on; e.classList.toggle('fp-on', on); } }
+  // the block sits a little high to leave room for the time pill; on a phone the caption takes the bottom of the window as well
+  const lift = 46 + (K.narrow && !K.cap.hidden ? (K.box.h + 16) / 2 : 0), ppu = h / (2 * P.cam.dist * P.cam.zoom * Math.tan(Math.PI / 12));
+  P.tgt.y += (TGT_Y - lift / ppu - P.tgt.y) * 0.2;
+});
+
+// ------------------------------------------------------------------ switching the look on and off
+let hinted = false;
+function enter() {
+  if (!P.ready()) { setTimeout(() => { if (LAB.focus && LAB.active === 'plates') enter(); }, 120); return; }
+  if (K.on) return;
+  K.enter(); P.setUi(ui);
+  if (S.mode !== 'explore') P.setMode('explore');
+  const hint = document.getElementById('pHint'); hint.textContent = HINT;
+  if (!hinted) { hinted = true; hint.classList.remove('gone'); S.touched = false; }   // the new hint is shown once, even if the classic page was used first
+}
+function leave() {
+  if (!K.on) return;
+  endTour(); K.leave(); P.setUi(null);
+  cur = null; hots = []; hotKey = ''; drag = null; P.tgt.y = TGT_Y;
+  for (const e of tagBox.children) { e._on = false; e.classList.remove('fp-on'); }
+  canvas.classList.remove('pointing');
+  document.getElementById('pHint').textContent = HINT_CLASSIC;
+}
+LAB.look.plates = v => (v ? enter() : leave());
+
+// ------------------------------------------------------------------ Hungarian
+window.LANG && window.LANG.add({
+  [HINT]: 'Koppints egy lemezre, hogy megváltoztasd · húzd el a nyilat, hogy mozgasd a lemezeket',
+  'Speed of the plates': 'A lemezek sebessége',
+  'Inside the Earth': 'A Föld belsejében',
+  'Mountains made of crust that was squeezed, folded and piled up.': 'Összepréselt, meggyűrt és feltorlódott kéregből álló hegység.',
+  'The part of a mountain range that reaches down into the mantle, like the part of an iceberg under the water.': 'A hegységnek az a része, amely lefelé a köpenybe nyúlik, mint a jéghegy víz alatti része.',
+  'A long, narrow valley in the sea floor. The deepest places of the oceans are trenches like this.': 'Hosszú, keskeny völgy a tengerfenéken. Az óceánok legmélyebb pontjai ilyen árkokban vannak.',
+  'Mountains built by magma that comes up from deep below.': 'A mélyből feltörő magmából épült hegyek.',
+  'Molten rock. It is lighter than the solid rock around it, so it rises.': 'Olvadt kőzet. Könnyebb, mint a körülötte lévő szilárd kőzet, ezért felfelé emelkedik.',
+  'The edge of the ocean plate on its way down into the mantle. It is denser than the plate above it.': 'Az óceáni lemez pereme, amint a köpenybe süllyed. Sűrűbb, mint a fölötte lévő lemez.',
+  'A long valley where a continent is being pulled apart.': 'Hosszú völgy ott, ahol egy szárazföld éppen kettészakad.',
+  'An underwater mountain range where new sea floor is made.': 'Víz alatti hegység, ahol új óceáni kéreg születik.',
+  'Crust that hardened from magma in the gap. The stripes show its age: the youngest strip is in the middle.': 'A résben megszilárdult magmából lett kéreg. A csíkok a korát mutatják: a legfiatalabb sáv középen van.',
+  'Hot mantle rock that wells up where the plates part. Near the top, part of it melts into magma.': 'Forró köpenyanyag, amely ott áramlik fel, ahol a lemezek szétválnak. Fent egy része magmává olvad.',
+  'A break in the crust along which two plates move past each other.': 'Törés a kéregben, amely mentén két lemez elmozdul egymás mellett.',
+  'Thin, dark and dense: about 7 km of heavy rock. When plates are pushed together, this is the kind that dives.': 'Vékony, sötét és sűrű: nagyjából 7 km vastag, nehéz kőzet. Ha a lemezek egymásnak nyomódnak, ez a fajta bukik alá.',
+  'Thick and light: 35 km or more of rock that floats high on the mantle, like cork on water. It is too light to sink.': 'Vastag és könnyű: 35 km-es vagy még vastagabb kőzet, amely magasan úszik a köpenyen, mint a parafa a vízen. Túl könnyű ahhoz, hogy lesüllyedjen.',
+  'The cold, stiff top of the mantle. It moves together with the crust above it: the two make up the plate, about 100 km thick.': 'A köpeny hideg, merev teteje. Együtt mozog a fölötte lévő kéreggel: a kettő együtt alkotja a nagyjából 100 km vastag kőzetlemezt.',
+  'Solid rock, but so hot that it creeps a few centimetres a year, like very thick honey. The plates ride on it.': 'Szilárd kőzet, de annyira forró, hogy évente néhány centimétert kúszik, mint a nagyon sűrű méz. A lemezek ezen úsznak.',
+  'Both plates carry thick, light continental crust. Watch what happens when they are pushed together.': 'Mindkét lemezen vastag, könnyű szárazföldi kéreg van. Figyeld, mi történik, amikor egymásnak nyomódnak.',
+  'Oceanic crust is thin but heavy. Continental crust is thick but light. Watch which one goes down.': 'Az óceáni kéreg vékony, de nehéz. A szárazföldi kéreg vastag, de könnyű. Figyeld, melyik kerül alulra.',
+  'Watch the gap between the two plates.': 'Figyeld a két lemez közötti rést.',
+  'Both plates are continents. Watch what happens when they are pulled apart.': 'Mindkét lemez szárazföld. Figyeld, mi történik, amikor széthúzódnak.',
+  'The yellow line runs straight across both plates. Watch what happens to it.': 'A sárga vonal egyenesen fut át a két lemezen. Figyeld, mi történik vele.',
+  // tasks
+  'Back to the plates': 'Vissza a lemezekhez',
+  'That is how plates shape the Earth': 'Így formálják a kőzetlemezek a Földet',
+  'Dense ocean plates dive and feed volcanoes. Light continents collide and pile up. Where plates part, new sea floor is made. Where they slide past, the ground only shakes.': 'A sűrű óceáni lemezek alábuknak, és vulkánokat táplálnak. A könnyű szárazföldek összeütköznek és feltorlódnak. Ahol a lemezek távolodnak, új óceáni kéreg születik. Ahol elcsúsznak egymás mellett, ott csak a föld reng.',
+  'Which one dives?': 'Melyik bukik alá?',
+  'An ocean plate and a continent are pushed together. One of them has to go under the other. Tap the plate that will dive.': 'Egy óceáni lemez és egy szárazföld egymásnak nyomódik. Az egyiknek a másik alá kell kerülnie. Koppints arra a lemezre, amelyik alá fog bukni!',
+  'Yes. Ocean crust is thin but dense: heavy for its size. Continental crust is thick but light, like cork on water, so it stays on top.': 'Igen. Az óceáni kéreg vékony, de sűrű: a méretéhez képest nehéz. A szárazföldi kéreg vastag, de könnyű, mint a parafa a vízen, ezért felül marad.',
+  'Not this one. Continental crust is thick but light, like cork on water. It cannot sink into the heavier mantle.': 'Nem ez. A szárazföldi kéreg vastag, de könnyű, mint a parafa a vízen. Nem tud a nála nehezebb köpenybe süllyedni.',
+  'Watch it dive. Deep down, the plate will make the mantle above it melt, and volcanoes will break through. Tap the ground where they will come up.': 'Figyeld, ahogy alábukik! A mélyben megolvasztja majd a fölötte lévő köpenyt, és vulkánok törnek a felszínre. Koppints oda a felszínen, ahol fel fognak törni!',
+  'Yes. About 100 km down, water from the sinking plate makes the mantle above it melt. The magma rises straight up, so the volcanoes stand in a row a few hundred km behind the trench.': 'Igen. Nagyjából 100 km mélyen az alábukó lemezből kilépő víz megolvasztja a fölötte lévő köpenyt. A magma egyenesen felfelé emelkedik, ezért a vulkánok az ároktól néhány száz km-re sorakoznak.',
+  'Tap the ground on top of the block, where the volcanoes will stand.': 'A tömb tetején, a felszínre koppints, ahol a vulkánok állni fognak!',
+  'Not on the ocean plate. It is the one going down. The melting happens above it, under the other plate.': 'Nem az óceáni lemezen. Az bukik alá. Az olvadás fölötte történik, a másik lemez alatt.',
+  'Too close to the trench. Here the plate has only just started down. It has to get about 100 km deep first.': 'Túl közel van az árokhoz. Itt a lemez még csak most indult lefelé. Előbb nagyjából 100 km mélyre kell jutnia.',
+  'Too far inland. The plate is 100 km deep quite close to the edge, and the magma rises straight up from there.': 'Túl messze van a parttól. A lemez már a perem közelében eléri a 100 km-es mélységet, és a magma onnan egyenesen felfelé emelkedik.',
+  'A chain of volcanoes': 'Vulkánok sora',
+  'This range has no volcanoes. Change the plates so that a chain of volcanoes grows on the edge of a continent.': 'Ebben a hegységben nincsenek vulkánok. Változtasd meg a lemezeket úgy, hogy egy szárazföld peremén vulkánsor nőjön!',
+  'The ocean plate is diving. It has to get about 100 km deep before the mantle above it melts. Let time run.': 'Az óceáni lemez alábukik. Nagyjából 100 km mélyre kell jutnia, mire a fölötte lévő köpeny megolvad. Hagyd futni az időt!',
+  'Two continents pushed together do not make volcanoes: neither plate dives, so nothing melts.': 'Két egymásnak nyomódó szárazföldből nem lesz vulkán: egyik lemez sem bukik alá, így semmi sem olvad meg.',
+  'Volcanoes do grow here, but out in the ocean. For volcanoes on the edge of a continent, the ocean plate has to dive under a continent.': 'Itt nőnek vulkánok, de kint az óceánban. Ahhoz, hogy egy szárazföld peremén legyenek, az óceáni lemeznek egy szárazföld alá kell buknia.',
+  'As high as Everest': 'Olyan magas, mint az Everest',
+  'These are high mountains, but the highest range on Earth was built another way. Build a range as high as Mount Everest (8,849 m).': 'Ezek magas hegyek, de a Föld legmagasabb hegysége másképp épült. Építs olyan magas hegységet, mint a Mount Everest (8849 m)!',
+  'Neither continent can dive: both are too light. The crust between them has nowhere to go but up, and down into a deep root. The Himalayas, with Mount Everest, grew like this.': 'Egyik szárazföld sem tud alábukni: mindkettő túl könnyű. A köztük lévő kéreg csak felfelé torlódhat, lefelé pedig mély gyökeret növeszt. Így nőtt meg a Himalája a Mount Everesttel.',
+  'Time is up and the range is not quite as high as Everest. How far the plates get is speed times time. So make the plates faster.': 'Lejárt az idő, és a hegység még nem egészen olyan magas, mint az Everest. A lemezek által megtett út: sebesség szorozva idővel. Gyorsítsd fel a lemezeket!',
+  'The ocean plate dives and is gone. Only the edge of the continent is squeezed, so the range stays lower. Find two plates that both refuse to dive.': 'Az óceáni lemez alábukik és eltűnik. Csak a szárazföld pereme préselődik össze, ezért a hegység alacsonyabb marad. Keress két olyan lemezt, amelyek közül egyik sem bukik alá!',
+  'One ocean plate dives under the other. Volcanoes grow from the sea floor, but no crust piles up. Find two plates that both refuse to dive.': 'Az egyik óceáni lemez a másik alá bukik. A tengerfenékről vulkánok nőnek, de a kéreg nem torlódik fel. Keress két olyan lemezt, amelyek közül egyik sem bukik alá!',
+  'A new ocean': 'Új óceán',
+  'This is one continent, squeezed from both sides. Tear it in two and open an ocean at least 500 km wide between the halves. Drag an arrow.': 'Ez egyetlen szárazföld, amelyet két oldalról összenyomnak. Szakítsd ketté, és nyiss a két fele között legalább 500 km széles óceánt! Húzd el az egyik nyilat!',
+  'The continent was stretched thin, a rift valley sank in and the sea flooded it. Then magma filled the gap with new sea floor. The Atlantic Ocean opened like this, and it still grows a few centimetres wider every year.': 'A szárazföld megnyúlt és elvékonyodott, hasadékvölgy süllyedt be, majd elöntötte a tenger. Ezután a rést a magma új óceáni kéreggel töltötte ki. Így nyílt meg az Atlanti-óceán, amely ma is évente néhány centiméterrel szélesedik.',
+  'The continent has split and new sea floor is forming. Let time run until the ocean is 500 km wide.': 'A szárazföld kettészakadt, és új óceáni kéreg képződik. Hagyd futni az időt, amíg az óceán 500 km széles nem lesz!',
+  'The crust is stretching and a rift valley is sinking in, but it has not torn through yet. Let time run.': 'A kéreg nyúlik, és hasadékvölgy süllyed be, de még nem szakadt át. Hagyd futni az időt!',
+  'The two halves slide past each other, but no gap opens between them. An ocean needs a gap.': 'A két fél elcsúszik egymás mellett, de nem nyílik köztük rés. Az óceánhoz rés kell.',
+  'Pushed together, a continent only gets shorter and thicker. An ocean needs a gap: the crust has to be pulled apart.': 'Összenyomva a szárazföld csak rövidebb és vastagabb lesz. Az óceánhoz rés kell: a kérget szét kell húzni.',
+  'Earthquakes without mountains': 'Földrengés hegyek nélkül',
+  'Wherever plates grind against each other, the ground shakes. Find the movement that shakes the ground but builds no mountains and no volcanoes.': 'Ahol a lemezek egymáshoz súrlódnak, ott reng a föld. Találd meg azt a mozgást, amelytől reng a föld, de nem épül sem hegység, sem vulkán!',
+  'Here crust is neither made nor destroyed, so nothing rises. The plates stick together, strain builds up, then they slip with a jolt. That jolt is an earthquake. The San Andreas Fault in California is like this.': 'Itt kéreg nem keletkezik, és nem is semmisül meg, ezért semmi sem emelkedik ki. A lemezek összeakadnak, nő a feszültség, aztán hirtelen elmozdulnak. Ez a rándulás a földrengés. Ilyen a kaliforniai Szent András-törésvonal.',
+  'Pulled apart, hot mantle rises into the gap and builds a ridge. There is one more way for two plates to move.': 'Ha távolodnak, forró köpenyanyag emelkedik a résbe, és hátságot épít. Két lemez még egyféleképpen mozoghat.',
+  'Pushed together, one plate dives or the crust piles up. The ground shakes, but mountains grow as well.': 'Ha egymásnak nyomódnak, az egyik lemez alábukik, vagy a kéreg feltorlódik. Reng a föld, de hegyek is nőnek.'
+}, [[/^(\d+) cm a year$/, m => m[1] + ' cm évente']]);
+
+if (LAB.active === 'plates') LAB.look.plates(LAB.focus);
+
+// test hooks
+window.platesFocus = { K, R, TASKS, tap, whatAt, flip, setMove: m => setMove(m, arrows[0]), setSpeed, startTour, endTour, tourGo, showFeat, showNow, restart, arrows, featPoint,
+  state: () => ({ on: K.on, cur, tour, ti, hots, said, base, need: K.el.dataset.need, task: R.state() }) };
 })();
 
 </script>

@@ -1,0 +1,52 @@
+/* ---- the seasons, model-first look (focus-seasons.js): the tilt handle on the axis, the date under the Earth, the pin chip */
+#earthApp.focus .tag.pin { display: none; }                     /* the look has its own pin chip, with the day length on it */
+#earthApp.focus .tag.pole { margin-top: -12px; }                /* clear of the handle on the tip of the axis */
+#earthApp.focus .elegend { bottom: 12px; }
+#eStage:has(.fx.narrow.busy) .hint { opacity: 0; }              /* on a phone the lifted Earth needs the top of the window */
+#eStage .fx-more, #eStage .fx-menu { z-index: 2; }              /* above the controls that ride on the model */
+#eStage .fx.narrow .fx-cap { max-height: 58%; overflow-y: auto; }
+.fs-tilt, .fs-date, .fs-pin { position: absolute; top: 0; left: 0; transition: opacity 0.2s; }
+.fs-tilt { width: 36px; height: 36px; }
+/* a ring round the tip of the red arrow: the tip shows through, so it reads as "take hold here" */
+.fs-grip {
+  display: block; width: 100%; height: 100%; padding: 0; border-radius: 50%; border: 3px solid var(--hi);
+  background: color-mix(in srgb, var(--card) 30%, transparent); box-shadow: 0 0 0 1px var(--card), 0 2px 8px rgba(0, 0, 0, 0.28);
+  cursor: grab; touch-action: none; user-select: none;
+}
+.fs-grip:hover { background: color-mix(in srgb, var(--hi) 30%, transparent); }
+.fs-grip:active { cursor: grabbing; }
+.fs-deg {
+  position: absolute; left: calc(100% + 6px); top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; gap: 8px;
+  padding: 2px 9px; white-space: nowrap; border: 1px solid var(--line); border-radius: 999px;
+  background: color-mix(in srgb, var(--card) 92%, transparent); font-size: 12.5px;
+}
+.fs-tilt.flip .fs-deg { left: auto; right: calc(100% + 6px); }  /* out of the caption's way */
+.fs-deg b { font-family: var(--font-display); font-size: 15px; font-variant-numeric: tabular-nums; }
+.fs-deg .fx-link { padding: 0; font-size: 12.5px; }
+.fs-date { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--card) 92%, transparent); }
+.fs-date button { border: 0; background: transparent; min-width: 36px; height: 36px; padding: 0; border-radius: 999px; font-size: 22px; line-height: 1; touch-action: manipulation; user-select: none; }
+.fs-date button:hover { background: var(--line-2); }
+.fs-date .fs-day { min-width: 132px; padding: 0 6px; font-family: var(--font-display); font-size: 17px; font-variant-numeric: tabular-nums; cursor: ew-resize; touch-action: none; }
+.fs-run { display: inline-grid; place-items: center; }
+.fs-run i { display: block; box-sizing: border-box; width: 0; height: 0; margin-left: 3px; border-left: 11px solid currentColor; border-top: 7px solid transparent; border-bottom: 7px solid transparent; }
+.fs-run[aria-pressed="true"] i { width: 11px; height: 13px; margin: 0; border: 0; border-left: 4px solid currentColor; border-right: 4px solid currentColor; }
+.fs-date .fs-run[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.fs-pin {
+  display: inline-flex; align-items: baseline; gap: 6px; padding: 2px 9px; white-space: nowrap; border: 1px solid var(--hi); border-radius: 999px;
+  background: color-mix(in srgb, var(--card) 92%, transparent); color: var(--ink); font-size: 12.5px; font-weight: 700;
+}
+.fs-pin b { font-weight: 400; font-variant-numeric: tabular-nums; }
+.fs-pin.back { border-style: dashed; }                         /* the pin is round the back of the globe just now */
+.fs-view { position: absolute; left: 12px; top: 10px; font-size: 13.5px; }
+.fs-view button { padding: 5px 10px; }
+.fx.narrow .fs-view { top: 76px; }                              /* under the hint, which runs to three lines in Hungarian */
+.fx.narrow.busy .fs-view, .fx.task .fs-view { display: none; }
+/* during a task only the control that task needs stays on the model */
+.fx.task .fs-tilt, .fx.task .fs-date { display: none; }
+.fx.task[data-need~="tilt"] .fs-tilt { display: block; }
+.fx.task[data-need~="date"] .fs-date { display: inline-flex; }
+/* the caption of the pin */
+.fs-facts div { padding-bottom: 4px; }
+.fs-why { color: var(--ink-2); font-size: 14px; }
+.fs-chart { display: block; width: 100%; height: 66px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+@media (max-width: 900px) { .fs-pin { font-size: 11.5px; padding: 1px 7px; } .fs-date .fs-day { min-width: 118px; font-size: 16px; } }
