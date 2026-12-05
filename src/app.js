@@ -770,7 +770,7 @@ function makeLabels() {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureLabels);
 }
 function measureLabels() {
-  for (const part of ALL) { const b = labelEls[part].b, was = b.hidden; b.hidden = false; labelW[part] = b.offsetWidth; b.hidden = was; }
+  for (const part of ALL) { if (!labelEls[part]) continue; const b = labelEls[part].b, was = b.hidden; b.hidden = false; labelW[part] = b.offsetWidth; b.hidden = was; }
 }
 const _proj = new THREE.Vector3();
 function updateLabels() {

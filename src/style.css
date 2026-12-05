@@ -308,3 +308,16 @@ kbd { display: inline-block; min-width: 1.3em; padding: 0 6px; border: 1px solid
 .mlegend i.b { width: 16px; height: 0; border-radius: 0; border-top: 2px solid #2f8fd8; vertical-align: 3px; }
 #mChart { height: 96px; }
 @media (max-width: 900px) { .mreadout { top: 58px; } .mreadout b { font-size: 24px; } .mlegend { bottom: 28px; } }
+
+/* ---- moving plates */
+#pChart { height: 72px; }
+.pspeed { min-width: 250px; }
+#platesApp .tag.pill { font-size: 11.5px; padding: 1px 7px; }
+@media (max-width: 900px) { #platesApp .tag.pill { font-size: 10.5px; padding: 0 5px; } .pspeed { min-width: min(100%, 250px); } }
+.pside { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-2); white-space: nowrap; }
+.pside .seg { font-size: 15px; color: var(--ink); }
+.ptime { flex: 1 1 420px; }
+.ptime .ctl { flex-wrap: nowrap; }
+.ptime .slider { flex: 1; min-width: 120px; }
+.ptime .tog { white-space: nowrap; }
+@media (max-width: 900px) { .ptime .ctl { flex-wrap: wrap; } .ptime .slider { flex: 1 1 100%; } }

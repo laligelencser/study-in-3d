@@ -1,7 +1,7 @@
-/* Subject switcher: shows one model at a time and keeps the choice in the address (#heart, #seasons, #matter). */
+/* Subject switcher: shows one model at a time and keeps the choice in the address (#heart, #seasons, #matter, #plates). */
 (function () {
 'use strict';
-const apps = { heart: 'heartApp', seasons: 'earthApp', matter: 'matterApp' };
+const apps = { heart: 'heartApp', seasons: 'earthApp', matter: 'matterApp', plates: 'platesApp' };
 const LAB = window.LAB = { active: 'heart', on: {} };
 function show(name) {
   if (!apps[name]) name = 'heart';

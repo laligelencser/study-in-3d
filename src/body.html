@@ -5,6 +5,7 @@
     <button type="button" id="subHeart" data-subject="heart" aria-pressed="true"><b>The heart</b><span>Biology &middot; ages 12 to 15</span></button>
     <button type="button" id="subMatter" data-subject="matter" aria-pressed="false"><b>States of matter</b><span>Physics &middot; ages 10 to 14</span></button>
     <button type="button" id="subSeasons" data-subject="seasons" aria-pressed="false"><b>The seasons</b><span>Geography &middot; ages 10 to 13</span></button>
+    <button type="button" id="subPlates" data-subject="plates" aria-pressed="false"><b>Plates and mountains</b><span>Geography &middot; ages 11 to 14</span></button>
   </nav>
   <div class="lang" id="lang" data-noi18n role="group" aria-label="Nyelv / Language">
     <button type="button" id="langHu" data-lang="hu" aria-pressed="true">Magyar</button>
@@ -222,6 +223,83 @@
     </div>
     <div class="mode" id="mTour" hidden></div>
     <div class="mode" id="mQuiz" hidden></div>
+  </aside>
+</div>
+<div class="app" id="platesApp" hidden>
+  <section class="stage" id="pStage" aria-label="3D block of the Earth's crust and mantle with two plates">
+    <canvas class="gl" id="pGl"></canvas>
+    <div class="labels" id="pLabels"></div>
+    <div class="mreadout" aria-live="off"><b id="pClock">0</b><span>million years</span></div>
+    <div class="orient" aria-hidden="true"><span>Not to scale: heights and depths are stretched</span><span></span></div>
+    <p class="hint" id="pHint">Drag to turn &middot; scroll or pinch to zoom</p>
+  </section>
+
+  <section class="dock" aria-label="Model controls">
+    <div class="group">
+      <span class="glabel">The two plates</span>
+      <div class="ctl">
+        <span class="pside"><span aria-hidden="true">Left</span>
+          <span class="seg" id="pLeft" role="group" aria-label="Left plate">
+            <button type="button" data-v="0" aria-pressed="true">Ocean</button>
+            <button type="button" data-v="1" aria-pressed="false">Continent</button>
+          </span></span>
+        <span class="pside"><span aria-hidden="true">Right</span>
+          <span class="seg" id="pRight" role="group" aria-label="Right plate">
+            <button type="button" data-v="0" aria-pressed="false">Ocean</button>
+            <button type="button" data-v="1" aria-pressed="true">Continent</button>
+          </span></span>
+      </div>
+    </div>
+    <div class="group">
+      <span class="glabel">Movement</span>
+      <div class="ctl">
+        <div class="seg" id="pMove" role="group" aria-label="Movement">
+          <button type="button" data-move="together" aria-pressed="true">Push together</button>
+          <button type="button" data-move="apart" aria-pressed="false">Pull apart</button>
+          <button type="button" data-move="past" aria-pressed="false">Slide past</button>
+        </div>
+        <label class="slider pspeed"><span><b id="pSpeedNum">5</b> cm a year &middot; <i id="pSpeedWord">about as fast as fingernails grow</i></span><input type="range" id="pSpeed" min="2" max="10" step="1" value="5"></label>
+      </div>
+    </div>
+    <div class="group ptime">
+      <span class="glabel">Time</span>
+      <div class="ctl">
+        <label class="slider wide"><span><b id="pTimeNum">0</b> million years</span><input type="range" id="pTime" min="0" max="30" step="0.1" value="0"></label>
+        <button type="button" class="tog" id="pRun" aria-pressed="true">Run time</button>
+        <button type="button" class="tog" id="pReset">Start again</button>
+      </div>
+    </div>
+    <div class="group">
+      <span class="glabel">Show</span>
+      <div class="ctl">
+        <button type="button" class="tog" id="pNames" aria-pressed="true">Names</button>
+        <button type="button" class="tog" id="pSea" aria-pressed="true">Sea</button>
+        <button type="button" class="tog" id="pQuakes" aria-pressed="true">Earthquakes</button>
+      </div>
+    </div>
+    <div class="group monitor">
+      <span class="glabel">Highest point as time passes</span>
+      <canvas class="mon" id="pChart"></canvas>
+      <span class="phase" id="pChartText"></span>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <header class="head">
+      <h1>Moving Plates Lab</h1>
+      <p class="lede">Push two plates of the Earth's shell together, pull them apart or slide them, and watch mountains, volcanoes and oceans form over millions of years. Geography, ages 11 to 14.</p>
+      <nav class="tabs" id="pTabs" role="tablist" aria-label="Activity">
+        <button type="button" role="tab" data-mode="explore" aria-selected="true">Explore</button>
+        <button type="button" role="tab" data-mode="tour" aria-selected="false">How?</button>
+        <button type="button" role="tab" data-mode="quiz" aria-selected="false">Challenges</button>
+      </nav>
+    </header>
+    <div class="mode" id="pExplore">
+      <article class="card" id="pCard" aria-live="polite"></article>
+      <div class="mode" id="pTry"></div>
+    </div>
+    <div class="mode" id="pTour" hidden></div>
+    <div class="mode" id="pQuiz" hidden></div>
   </aside>
 </div>
 </div>
