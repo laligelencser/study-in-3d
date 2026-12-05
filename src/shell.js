@@ -3,12 +3,13 @@
    gives the earlier page with the dock and the side panel. LAB.look.<name>(on) switches a subject's look on or off. */
 (function () {
 'use strict';
-const apps = { heart: 'heartApp', seasons: 'earthApp', matter: 'matterApp', plates: 'platesApp' };
+const apps = { heart: 'heartApp', immune: 'immuneApp', seasons: 'earthApp', matter: 'matterApp', plates: 'platesApp' };
+const NEW_ONLY = { immune: true };                                 // subjects made for the model-first look: they have no classic page
 const LAB = window.LAB = { active: 'heart', route: 'heart', focus: true, on: {}, look: {} };
 const back = document.getElementById('lookBack');
 function show(route) {
   let name = String(route).replace(/-classic$/, '');
-  const classic = /-classic$/.test(route) && !!apps[name];
+  const classic = /-classic$/.test(route) && !!apps[name] && !NEW_ONLY[name];
   if (!apps[name]) name = 'heart';
   LAB.active = name; LAB.focus = !classic; LAB.route = name + (classic ? '-classic' : '');
   for (const k in apps) document.getElementById(apps[k]).hidden = k !== name;

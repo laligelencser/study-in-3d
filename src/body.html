@@ -3,6 +3,7 @@
   <span class="brand">Study in 3D</span>
   <nav class="subjects" id="subjects" aria-label="Subject">
     <button type="button" id="subHeart" data-subject="heart" aria-pressed="true"><b>The heart</b><span>Biology &middot; ages 12 to 15</span></button>
+    <button type="button" id="subImmune" data-subject="immune" aria-pressed="false"><b>The immune system</b><span>Biology &middot; ages 12 to 15</span></button>
     <button type="button" id="subMatter" data-subject="matter" aria-pressed="false"><b>States of matter</b><span>Physics &middot; ages 10 to 14</span></button>
     <button type="button" id="subSeasons" data-subject="seasons" aria-pressed="false"><b>The seasons</b><span>Geography &middot; ages 10 to 13</span></button>
     <button type="button" id="subPlates" data-subject="plates" aria-pressed="false"><b>Plates and mountains</b><span>Geography &middot; ages 11 to 14</span></button>
@@ -302,5 +303,12 @@
     <div class="mode" id="pTour" hidden></div>
     <div class="mode" id="pQuiz" hidden></div>
   </aside>
+</div>
+
+<div class="app" id="immuneApp" hidden>
+  <section class="stage" id="iStage" aria-label="A piece of skin with a wound, the tissue under it, a blood vessel and a lymph node">
+    <canvas class="gl" id="iGl"></canvas>
+    <p class="hint" id="iHint">Drag to turn &middot; scroll or pinch to zoom &middot; tap a cell to follow it</p>
+  </section>
 </div>
 </div>

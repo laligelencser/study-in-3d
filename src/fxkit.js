@@ -6,8 +6,10 @@
      root       the subject's .app element; stage its .stage element
      toScreen   (point {x,y,z}, out) -> out {x, y, ok}: stage pixels of a point of the model
      active     () -> true while this subject is showing and its model has started
+     classic    false for a subject that has no classic page (then the menu has no way back to one)
    K.enter() / K.leave()            switch the look on and off (adds .focus to root)
    K.el                             the overlay; append the subject's own on-model controls to it
+   an anchor function may carry side(A) and gap(A): which side of its point the caption stands on, and how far from it
    K.place(el, point, opt)          keep el on the model at point() every frame; opt { dx, dy, ax, ay (percent), pad }
    K.show(html, anchor) / K.hide()  the caption; anchor() gives the point it belongs to, or null for "nowhere in particular"
    K.onAct(fn)                      fn(act, el) for clicks on [data-act] inside the caption ('close' is always there)
@@ -76,7 +78,7 @@ function create(o) {
   // ---- menu
   function renderMenu() {
     menuEl.innerHTML = items.map((it, i) => `<button type="button" class="tog" data-i="${i}" aria-pressed="${!!it[1]()}">${esc(it[0])}</button>`).join('') +
-      '<button type="button" class="fx-link" data-classic>Classic view</button>';
+      (o.classic === false ? '' : '<button type="button" class="fx-link" data-classic>Classic view</button>');
   }
   function closeMenu() { if (menuEl.hidden) return; menuEl.hidden = true; more.setAttribute('aria-expanded', 'false'); }
   K.closeMenu = closeMenu;
@@ -210,8 +212,11 @@ function create(o) {
     let tx, ty;
     if (narrow) { tx = 8; ty = h - box.h - 8; }
     else if (seen) {
-      if (!box.side || (box.side < 0 ? A.x > w / 2 + 70 : A.x < w / 2 - 70)) box.side = A.x < w / 2 ? -1 : 1;
-      tx = box.side < 0 ? Math.max(12, A.x - 110 - box.w) : Math.min(w - 12 - box.w, A.x + 110);
+      // the anchor may say which side the caption stands on (side: -1 left of it, 1 right) and how far away (gap), so that it does not cover what it is about
+      const side = anchor.side ? anchor.side(A) : 0, gap = anchor.gap ? anchor.gap(A) : 110;
+      if (side) box.side = side;
+      else if (!box.side || (box.side < 0 ? A.x > w / 2 + 70 : A.x < w / 2 - 70)) box.side = A.x < w / 2 ? -1 : 1;
+      tx = box.side < 0 ? Math.max(12, A.x - gap - box.w) : Math.min(w - 12 - box.w, A.x + gap);
       ty = clamp(A.y - 54, 56, Math.max(56, h - box.h - 70));
     } else if (box.placed && anchor) { tx = box.x; ty = box.y; }
     else { tx = 16; ty = Math.max(56, h - box.h - 16); }

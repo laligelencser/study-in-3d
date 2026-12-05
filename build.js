@@ -5,7 +5,7 @@ const fs = require('fs'), path = require('path');
 const r = f => fs.readFileSync(path.join(__dirname, 'src', f), 'utf8');
 const has = f => fs.existsSync(path.join(__dirname, 'src', f));
 // the model-first look of a subject: focus-<name>.css, focus-<name>.js (texts are added inside it with LANG.add)
-const LOOKS = ['seasons', 'matter', 'plates'];
+const LOOKS = ['seasons', 'matter', 'plates', 'immune'];
 const lookCss = LOOKS.filter(n => has('focus-' + n + '.css')).map(n => r('focus-' + n + '.css')).join('\n');
 const lookJs = n => (has('focus-' + n + '.js') ? ['<script>', r('focus-' + n + '.js'), '</script>'] : []);
 const page = [
@@ -26,7 +26,9 @@ const page = [
   '<script>', r('land.js'), '</script>',
   '<script>', r('seasons.js'), '</script>', ...lookJs('seasons'),
   '<script>', r('matter.js'), '</script>', ...lookJs('matter'),
-  '<script>', r('plates.js'), '</script>', ...lookJs('plates'), ''
+  '<script>', r('plates.js'), '</script>', ...lookJs('plates'),
+  '<script>', r('immune-sim.js'), '</script>',
+  '<script>', r('immune.js'), '</script>', ...lookJs('immune'), ''
 ].join('\n');
 fs.mkdirSync(path.join(__dirname, 'dist'), { recursive: true });
 fs.writeFileSync(path.join(__dirname, 'dist', 'artifact.html'), page);

@@ -1,0 +1,72 @@
+
+/* ---- the immune system, model-first look (focus-immune.js) */
+/* the top of the picture belongs to the wound's buttons, so the hint moves down */
+#immuneApp .hint { top: auto; bottom: 16px; left: 16px; transform: none; text-align: left; max-width: calc(50% - 150px); }
+@media (max-width: 700px) { #immuneApp .hint { bottom: 66px; left: 50%; transform: translateX(-50%); text-align: center; max-width: calc(100% - 24px); } }
+
+/* the two germs: a green rod and a purple ball, as on the model */
+.im-sw { display: inline-block; width: 20px; height: 11px; border-radius: 6px; background: #6cb043; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.18); }
+.im-sw.t1 { width: 14px; height: 14px; border-radius: 50%; background: #9a63d6; }
+
+/* germs in (above the wound) and the vaccine (on the skin) */
+.im-chip { position: absolute; top: 0; left: 0; display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 10px; white-space: nowrap; border: 1px solid var(--line); border-radius: 999px;
+  background: color-mix(in srgb, var(--card) 94%, transparent); transition: opacity 0.2s; user-select: none; }
+.im-chip .im-lab { font-size: 13px; font-weight: 700; margin-right: 2px; }
+.im-chip svg { width: 18px; height: 18px; color: var(--ink-2); }
+.im-chip button { display: inline-grid; place-items: center; width: 36px; height: 34px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); touch-action: manipulation; }
+.im-chip button:hover { border-color: var(--ink); background: var(--line-2); }
+.im-chip button:active { transform: scale(0.94); }
+.im-in.im-new { border-color: var(--hi); box-shadow: 0 0 0 0 color-mix(in srgb, var(--hi) 60%, transparent); animation: im-new 1.8s ease-out infinite; }
+@keyframes im-new { to { box-shadow: 0 0 0 12px transparent; } }
+@media (prefers-reduced-motion: reduce) { .im-in.im-new { animation: none; } }
+
+/* the thermometer: how the body is doing, and how many germs of each kind are in it */
+.im-thermo { position: absolute; top: 0; left: 0; display: grid; grid-template-columns: auto auto; align-items: baseline; column-gap: 8px; padding: 6px 10px 6px 30px; white-space: nowrap;
+  border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--card) 94%, transparent); pointer-events: none; }
+.im-thermo::before { content: ""; position: absolute; left: 11px; top: 8px; bottom: 8px; width: 8px; border-radius: 4px 4px 5px 5px; background: linear-gradient(to top, var(--good) 45%, var(--line-2) 45%); border: 1px solid var(--line); }
+.im-thermo.ill::before { background: linear-gradient(to top, var(--bad) 88%, var(--line-2) 88%); }
+.im-thermo b { font-family: var(--font-display); font-size: 19px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.im-thermo span { font-size: 12.5px; font-weight: 700; color: var(--good); }
+.im-thermo.ill b, .im-thermo.ill span { color: var(--bad); }
+.im-thermo em { grid-column: 1 / -1; display: flex; align-items: center; gap: 5px; font-style: normal; font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.im-thermo em u { text-decoration: none; min-width: 22px; }
+.im-thermo .im-sw { transform: scale(0.72); }
+
+/* time, under the picture */
+.im-time { position: absolute; top: 0; left: 0; display: inline-flex; align-items: center; gap: 6px; padding: 3px; white-space: nowrap; border: 1px solid var(--line); border-radius: 999px;
+  background: color-mix(in srgb, var(--card) 94%, transparent); transition: opacity 0.2s; user-select: none; }
+.im-time button { display: inline-grid; place-items: center; min-width: 36px; height: 34px; border: 0; border-radius: 999px; background: transparent; touch-action: manipulation; }
+.im-time button:hover { background: var(--line-2); }
+.im-day { min-width: 76px; font-family: var(--font-display); font-size: 15px; font-variant-numeric: tabular-nums; text-align: center; }
+.im-speed { font-size: 13.5px; font-weight: 700; color: var(--ink-2); }
+.im-play i { display: block; box-sizing: border-box; width: 0; height: 0; margin-left: 3px; border-left: 12px solid currentColor; border-top: 8px solid transparent; border-bottom: 8px solid transparent; }
+.im-play.on i { width: 12px; height: 14px; margin-left: 0; border: 0; border-left: 4px solid currentColor; border-right: 4px solid currentColor; }
+
+/* a phone shows one end of the picture at a time */
+.im-view { position: absolute; left: 10px; top: 10px; display: none; padding: 3px; gap: 2px; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--card) 94%, transparent); }
+.fx.narrow .im-view { display: inline-flex; }
+.im-view button { border: 0; border-radius: 999px; background: transparent; padding: 6px 12px; font-size: 13.5px; touch-action: manipulation; }
+.im-view button[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 700; }
+
+/* name tags: the places, and one cell of each kind */
+.im-tag { position: absolute; top: 0; left: 0; padding: 1px 8px; white-space: nowrap; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--card) 88%, transparent);
+  font-size: 12px; line-height: 1.5; color: var(--ink); transition: opacity 0.2s; touch-action: manipulation; }
+.im-tag.place { border-style: dashed; color: var(--ink-2); }
+.im-tag:hover { border-color: var(--hi); border-style: solid; color: var(--ink); }
+.fx.busy .im-tag.cell { opacity: 0.55; }
+
+/* narrow stages: icons only, smaller tags */
+.fx.narrow .im-chip { padding-left: 4px; }
+.fx.narrow .im-chip .im-lab { display: none; }
+.fx.narrow .im-vac svg { margin-left: 4px; }
+.fx.narrow .im-tag { font-size: 11px; padding: 0 6px; }
+.fx.narrow .im-thermo { padding: 4px 8px 4px 26px; }
+.fx.narrow .im-thermo b { font-size: 16px; }
+/* the thermometer and the time: a second row at the top, under the view switch and the menu */
+.fx.narrow .im-thermo { top: 56px; left: 10px; transform: none !important; }
+.fx.narrow .im-time { top: 58px; left: auto; right: 10px; transform: none !important; opacity: 1; }
+
+/* during a task only what that task needs stays on the model; in "What happens?" the picture runs by itself */
+.fx.task .im-chip, .fx.im-story .im-chip, .fx.task .im-time button, .fx.im-story .im-time button, .fx.im-story .im-view { display: none; }
+.fx.task .im-day, .fx.im-story .im-day { padding: 6px 4px; }
+.fx.task[data-need~="in"] .im-in, .fx.task[data-need~="vac"] .im-vac { display: inline-flex; }
