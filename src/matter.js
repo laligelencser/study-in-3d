@@ -92,8 +92,8 @@ const px = new Float32Array(N), py = new Float32Array(N), pz = new Float32Array(
 const st = new Int8Array(N), site = new Int16Array(N), ph = new Float32Array(N);   // 0 ice, 1 water, 2 steam; the ice site it sits on
 const sx = new Float32Array(N), sy = new Float32Array(N), sz = new Float32Array(N), occ = new Int16Array(N), nbr = [];
 let renderer, scene, camera, oMesh, hMesh, bondLines, bondPos, trail, trailPos, heater, quats = [], siteQ = [], axes = [], started = false, cam, tgt;
-const MAXB = 1200, TRAIL = 140, FOLLOW = 0;
-let trailBuf = [], seed = 0;
+const MAXB = 1200, TRAIL = 140;
+let trailBuf = [], seed = 0, FOLLOW = 0;                        // FOLLOW: the molecule that Follow one marks (the model-first look lets you choose it)
 
 function buildSites() {
   let k = 0;
@@ -349,10 +349,10 @@ function sizeChart() {
   c.width = Math.round(cW * r); c.height = Math.round(cH * r);
   chartCtx = c.getContext('2d'); chartCtx.setTransform(r, 0, 0, r, 0, 0);
 }
-function drawChart() {
-  if (!chartCtx || !cW) return;
+function drawChart(c = chartCtx, w = cW, h = cH) {                 // also draws the small curve of the model-first look (focus-matter.js)
+  if (!c || !w) return;
   const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue(n).trim();
-  const c = chartCtx, w = cW, h = cH, L = 30, X = e => L + (e / EMAX) * (w - L - 6), Y = T => h - 6 - ((T - T0) / (T_MAX - T0)) * (h - 14);
+  const L = 30, X = e => L + (e / EMAX) * (w - L - 6), Y = T => h - 6 - ((T - T0) / (T_MAX - T0)) * (h - 14);
   c.clearRect(0, 0, w, h);
   c.font = '10px sans-serif'; c.fillStyle = v('--ink-2'); c.strokeStyle = v('--line'); c.lineWidth = 1;
   for (const T of [0, 100]) { c.setLineDash([3, 4]); c.beginPath(); c.moveTo(L, Y(T)); c.lineTo(w, Y(T)); c.stroke(); c.setLineDash([]); c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillText(T + ' °C', L - 3, Y(T)); }
@@ -467,8 +467,31 @@ LAB.on.matter = () => {
 };
 if (LAB.active === 'matter') LAB.on.matter();
 
+// ------------------------------------------------------------------ for the model-first look (focus-matter.js)
+function toScreen(v, out) {
+  const s = $('#mStage'); _p.set(v.x, v.y, v.z).project(camera);
+  out.x = (_p.x * 0.5 + 0.5) * s.clientWidth; out.y = (-_p.y * 0.5 + 0.5) * s.clientHeight; out.ok = _p.z < 1;
+  return out;
+}
+// the molecule under a point of the stage, the one nearest to the eye; slop (pixels) makes small ones easier to hit with a finger
+function pickAt(x, y, slop) {
+  const s = $('#mStage'), w = s.clientWidth, h = s.clientHeight, f = h / (2 * Math.tan((camera.fov * Math.PI) / 360));
+  let best = -1, bd = 1e9;
+  for (let i = 0; i < N; i++) {
+    const d = _p.set(px[i], py[i], pz[i]).distanceTo(camera.position);
+    _p.project(camera);
+    const r = Math.max((0.45 * f) / d, slop || 0), dx = (_p.x * 0.5 + 0.5) * w - x, dy = (-_p.y * 0.5 + 0.5) * h - y;
+    if (_p.z < 1 && dx * dx + dy * dy < r * r && d < bd) { bd = d; best = i; }
+  }
+  return best;
+}
+function followOne(i, on) { FOLLOW = i; S.follow = !!on; trailBuf = []; syncControls(); }
+
 // test hooks
 window.matterLab = { S, N, st, stateOf, energyAt, setTemp, setEnergy, setMode, TASKS, E: { E1, E2, E3, E4, EMAX },
+  TOUR, TITLE, tourGo, phase: phaseName, reset: resetIce, toScreen, pick: pickAt, follow: followOne, curve: drawChart,
+  pos: (i, out) => { out.x = px[i]; out.y = py[i]; out.z = pz[i]; return out; },
+  ready: () => !!renderer, get cam() { return cam; }, get tgt() { return tgt; }, get who() { return FOLLOW; }, box: { BW, BH },
   redraw: () => { if (renderer) readouts(); },
   step: () => { const n = performance.now(); last = n - 16; const raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; try { tick(n); } finally { window.requestAnimationFrame = raf; } } };
 })();

@@ -1,0 +1,56 @@
+/* ---- states of matter, model-first look: the heater knob under the box, the thermometer on top of it */
+#matterApp.focus .mreadout, #matterApp.focus .mlegend { display: none; }
+
+/* the heater: a knob on a short track; up is heat, down is cold, the middle is off */
+.mx-heat {
+  --p: 0; --a: 0; --t: 28px;
+  position: absolute; top: 0; left: 0; width: 44px; height: 100px; box-sizing: border-box;
+  border: 1px solid var(--line); border-radius: 22px; background: color-mix(in srgb, var(--card) 92%, transparent);
+  cursor: ns-resize; touch-action: none; user-select: none; -webkit-user-select: none; transition: opacity 0.2s;
+}
+.mx-heat svg { display: block; width: 100%; height: 100%; }
+.mx-end { position: absolute; left: 50%; width: 14px; height: 14px; margin-left: -7px; opacity: 0.8; pointer-events: none; }
+.mx-end.hot { top: 7px; color: var(--rich); }
+.mx-end.cold { bottom: 7px; color: var(--poor); }
+.mx-fill { position: absolute; left: 50%; width: 6px; margin-left: -3px; height: calc(var(--a) * var(--t)); border-radius: 3px; pointer-events: none; }
+.mx-heat[data-mode="hot"] .mx-fill { bottom: 50%; background: var(--rich); }
+.mx-heat[data-mode="cold"] .mx-fill { top: 50%; background: var(--poor); }
+.mx-knob {
+  position: absolute; left: 1px; top: calc(50% - 20px); width: 40px; height: 40px; box-sizing: border-box; padding: 9px; border-radius: 50%;
+  background: var(--ink); color: var(--bg); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  transform: translateY(calc(var(--p) * -1 * var(--t)));
+}
+.mx-knob svg { display: none; transform: scale(calc(0.8 + var(--a) * 0.5)); }
+.mx-heat[data-mode="off"] .mx-knob .g, .mx-heat[data-mode="hot"] .mx-knob .f, .mx-heat[data-mode="cold"] .mx-knob .s { display: block; }
+.mx-heat[data-mode="hot"] .mx-knob { background: var(--rich); color: #fff; }
+.mx-heat[data-mode="cold"] .mx-knob { background: var(--poor); color: #fff; }
+.mx-heat:hover .mx-knob, .mx-heat.drag .mx-knob { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22), 0 0 0 3px color-mix(in srgb, var(--hi) 55%, transparent); }
+.mx-word {
+  position: absolute; right: calc(100% + 8px); top: 50%; transform: translateY(-50%); width: max-content; max-width: 250px; pointer-events: none;
+  padding: 2px 10px; border-radius: 12px; background: color-mix(in srgb, var(--card) 88%, transparent); color: var(--ink-2); font-size: 12.5px; line-height: 1.3; text-align: right;
+}
+.mx-word:empty { display: none; }
+.fx.narrow .mx-heat { height: 84px; --t: 20px; }
+.fx.narrow .mx-word { max-width: 104px; }
+/* during a task only the control that task needs stays on the model */
+.fx.task .mx-heat { display: none; }
+.fx.fx.task[data-need="heat"] .mx-heat { display: block; }
+
+/* the thermometer: temperature, what is in the box, and how much of it is ice, water and steam */
+.fx > .mx-read {
+  position: absolute; top: 0; left: 0; display: grid; grid-template-columns: auto auto; align-items: baseline; gap: 4px 8px; padding: 5px 12px 6px; white-space: nowrap;
+  border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--card) 88%, transparent); pointer-events: none;
+}
+.mx-read b { font-family: var(--font-display); font-size: 21px; line-height: 1; font-variant-numeric: tabular-nums; }
+.mx-read span { font-size: 12.5px; color: var(--ink-2); }
+.mx-share { grid-column: 1 / -1; display: flex; min-width: 96px; height: 5px; border-radius: 3px; overflow: hidden; background: var(--line); }
+.mx-share i { flex: 0 0 auto; height: 100%; }
+.mx-share .ice { background: #a9dcf7; }
+.mx-share .water { background: var(--poor); }
+.mx-share .steam { background: color-mix(in srgb, var(--ink-2) 40%, transparent); }
+
+/* a molecule in the steam flies too fast for the caption to chase: the caption waits beside the box and only this line follows it */
+.mx-lead { display: none; }
+.fx.mx-free > .fx-lead:not(.mx-lead) { display: none !important; }
+.mx-curve { display: block; width: 100%; height: 66px; }
+@media (max-width: 900px) { .mx-read b { font-size: 18px; } }
