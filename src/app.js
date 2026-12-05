@@ -922,7 +922,7 @@ function tick(now) {
   U.uBeat.value.set(B.sV, B.sA, B.sA); U.uTime.value = time;
   U.uHover.value = S.hover && !isValve(S.hover) ? S.hover : -1;
   // with the new look, everything but the chosen part steps back
-  U.uDim.value += ((ui && S.sel ? 1 : 0) - U.uDim.value) * (1 - Math.exp(-dt * 8));
+  U.uDim.value += ((ui && ui.dim !== false && S.sel ? 1 : 0) - U.uDim.value) * (1 - Math.exp(-dt * 8));
   castR.material.opacity = castL.material.opacity = 0.62 - 0.26 * U.uDim.value;
 
   const target = S.view === 'cut' ? S.cutZ : 6;
@@ -941,7 +941,7 @@ function tick(now) {
   if (!driver) drawEcg();
   if (hoverAt && now - lastHover > 45) {
     lastHover = now;
-    const h = S.mode === 'tour' || S.mode === 'play' ? 0 : pick(hoverAt[0], hoverAt[1]);
+    const h = (S.mode === 'tour' && !(ui && ui.hover)) || S.mode === 'play' ? 0 : pick(hoverAt[0], hoverAt[1]);
     hoverAt = null; S.hover = h; renderer.domElement.classList.toggle('pointing', !!h);
   }
   requestAnimationFrame(tick);
