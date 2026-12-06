@@ -612,6 +612,13 @@ kbd { display: inline-block; min-width: 1.3em; padding: 0 6px; border: 1px solid
 .im-thermo em small { display: inline-flex; align-items: center; gap: 3px; font-size: inherit; }
 .im-thermo em small[hidden] { display: none; }
 
+/* what a small picture stands for, while the mouse rests on it */
+.fx .im-tip { position: absolute; top: 0; left: 0; z-index: 5; display: grid; gap: 1px; padding: 5px 10px; white-space: nowrap; border-radius: 8px; background: var(--ink); color: var(--bg);
+  font-size: 12.5px; line-height: 1.35; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2); pointer-events: none; }
+.fx .im-tip[hidden] { display: none; }
+.im-tip span { opacity: 0.78; }
+.im-thermo small { pointer-events: auto; }
+
 /* time, under the picture */
 .im-time { position: absolute; top: 0; left: 0; display: inline-flex; align-items: center; gap: 6px; padding: 3px; white-space: nowrap; border: 1px solid var(--line); border-radius: 999px;
   background: color-mix(in srgb, var(--card) 94%, transparent); transition: opacity 0.2s; user-select: none; }
@@ -9568,8 +9575,8 @@ const ZB = (site, label) => `<button type="button" class="im-lens" data-zoom="${
 const inChip = el('div', 'im-chip im-in im-new', `<span class="im-lab">Let germs in</span>${GB(0, 'Let the green germ in')}${GB(1, 'Let the purple germ in')}${ZB('skin', 'Look at the wound from close up')}`);
 const airChip = el('div', 'im-chip im-in im-air im-new', `<span class="im-lab">Breathe in</span>${GB(2, 'Breathe the pink germ in')}${GB(3, 'Breathe the virus in')}${ZB('airway', 'Look at the airways from close up')}`);
 const vacChip = el('div', 'im-chip im-vac', `${NEEDLE}<span class="im-lab">Vaccine</span>${GB(0, 'Vaccine against the green germ')}${GB(1, 'Vaccine against the purple germ')}${GB(2, 'Vaccine against the pink germ')}${GB(3, 'Vaccine against the virus')}`);
-const thermo = el('div', 'im-thermo', `<b data-noi18n></b><span></span><em data-noi18n>${[0, 1, 2, 3].map(t => `<small hidden>${SW(t)}<u></u></small>`).join('')}</em>`);
-const time = el('div', 'im-time', `<button type="button" class="im-play" aria-label="Run or stop time"><i aria-hidden="true"></i></button><b class="im-day"></b><button type="button" class="im-speed" aria-label="Speed"><span data-noi18n></span></button>`);
+const thermo = el('div', 'im-thermo', `<b data-noi18n></b><span></span><em data-noi18n>${[0, 1, 2, 3].map(t => `<small hidden data-tip="count" data-t="${t}">${SW(t)}<u></u></small>`).join('')}</em>`);
+const time = el('div', 'im-time', `<button type="button" class="im-play" data-tip="play" aria-label="Run or stop time"><i aria-hidden="true"></i></button><b class="im-day"></b><button type="button" class="im-speed" data-tip="speed" aria-label="Speed"><span data-noi18n></span></button>`);
 const viewSw = el('div', 'im-view', '<button type="button" data-view="body" aria-pressed="true">Whole body</button><button type="button" data-view="all" aria-pressed="false"></button><button type="button" data-view="node" aria-pressed="false">Lymph node</button>');
 for (const n of [thermo, inChip, airChip, vacChip, time, viewSw]) K.el.insertBefore(n, K.cap);
 // the same buttons in both scales: above the wound (or the lining) in the close-up, at the hand and at the nose on the whole body
@@ -9582,6 +9589,38 @@ K.place(time, () => (L.narrow ? null : isBody() ? BP('feet') : { x: S.view === '
 const at = (it, ax, ay, dx, dy) => { it.ax = ax; it.ay = ay; it.dx = dx; it.dy = dy; };
 const playBtn = time.querySelector('.im-play'), dayEl = time.querySelector('.im-day'), speedEl = time.querySelector('.im-speed span');
 const set = (node, text) => { if (node._t !== text) { node._t = text; node.textContent = text; } };
+
+// what a small picture stands for, said while the mouse rests on it (a finger cannot rest: there the tap itself is answered by a caption)
+const TIP_GERM = ['Green germ (a bacterium)', 'Purple germ (a bacterium)', 'Pink germ (a bacterium)', 'Virus'];
+const TIP_DO = { in: 'It gets in through the wound', air: 'It is breathed in', vac: 'A vaccine against it', count: 'How many are in the body now' };
+const TIPS = '.im-chip button, .im-time button, .im-thermo small, .fx-more';
+for (const [c, k] of [[inChip, 'in'], [airChip, 'air'], [vacChip, 'vac']]) for (const b of c.querySelectorAll('[data-t]')) b.dataset.tip = k;
+const tip = el('div', 'im-tip'); tip.hidden = true; tip.setAttribute('data-noi18n', ''); tip.setAttribute('aria-hidden', 'true'); K.el.appendChild(tip);
+const say1 = s => (LANG && LANG.t ? LANG.t(s) : s);
+let tipOn = null, tipText = '';
+function tipFor(n) {
+  const k = n.dataset.tip;
+  if (k === 'play') return [S.run ? 'Stop time' : 'Run time', ''];
+  if (k === 'speed') return [S.speed >= 3 ? 'Back to normal speed' : 'Three times faster', ''];
+  if (k) return [TIP_GERM[+n.dataset.t], TIP_DO[k]];
+  return [n.getAttribute('aria-label') || '', ''];                      // already in the page's language
+}
+// called every frame while a tip is up: the button rides on the model, and what it does can change under the mouse
+function placeTip() {
+  const n = tipOn; if (!n) return;
+  const r = n.getBoundingClientRect();
+  if (!r.width || n.closest('.under') || n.getAttribute('aria-expanded') === 'true') { hideTip(); return; }
+  const [a, b] = tipFor(n), text = a + '|' + b + '|' + (LANG ? LANG.lang : '');
+  if (text !== tipText) { tipText = text; tip.innerHTML = '<b>' + esc(n.dataset.tip ? say1(a) : a) + '</b>' + (b ? '<span>' + esc(say1(b)) + '</span>' : ''); }
+  tip.hidden = false;
+  const s = K.el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, up = r.top - s.top - h - 8;   // above it, or below where there is no room (and under a count, so the temperature stays readable)
+  tip.style.transform = 'translate(' + Math.round(clamp(r.left + r.width / 2 - s.left - w / 2, 6, s.width - w - 6)) + 'px, ' + Math.round(up >= 6 && n.dataset.tip !== 'count' ? up : r.bottom - s.top + 8) + 'px)';
+}
+function hideTip() { tipOn = null; tipText = ''; tip.hidden = true; }
+K.el.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const n = e.target.closest(TIPS); if (n) { tipOn = n; placeTip(); } });
+K.el.addEventListener('pointerout', e => { if (tipOn && !(e.relatedTarget && tipOn.contains(e.relatedTarget))) hideTip(); });
+K.el.addEventListener('focusin', e => { const n = e.target.closest(TIPS); if (n && n.matches(':focus-visible')) { tipOn = n; placeTip(); } });
+K.el.addEventListener('focusout', hideTip);
 
 function letIn(t) {
   hintGone(); K.closeMenu();
@@ -9945,6 +9984,7 @@ K.frame((now, w, h) => {
   inChip.classList.toggle('off', !sim.canEnter(0)); airChip.classList.toggle('off', !sim.canEnter(2)); vacChip.classList.toggle('off', !sim.canVaccinate());
   // the cell that is being followed: the caption keeps up with what it does, and says what became of it when it is gone
   if (cur && cur.info && now > cur.until) release();                      // said once, then out of the way
+  if (tipOn) placeTip();
   if (cur && cur.cell) {
     const a = cur.cell;
     if (!L.alive(a)) {
@@ -10114,7 +10154,8 @@ if (LANG) LANG.add({
   'Look in the lymph node on the right. One kind of cell there has not come up yet.': 'Jobb oldalt, a nyirokcsomóban keresd! Van ott egy sejtfajta, amelyről eddig nem volt szó.',
   'Let germs in': 'Kórokozó be', 'Vaccine': 'Oltás', 'Let the green germ in': 'A zöld kórokozó beengedése', 'Let the purple germ in': 'A lila kórokozó beengedése',
   'Vaccine against the green germ': 'Oltás a zöld kórokozó ellen', 'Vaccine against the purple germ': 'Oltás a lila kórokozó ellen',
-  'Run or stop time': 'Idő indítása vagy megállítása', 'Speed': 'Sebesség', 'Wound': 'Seb', 'Lymph node': 'Nyirokcsomó',
+  'Run or stop time': 'Idő indítása vagy megállítása', 'Speed': 'Sebesség', 'Stop time': 'Idő megállítása', 'Run time': 'Idő indítása', 'Back to normal speed': 'Vissza a rendes sebességre', 'Three times faster': 'Háromszor gyorsabban',
+  'Pink germ (a bacterium)': 'Rózsaszín kórokozó (baktérium)', 'It gets in through the wound': 'A seben át jut be', 'It is breathed in': 'Belégzéssel jut be', 'A vaccine against it': 'Oltás ellene', 'How many are in the body now': 'Ennyi van most a szervezetben', 'Wound': 'Seb', 'Lymph node': 'Nyirokcsomó',
   'healthy': 'egészséges', 'fighting': 'védekezik', 'fever': 'láz',
   'Names': 'Nevek', 'New body': 'Új test', 'What happens?': 'Mi történik?', 'Go on': 'Tovább', 'Let it in again': 'Engedd be újra', 'Happening now': 'Most történik',
   'skin': 'bőr', 'blood vessel': 'vérér', 'lymph vessel': 'nyirokér', 'lymph node': 'nyirokcsomó', 'big eater': 'nagy falósejt', 'messenger': 'hírvivő sejt', 'neutrophil': 'neutrofil',
