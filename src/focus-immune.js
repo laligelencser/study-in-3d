@@ -251,7 +251,7 @@ const pAir = K.place(airChip, () => (isBody() ? BP('nose') : { x: W.x + 0.3, y: 
 const pVac = K.place(vacChip, () => (isBody() ? BP(L.narrow ? 'top' : 'arm') : { x: V.x + 0.3, y: 2.86, z: 0 }), { ay: 0, dy: -58, pad: 6, hw: 100, hh: 21 });
 // on a narrow stage the thermometer and the time have a fixed place at the top (see the styles): the picture is too small to carry them
 const pTh = K.place(thermo, () => (L.narrow ? null : isBody() ? (S.bview === 'chest' ? { x: -2.7, y: 7.5, z: 0 } : { x: 3.5, y: 2.3, z: 0 }) : { x: -6.5, y: 2.86, z: 0 }), { ay: 0, dy: -66, pad: 6, hw: 62, hh: 26, keep: true });
-K.place(time, () => (L.narrow ? null : isBody() ? BP('feet') : { x: S.view === 'node' ? N.x : -0.2, y: -3.9, z: 1.5 }), { ay: 0, dy: 10, pad: 6, hw: 100, hh: 21 });
+// the time is not on the model: the camera can be moved and zoomed, and the day must stay in sight (bottom middle, see the styles)
 const at = (it, ax, ay, dx, dy) => { it.ax = ax; it.ay = ay; it.dx = dx; it.dy = dy; };
 const playBtn = time.querySelector('.im-play'), dayEl = time.querySelector('.im-day'), speedEl = time.querySelector('.im-speed span');
 const set = (node, text) => { if (node._t !== text) { node._t = text; node.textContent = text; } };

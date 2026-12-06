@@ -49,8 +49,8 @@
 .im-tip span { opacity: 0.78; }
 .im-thermo small { pointer-events: auto; }
 
-/* time, under the picture */
-.im-time { position: absolute; top: 0; left: 0; display: inline-flex; align-items: center; gap: 6px; padding: 3px; white-space: nowrap; border: 1px solid var(--line); border-radius: 999px;
+/* time, at the bottom middle of the stage: it stays put while the camera moves */
+.im-time { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px; padding: 3px; white-space: nowrap; border: 1px solid var(--line); border-radius: 999px;
   background: color-mix(in srgb, var(--card) 94%, transparent); transition: opacity 0.2s; user-select: none; }
 .im-time button { display: inline-grid; place-items: center; min-width: 36px; height: 34px; border: 0; border-radius: 999px; background: transparent; touch-action: manipulation; }
 .im-time button:hover { background: var(--line-2); }
@@ -86,7 +86,7 @@
 .fx.narrow .im-thermo b { font-size: 16px; }
 /* the thermometer and the time: a second row at the top, under the view switch and the menu */
 .fx.narrow .im-thermo { top: 56px; left: 10px; transform: none !important; }
-.fx.narrow .im-time { top: 58px; left: auto; right: 10px; transform: none !important; opacity: 1; gap: 2px; }
+.fx.narrow .im-time { top: 58px; bottom: auto; left: auto; right: 10px; transform: none !important; opacity: 1; gap: 2px; }
 .fx.narrow .im-time button { min-width: 30px; }
 .fx.narrow .im-day { min-width: 62px; font-size: 14px; }
 

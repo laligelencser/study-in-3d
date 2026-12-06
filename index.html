@@ -619,8 +619,8 @@ kbd { display: inline-block; min-width: 1.3em; padding: 0 6px; border: 1px solid
 .im-tip span { opacity: 0.78; }
 .im-thermo small { pointer-events: auto; }
 
-/* time, under the picture */
-.im-time { position: absolute; top: 0; left: 0; display: inline-flex; align-items: center; gap: 6px; padding: 3px; white-space: nowrap; border: 1px solid var(--line); border-radius: 999px;
+/* time, at the bottom middle of the stage: it stays put while the camera moves */
+.im-time { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px; padding: 3px; white-space: nowrap; border: 1px solid var(--line); border-radius: 999px;
   background: color-mix(in srgb, var(--card) 94%, transparent); transition: opacity 0.2s; user-select: none; }
 .im-time button { display: inline-grid; place-items: center; min-width: 36px; height: 34px; border: 0; border-radius: 999px; background: transparent; touch-action: manipulation; }
 .im-time button:hover { background: var(--line-2); }
@@ -656,7 +656,7 @@ kbd { display: inline-block; min-width: 1.3em; padding: 0 6px; border: 1px solid
 .fx.narrow .im-thermo b { font-size: 16px; }
 /* the thermometer and the time: a second row at the top, under the view switch and the menu */
 .fx.narrow .im-thermo { top: 56px; left: 10px; transform: none !important; }
-.fx.narrow .im-time { top: 58px; left: auto; right: 10px; transform: none !important; opacity: 1; gap: 2px; }
+.fx.narrow .im-time { top: 58px; bottom: auto; left: auto; right: 10px; transform: none !important; opacity: 1; gap: 2px; }
 .fx.narrow .im-time button { min-width: 30px; }
 .fx.narrow .im-day { min-width: 62px; font-size: 14px; }
 
@@ -9607,7 +9607,7 @@ const pAir = K.place(airChip, () => (isBody() ? BP('nose') : { x: W.x + 0.3, y: 
 const pVac = K.place(vacChip, () => (isBody() ? BP(L.narrow ? 'top' : 'arm') : { x: V.x + 0.3, y: 2.86, z: 0 }), { ay: 0, dy: -58, pad: 6, hw: 100, hh: 21 });
 // on a narrow stage the thermometer and the time have a fixed place at the top (see the styles): the picture is too small to carry them
 const pTh = K.place(thermo, () => (L.narrow ? null : isBody() ? (S.bview === 'chest' ? { x: -2.7, y: 7.5, z: 0 } : { x: 3.5, y: 2.3, z: 0 }) : { x: -6.5, y: 2.86, z: 0 }), { ay: 0, dy: -66, pad: 6, hw: 62, hh: 26, keep: true });
-K.place(time, () => (L.narrow ? null : isBody() ? BP('feet') : { x: S.view === 'node' ? N.x : -0.2, y: -3.9, z: 1.5 }), { ay: 0, dy: 10, pad: 6, hw: 100, hh: 21 });
+// the time is not on the model: the camera can be moved and zoomed, and the day must stay in sight (bottom middle, see the styles)
 const at = (it, ax, ay, dx, dy) => { it.ax = ax; it.ay = ay; it.dx = dx; it.dy = dy; };
 const playBtn = time.querySelector('.im-play'), dayEl = time.querySelector('.im-day'), speedEl = time.querySelector('.im-speed span');
 const set = (node, text) => { if (node._t !== text) { node._t = text; node.textContent = text; } };
