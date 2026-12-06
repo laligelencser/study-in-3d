@@ -89,8 +89,8 @@ function init() {
   dummy = new THREE.Object3D(); Q = new THREE.Quaternion(); Q2 = new THREE.Quaternion(); V = new THREE.Vector3(); C = new THREE.Color(); C2 = new THREE.Color(); AX = new THREE.Vector3();
   scene.add(new THREE.HemisphereLight(0xffffff, 0x8a6f6a, 0.95));
   const sun = new THREE.DirectionalLight(0xffffff, 0.6); sun.position.set(3, 8, 9); scene.add(sun);
-  CAMS.site = { cam: { th: 0.22, ph: 0.16, zoom: 1, tth: 0.22, tph: 0.16, tzoom: 1, dist: 40 }, tgt: new THREE.Vector3(VIEWS.all.x, VIEWS.all.y, 0), lim: { th: 1.05, p0: -0.12, p1: 0.85, z0: 0.25, z1: 1.3 } };
-  CAMS.body = { cam: { th: 0, ph: 0.04, zoom: 1, tth: 0, tph: 0.04, tzoom: 1, dist: 40 }, tgt: new THREE.Vector3(0, VIEWS_B.body.y, 0), lim: { th: 1.4, p0: -0.15, p1: 0.5, z0: 0.22, z1: 1.2 } };
+  CAMS.site = { cam: { th: 0.22, ph: 0.16, zoom: 1, tth: 0.22, tph: 0.16, tzoom: 1, dist: 40 }, tgt: new THREE.Vector3(VIEWS.all.x, VIEWS.all.y, 0), lim: { th: 1.05, p0: -0.12, p1: 0.85, z0: 0.25, z1: 1.3, box: [-9, 8, -4, 3.2, -3, 3] } };
+  CAMS.body = { cam: { th: 0, ph: 0.04, zoom: 1, tth: 0, tph: 0.04, tzoom: 1, dist: 40 }, tgt: new THREE.Vector3(0, VIEWS_B.body.y, 0), lim: { th: 1.4, p0: -0.15, p1: 0.5, z0: 0.22, z1: 1.2, box: [-2.6, 2.6, 0.6, 7.9, -1.5, 1.5] } };
   for (const k in CAMS) CAMS[k].tgtT = CAMS[k].tgt.clone();
   ({ cam, tgt, tgtT, lim } = CAMS[S.scale]);
   textures();
@@ -340,25 +340,47 @@ function resize() {
   if (was !== narrow || !last) { view(S.view, true); view(S.bview, true); }
   frame(0);
 }
+// moving the camera: the point it looks at slides across the picture, but never off the model
+const keepIn = () => { const b = lim.box; tgtT.set(clamp(tgtT.x, b[0], b[1]), clamp(tgtT.y, b[2], b[3]), clamp(tgtT.z, b[4], b[5])); };
+const perPx = () => (2 * cam.dist * cam.tzoom * Math.tan((camera.fov * Math.PI) / 360)) / Math.max(1, $('#iStage').clientHeight);
+function pan(dx, dy) {                                  // drag by dx, dy pixels: what is under the mouse goes with it
+  const s = perPx(), e = camera.matrixWorld.elements;
+  tgtT.x -= (e[0] * dx - e[4] * dy) * s; tgtT.y -= (e[1] * dx - e[5] * dy) * s; tgtT.z -= (e[2] * dx - e[6] * dy) * s;
+  keepIn();
+}
+function zoomAt(f, x, y) {                              // zoom by f around a point of the picture, so that point stays under the mouse
+  const z = clamp(cam.tzoom * f, lim.z0, lim.z1); f = z / cam.tzoom;
+  const r = $('#iStage').getBoundingClientRect();
+  if (x != null) pan((x - r.left - r.width / 2) * (f - 1), (y - r.top - r.height / 2) * (f - 1));
+  cam.tzoom = z;
+}
 function bindStage(canvas) {
-  const pts = new Map(); let pinch = 0;
+  const pts = new Map(); let pinch = 0, mid = null, moving = false;
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
   const touched = () => { if (!S.touched) { S.touched = true; $('#iHint').classList.add('gone'); } };
   canvas.addEventListener('pointerdown', e => {
     try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
     pts.set(e.pointerId, [e.clientX, e.clientY]); touched();
-    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); }
+    // the left button turns the model; the right or middle one, or the left with Shift held, moves it
+    moving = e.pointerType === 'mouse' && (e.button === 1 || e.button === 2 || e.shiftKey);
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }
     canvas.classList.add('grabbing');
   });
   canvas.addEventListener('pointermove', e => {
     const p = pts.get(e.pointerId); if (!p) return;
     const dx = e.clientX - p[0], dy = e.clientY - p[1];
     pts.set(e.pointerId, [e.clientX, e.clientY]);
-    if (pts.size === 1) { cam.tth = clamp(cam.tth - dx * 0.006, -lim.th, lim.th); cam.tph = clamp(cam.tph + dy * 0.006, lim.p0, lim.p1); }
-    else if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) cam.tzoom = clamp((cam.tzoom * pinch) / d, lim.z0, lim.z1); pinch = d; }
+    if (pts.size === 1) { if (moving) pan(dx, dy); else { cam.tth = clamp(cam.tth - dx * 0.006, -lim.th, lim.th); cam.tph = clamp(cam.tph + dy * 0.006, lim.p0, lim.p1); } }
+    else if (pts.size === 2) {                          // two fingers: spread to zoom, slide to move
+      const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      if (mid) pan(m[0] - mid[0], m[1] - mid[1]);
+      if (pinch && d) zoomAt(pinch / d, m[0], m[1]);
+      pinch = d; mid = m;
+    }
   });
-  const up = e => { pts.delete(e.pointerId); canvas.classList.remove('grabbing'); };
+  const up = e => { pts.delete(e.pointerId); mid = null; pinch = 0; if (!pts.size) { moving = false; canvas.classList.remove('grabbing'); } };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
-  canvas.addEventListener('wheel', e => { e.preventDefault(); touched(); cam.tzoom = clamp(cam.tzoom * Math.exp(e.deltaY * 0.0012), lim.z0, lim.z1); }, { passive: false });
+  canvas.addEventListener('wheel', e => { e.preventDefault(); touched(); zoomAt(Math.exp(e.deltaY * 0.0012), e.clientX, e.clientY); }, { passive: false });
 }
 
 // ------------------------------------------------------------------ for the look: where things are on the screen, and what is under a tap

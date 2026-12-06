@@ -311,7 +311,7 @@ time.querySelector('.im-speed').addEventListener('click', () => { S.speed = S.sp
 viewSw.addEventListener('click', e => {
   const b = e.target.closest('[data-view]'); if (!b) return;
   hintGone(); K.closeMenu();
-  if (b.dataset.view === 'body') { if (!R.state()) setScale('body'); return; }
+  if (b.dataset.view === 'body') { if (R.state()) return; if (isBody()) L.view(S.bview); else setScale('body'); return; }   // pressed again: back to where it started
   if (isBody()) setScale('site');
   L.view(b.dataset.view);
 });
@@ -356,7 +356,7 @@ function tap(cx, cy, slop) {
   if (cur && cur.place === h.place) release(); else showPlace(h.place, h);
 }
 let down = null;
-canvas.addEventListener('pointerdown', e => { down = e.isPrimary ? { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, far: 0 } : null; });
+canvas.addEventListener('pointerdown', e => { down = e.isPrimary && e.button === 0 && !e.shiftKey ? { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, far: 0 } : null; });
 canvas.addEventListener('pointermove', e => {
   if (down && e.pointerId === down.id) { down.far = Math.max(down.far, Math.hypot(e.clientX - down.x, e.clientY - down.y)); return; }
   if (e.pointerType !== 'mouse' || e.buttons || !K.on || !L.ready() || story) return;
@@ -703,6 +703,7 @@ if (LAB.active === 'immune') enter();
 if (LANG) LANG.add({
   'The immune system': 'Az immunrendszer',
   'Let a germ in at the hand or at the nose · tap an organ to see what it does': 'Engedj be egy kórokozót a kéznél vagy az orrnál · koppints egy szervre, hogy megtudd, mit csinál',
+  'Let a germ in at the hand or at the nose · tap an organ · right-drag or two fingers to move': 'Engedj be egy kórokozót a kéznél vagy az orrnál · koppints egy szervre · jobb gombbal vagy két ujjal húzva mozgatod',
   'The human body with the organs of its defence; from close up, a wound or the lining of the airways with the cells at work': 'Az emberi test a védekezésben részt vevő szervekkel; közelről egy seb vagy a légutak nyálkahártyája a dolgozó sejtekkel',
   'Breathe in': 'Belélegzés', 'Breathe the pink germ in': 'A rózsaszín kórokozó belélegzése', 'Breathe the virus in': 'A vírus belélegzése',
   'Look at the wound from close up': 'A seb megnézése közelről', 'Look at the airways from close up': 'A légutak megnézése közelről',
